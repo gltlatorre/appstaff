@@ -56,7 +56,7 @@ function doGet() { return out_({ ok: true, msg: 'Area Staff: servizio attivo' })
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'Richiesta non valida.' }); }
-  const azioni = { register, login, data, todoSet, todoAdd, todoDel };
+  const azioni = { register, login, data, todoSet, todoAdd, todoDel, foto };
   const fn = azioni[req.action];
   if (!fn) return out_({ ok: false, err: 'Azione sconosciuta.' });
   const lock = LockService.getScriptLock();
@@ -130,6 +130,20 @@ function todoDel(req) {
   });
 }
 
+/* ---------- foto profilo (la stessa che usa App Gian: staff[].photo) ---------- */
+function fotoValida_(f) { return typeof f === 'string' && f.length <= 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f); }
+function foto(req) {
+  const id = utente_(req.token), f = String(req.foto || '');
+  if (f && !fotoValida_(f)) errore_('Immagine non valida o troppo grande.');
+  const app = statoApp_();
+  const p = (app.stato.staff || []).find(x => String(x.id) === String(id));
+  if (!p) errore_('Non fai più parte dello staff. Parla con Gian.', 'auth');
+  p.photo = f;
+  if (app.file.getLastUpdated().getTime() !== app.modificato) errore_('App Gian ha appena salvato: riprova tra un attimo.');
+  app.file.setContent(JSON.stringify(app.stato));
+  return { ok: true };
+}
+
 /* Legge il file, applica la modifica e lo riscrive solo se nel frattempo nessuno l'ha cambiato. */
 function modificaEvento_(pid, eventoId, fn) {
   const app = statoApp_();
@@ -155,7 +169,7 @@ function dati_(pid) {
   const extra = tabella_('Ruoli').righe.filter(r => r.Ruolo);
 
   const persone = {};
-  staff.forEach(p => { persone[String(p.id)] = { n: pulisci_(p.firstName), c: pulisci_(p.lastName), dal: '', r: [] }; });
+  staff.forEach(p => { persone[String(p.id)] = { n: pulisci_(p.firstName), c: pulisci_(p.lastName), f: fotoValida_(p.photo) ? p.photo : '', dal: '', r: [] }; });
   const perNome = {};
   staff.forEach(p => { perNome[norm_(p.firstName + ' ' + p.lastName)] = String(p.id); });
 

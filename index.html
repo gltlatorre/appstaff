@@ -22,6 +22,15 @@ a{color:inherit;text-decoration:none}
 .app{max-width:560px;margin:0 auto;padding:20px 18px 120px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:clamp(36px,10vw,44px);line-height:1;font-weight:700;letter-spacing:var(--ls);text-wrap:balance}
 h2{margin:16px 2px 0;font-size:14px;font-weight:600;color:var(--mute)}
+h2.sh{display:flex;align-items:center;gap:10px;margin:22px 2px 2px;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
+h2.sh svg{flex:none;color:var(--red)}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.me-h{display:flex;align-items:center;gap:16px}
+.me-h h1{font-size:clamp(28px,8vw,34px);line-height:1.1}
+.ph{position:relative;flex:none;cursor:pointer;border-radius:50%}
+.ph .cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--bg)}
+.ph input{position:absolute;width:1px;height:1px;opacity:0}
+.ph:focus-within{outline:2px solid var(--red);outline-offset:3px}
 .m{color:var(--mute);font-size:14px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .icon-btn{width:44px;height:44px;flex:none;border:var(--bd);border-radius:22px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -111,7 +120,11 @@ const API_URL='https://script.google.com/macros/s/AKfycbz2Lxbjxawti-dNdsWhH8O-Ja
 const IC={
 out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
 back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
-arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>'};
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ruoli:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+team:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.5"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+cam:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const arr=`<span class="arr">${ic('ne',16,2)}</span>`;
 
@@ -174,7 +187,7 @@ const P=id=>S.persone[id]||{n:id,c:'',r:[]};
 const R=k=>S.ruoli[k]||{n:k,d:'',ref:''};
 const nome=p=>(P(p).n+' '+P(p).c).trim();
 const ini=p=>((P(p).n[0]||'')+(P(p).c[0]||'')).toUpperCase();
-const av=(p,s=40,cls='')=>`<span class="av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.34)}px">${esc(ini(p))}</span>`;
+const av=(p,s=40,cls='')=>`<span class="av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.34)}px">${P(p).f&&/^data:image\/jpeg;base64,/.test(P(p).f)?`<img src="${P(p).f}" alt="">`:esc(ini(p))}</span>`;
 const upcoming=()=>S.eventi.filter(e=>days(e.al)>=0).sort((a,b)=>pd(a.dal)-pd(b.dal));
 
 /* ===== Collegamento al foglio Google (o alla prova) ===== */
@@ -197,6 +210,7 @@ function demoApi(action,b){
   DEMO.utenti[norm(b.username)]=[pid,b.password];return pack(pid)}
  const pid=String(token||'').slice(5);if(!DEMO.persone[pid]){const e=new Error('Sessione non valida.');e.code='auth';throw e}
  if(action==='data')return pack(pid);
+ if(action==='foto'){DEMO.persone[pid].f=b.foto;return {ok:true}}
  return {ok:true,id:'n'+Date.now()}}
 
 function salva(t){token=t;ls.set('staff-token',t)}
@@ -231,13 +245,12 @@ function evCard(e,hero){const a=pd(e.dal);
 function profilo(){const u=P(S.me),t=today(),next=upcoming()[0];
  const team=r=>{const ref=R(r).ref;const altri=Object.keys(S.persone).filter(p=>P(p).r.includes(r)&&p!==ref);return [...(S.persone[ref]?[ref]:[]),...altri].map(p=>person(p,r)).join('')};
  return `<div class="app">
- <div class="top"><div><div class="m">${cap(GG[t.getDay()])} ${t.getDate()} ${MESI[t.getMonth()]}</div><h1>Ciao, ${esc(u.n)}</h1></div>
+ <div class="top" style="align-items:center"><div class="me-h"><label class="ph" title="${u.f?'Cambia':'Aggiungi'} la foto profilo">${av(S.me,72,'b')}<span class="cam">${ic('cam',15,2)}</span><input type="file" accept="image/*" id="foto" aria-label="${u.f?'Cambia':'Aggiungi'} la foto profilo"></label><h1>${esc(nome(S.me))}</h1></div>
   <button class="icon-btn" id="out" aria-label="Esci">${ic('out',20)}</button></div>
- <div class="card me-c">${av(S.me,60,'b')}<div><div class="t" style="font-size:20px">${esc(nome(S.me))}</div><div class="m">Staff YNG${u.dal?' · dal '+esc(u.dal):''}</div></div></div>
- <h2>I tuoi ruoli${S.rif?' · '+esc(S.rif):''}</h2>
+ <h2 class="sh">${ic('ruoli',24)}I tuoi ruoli${S.rif?' · '+esc(S.rif):''}</h2>
  ${u.r.length?`<div class="grid">${u.r.map(r=>`<div class="card role ${u.r.length%2?'span':''}"><div class="t">${esc(R(r).n)}</div>${R(r).d?`<p>${esc(R(r).d)}</p>`:''}</div>`).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Gian non ti ha ancora assegnato un ruolo negli eventi.</p></div>'}
- ${u.r.map(r=>`<h2>Team ${esc(R(r).n)}</h2><div class="card" style="gap:2px">${team(r)}</div>`).join('')}
- ${next?`<h2>Prossimo evento</h2>${evCard(next,1)}`:''}
+ ${u.r.map(r=>`<h2 class="sh">${ic('team',24)}Team ${esc(R(r).n)}</h2><div class="card" style="gap:2px">${team(r)}</div>`).join('')}
+ ${next?`<h2 class="sh">${ic('cal',24)}Prossimo evento</h2>${evCard(next,1)}`:''}
  ${note}</div>${nav('p')}`}
 
 function eventi(){const up=upcoming();
@@ -308,7 +321,13 @@ app.addEventListener('submit',async ev=>{ev.preventDefault();
   const tmp={id:'tmp'+Date.now(),t,r:'',done:false};e.todo.push(tmp);render();document.getElementById('nt').focus();
   try{const j=await api('todoAdd',{evento:e.id,testo:t});tmp.id=j.id||tmp.id;render();document.getElementById('nt')?.focus()}
   catch(x){e.todo=e.todo.filter(y=>y!==tmp);render();errore(x)}}});
-app.addEventListener('change',async ev=>{const id=ev.target.dataset.t;if(!id||!S)return;const [e]=route();if(!e)return;
+/* Foto profilo: ritaglio quadrato 192×192 in JPEG, come fa App Gian, salvata nella scheda della persona in App Gian. */
+function fotoDa(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error('Non riesco a leggere l’immagine.'));
+ r.onload=()=>{const img=new Image();img.onerror=()=>ko(new Error('Formato immagine non supportato.'));img.onload=()=>{const z=192,l=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=z;
+  c.getContext('2d').drawImage(img,(img.width-l)/2,(img.height-l)/2,l,l,0,0,z,z);ok(c.toDataURL('image/jpeg',.8))};img.src=r.result};r.readAsDataURL(file)})}
+app.addEventListener('change',async ev=>{if(ev.target.id==='foto'){const f=ev.target.files&&ev.target.files[0];if(!f||!S)return;
+ try{const url=await fotoDa(f);await api('foto',{foto:url});S.persone[S.me].f=url;render();avviso('Foto profilo aggiornata. La vede anche Gian in App Gian.')}catch(e){if(e.code==='auth')return esci();avviso(e.message)}return}
+ const id=ev.target.dataset.t;if(!id||!S)return;const [e]=route();if(!e)return;
  const x=e.todo.find(y=>y.id===id);if(!x)return;const prima=x.done;x.done=ev.target.checked;render();
  try{await api('todoSet',{evento:e.id,id,done:x.done})}catch(err){x.done=prima;render();errore(err)}});
 app.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
