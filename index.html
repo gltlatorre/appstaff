@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area Staff</title>
+<meta name="claude:search" content="Prototipo di area riservata per uno staff in stile minimal scuro: fondo nero, card grigio scuro, accento rosso. Primo accesso con nome e cognome, poi nome utente e password, profilo con ruoli e team con referente, eventi a card e pagina evento con tre card grandi Programma, Staff e ruoli e To do che si aprono nel dettaglio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: l'app Gian per lo staff, minimal e attuale
+   IDEA: un set di tessere: ogni cosa ha la sua card, un numero grande la riassume
+   PICTURE: le tre card dell'evento con numero grande e mini grafica (fasce orarie, volti, avanzamento)
+   COLOUR and TYPE: tre stili a confronto, un solo accento rosso #E0001B; Inter Tight / Plus Jakarta Sans / Space Grotesk
+   LAYOUT: colonna da telefono, griglia di card 2 colonne, barra in basso a pillola */
+:root{--red:#E0001B}
+body[data-s=notte]{--bg:#09090A;--card:#161618;--ink:#F4F4F5;--mute:#8B8B92;--line:#242427;--solid:#F4F4F5;--onsolid:#09090A;--av:#2A2A2E;--trk:#2A2A2E;--seg:#4A4A50;--r:26px;--bd:0;--font:'Plus Jakarta Sans',system-ui,sans-serif;--ls:-1.2px;--todo-bg:var(--red);--todo-ink:#fff;--todo-trk:rgba(255,255,255,.3);--todo-fill:#fff;--nav:#1E1E21;--navink:#8B8B92;--navon:#09090A;--navonbg:#F4F4F5;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .2s}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{max-width:560px;margin:0 auto;padding:20px 18px 120px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:clamp(36px,10vw,44px);line-height:1;font-weight:700;letter-spacing:var(--ls);text-wrap:balance}
+h2{margin:16px 2px 0;font-size:14px;font-weight:600;color:var(--mute)}
+.m{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.icon-btn{width:44px;height:44px;flex:none;border:var(--bd);border-radius:22px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;transition:transform .15s}
+a.card:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.span{grid-column:1/-1}
+.lab{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.arr{width:32px;height:32px;flex:none;border-radius:50%;background:var(--bg);border:var(--bd);display:flex;align-items:center;justify-content:center}
+.big{font-size:52px;line-height:.95;font-weight:700;letter-spacing:var(--ls)}
+.big small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--mute);margin-left:6px}
+.chip{display:inline-flex;align-items:center;align-self:flex-start;height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--red);color:#fff}
+.tl{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.tl div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;font-size:12px;color:var(--mute)}
+.tl .tr{position:relative;height:12px;border-radius:6px;background:var(--trk)}
+.tl i{position:absolute;top:0;bottom:0;border-radius:6px}
+.k-s{background:var(--red)}.k-n{background:var(--ink)}.k-a{background:var(--seg)}
+.av{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--av);color:var(--ink);border:var(--bd)}
+.av.b{background:var(--solid);color:var(--onsolid)}
+.stack{display:flex}.stack .av{margin-left:-6px;box-shadow:0 0 0 3px var(--card)}.stack .av:first-child{margin-left:0}
+.bar{height:6px;border-radius:3px;background:var(--trk)}.bar span{display:block;height:6px;border-radius:3px;background:var(--ink)}
+.todo-c{background:var(--todo-bg);color:var(--todo-ink)}.todo-c .m{color:inherit;opacity:.75}.todo-c .big small{color:inherit;opacity:.75}
+.todo-c .bar{background:var(--todo-trk)}.todo-c .bar span{background:var(--todo-fill)}
+.todo-c .arr{background:rgba(255,255,255,.18);border-color:transparent;color:inherit}
+.ev{display:flex;gap:16px;align-items:center}
+.ev .d{display:flex;flex-direction:column;align-items:center;width:56px;flex:none;line-height:1}
+.ev .d b{font-size:34px;font-weight:700;letter-spacing:-1px}.ev .d span{font-size:13px;color:var(--mute);margin-top:4px}
+.ev .x{flex-grow:1;display:flex;flex-direction:column;gap:2px}
+.t{font-size:17px;font-weight:700;line-height:1.25}
+.me-c{flex-direction:row;align-items:center;gap:16px}
+.role p{margin:0;color:var(--mute);font-size:15px}
+.pr{display:flex;align-items:center;gap:12px;padding:6px 0}
+.pr .x{flex-grow:1;font-weight:600}
+.ref{font-size:12px;font-weight:700;color:var(--red)}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;height:36px;margin-left:-6px;font-size:15px;font-weight:600;color:var(--mute)}
+.days{display:flex;gap:6px;overflow-x:auto}
+.days button{flex:none;height:38px;padding:0 16px;border:var(--bd);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:var(--mute)}
+.days button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
+.it{display:grid;grid-template-columns:52px 4px minmax(0,1fr);gap:12px;align-items:stretch;padding:4px 0;font-size:15px}
+.it time{color:var(--mute);white-space:nowrap;padding-top:1px}.it i{border-radius:2px}
+.todo{display:flex;gap:10px;align-items:center;min-height:50px;border-top:1px solid var(--line)}
+.todo:first-child{border-top:0}
+.todo label{flex-grow:1;display:flex;gap:12px;align-items:center;cursor:pointer;padding:8px 0}
+.todo input{width:20px;height:20px;flex:none;accent-color:var(--red);margin:0}
+.todo.done .tx{color:var(--mute);text-decoration:line-through}
+.tag{font-size:12px;color:var(--mute);white-space:nowrap}.tag.mine{color:var(--red);font-weight:700}
+.del{width:34px;height:34px;flex:none;border:0;background:transparent;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.add{display:flex;gap:8px;align-items:center;background:var(--card);border:var(--bd);border-radius:var(--r);padding:0 6px 0 16px;height:54px}
+.add input{flex-grow:1;border:0;outline:0;background:transparent;font-size:16px}
+.go{width:42px;height:42px;flex:none;border:0;border-radius:calc(var(--r) - 8px);background:var(--solid);color:var(--onsolid);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.ro{font-size:13px;color:var(--mute);white-space:nowrap;padding-top:8px}
+nav.tab{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(280px,calc(100% - 40px));height:58px;padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--nav);border:var(--bd);border-radius:999px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+nav.tab a{display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--navink);font-size:14px;font-weight:600}
+nav.tab a[aria-current=page]{background:var(--navonbg);color:var(--navon)}
+.login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.login .box{width:min(380px,100%);display:flex;flex-direction:column;gap:28px}
+.login p{margin:10px 0 0;color:var(--mute)}
+.fields{display:flex;flex-direction:column;gap:10px}
+.fields label{position:absolute;left:-9999px}
+.fields input{height:56px;border:var(--bd);border-radius:calc(var(--r) - 8px);background:var(--card);padding:0 18px;font-size:16px;outline:0}
+.fields input:focus{box-shadow:0 0 0 2px var(--ink)}
+.cta{height:56px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.err{color:var(--red);font-size:14px;font-weight:600;min-height:21px;margin:0}
+.demo{font-size:13px;color:var(--mute);margin:0}.demo code{font-family:inherit;font-weight:700;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--card);border-radius:999px}
+.seg button{height:40px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--solid);color:var(--onsolid)}
+.two-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cta:disabled{opacity:.6;cursor:progress}
+.todo input:disabled{opacity:.5}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);max-width:calc(100% - 40px);padding:12px 18px;border-radius:14px;background:var(--solid);color:var(--onsolid);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-s="notte">
+<main id="app"></main>
+<script>
+{
+/* ===== CONFIGURAZIONE =====
+   Incolla qui l'URL dell'App web di Apps Script (finisce con /exec).
+   Lasciato vuoto, il sito gira in modalità prova con dati di esempio. */
+const API_URL='';
+
+const IC={
+out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
+back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>'};
+const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const arr=`<span class="arr">${ic('ne',16,2)}</span>`;
+
+/* ===== Dati di esempio (solo modalità prova): stessa forma che restituisce il foglio Google ===== */
+const DEMO={
+ruoli:{
+coordinamento:{n:'Coordinamento',ref:'gian',d:'Tiene il quadro generale: decide i turni, assegna i compiti e fa da riferimento per tutto lo staff.'},
+animazione:{n:'Animazione',ref:'giulia ferri',d:'Prepara e conduce giochi, attività e momenti di gruppo. Coinvolge i ragazzi e tiene il ritmo.'},
+musica:{n:'Musica',ref:'marco verdi',d:'Guida la lode: sceglie la scaletta, organizza le prove e si occupa dell’impianto audio.'},
+logistica:{n:'Logistica',ref:'luca conti',d:'Si occupa di sala, materiali, spesa e spostamenti. Arriva prima per allestire e chiude per ultimo.'},
+accoglienza:{n:'Accoglienza',ref:'anna rossi',d:'Accoglie chi arriva, soprattutto chi viene per la prima volta, e lo aiuta a sentirsi parte del gruppo.'}},
+persone:{
+gian:{n:'Gian',c:'',dal:'',r:['coordinamento']},
+'sara bianchi':{n:'Sara',c:'Bianchi',dal:'2023',r:['animazione','accoglienza']},
+'marco verdi':{n:'Marco',c:'Verdi',dal:'2024',r:['musica','logistica']},
+'anna rossi':{n:'Anna',c:'Rossi',dal:'2022',r:['accoglienza']},'luca conti':{n:'Luca',c:'Conti',dal:'2023',r:['logistica']},
+'giulia ferri':{n:'Giulia',c:'Ferri',dal:'2021',r:['animazione']},'davide marino':{n:'Davide',c:'Marino',dal:'2025',r:['animazione']},
+'elena parisi':{n:'Elena',c:'Parisi',dal:'2024',r:['musica','accoglienza']}},
+utenti:{'sara.bianchi':['sara bianchi','staff2026'],'marco.verdi':['marco verdi','staff2026']},
+eventi:[
+{id:'serata-natale',nome:'Serata di Natale',dal:'2026-12-20',al:'2026-12-20',luogo:'Chiesa · sala grande',edit:true,
+ staff:[['gian','coordinamento'],['sara bianchi','animazione'],['anna rossi','accoglienza'],['marco verdi','musica'],['elena parisi','musica'],['luca conti','logistica']],
+ prog:[[0,19,20.5,'a','Allestimento sala'],[0,20.75,21.5,'s','Accoglienza e lode'],[0,21.5,22.25,'s','Messaggio'],[0,22.25,23,'n','Dolci e saluti']],
+ todo:[['Comprare panettoni e bibite','logistica',1],['Preparare scaletta canti','musica',1],['Decorare la sala','animazione',0],['Stampare inviti','accoglienza',0]]},
+{id:'winter-camp',nome:'Winter Camp',dal:'2026-12-28',al:'2026-12-30',luogo:'PDG Camp',edit:true,
+ staff:[['gian','coordinamento'],['sara bianchi','animazione'],['giulia ferri','animazione'],['davide marino','animazione'],['marco verdi','musica'],['elena parisi','musica'],['luca conti','logistica'],['anna rossi','accoglienza']],
+ prog:[[0,8.5,9.5,'a','Arrivi e check-in'],[0,10,11.5,'s','Sessione di apertura'],[0,12.5,14,'a','Pranzo'],[0,15,17,'a','Giochi a squadre'],[0,17.5,19,'s','Sessione 2'],[0,19.5,20.5,'a','Cena'],[0,21,23.5,'n','Lode e preghiera'],
+  [1,7.5,8.5,'a','Colazione'],[1,9,10.5,'s','Sessione 3'],[1,11,12.5,'a','Gruppi di condivisione'],[1,12.5,14,'a','Pranzo'],[1,14.5,17.5,'a','Uscita sulla neve'],[1,18,19.5,'s','Sessione 4'],[1,19.5,20.5,'a','Cena'],[1,21,24,'n','Serata a tema'],
+  [2,7.5,8.5,'a','Colazione'],[2,9,10.5,'s','Sessione finale'],[2,11,12.5,'a','Pulizie e bagagli'],[2,12.5,14,'n','Pranzo di saluto']],
+ todo:[['Comprare bicchieri e piatti','logistica',0],['Portare casse e mixer','musica',0],['Stampare schede dei gruppi','animazione',1],['Preparare i giochi a squadre','animazione',0],['Comprare premi per i giochi','animazione',0],['Caricare il furgone','logistica',0],['Lista camere','coordinamento',1],['Kit di primo soccorso','logistica',1]]},
+{id:'riunione-staff',nome:'Riunione staff',dal:'2027-01-08',al:'2027-01-08',luogo:'Chiesa · saletta',edit:false,
+ staff:[['gian','coordinamento'],['sara bianchi','animazione'],['marco verdi','musica'],['anna rossi','accoglienza'],['luca conti','logistica'],['giulia ferri','animazione'],['davide marino','animazione'],['elena parisi','musica']],
+ prog:[[0,20.75,21.25,'a','Preghiera'],[0,21.25,22.5,'s','Bilancio Winter Camp'],[0,22.5,23,'a','Calendario di primavera']],
+ todo:[['Raccogliere foto del camp','animazione',0],['Preparare il rendiconto spese','logistica',0]]}]};
+DEMO.eventi.forEach(e=>e.todo=e.todo.map((t,i)=>({id:e.id+'-'+i,t:t[0],r:t[1],done:!!t[2]})));
+
+const KIND={s:'Sessione',n:'Serata',a:''};
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const days=s=>Math.round((pd(s)-today())/864e5);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const nDays=e=>Math.max(1,Math.round((pd(e.al)-pd(e.dal))/864e5)+1);
+const range=e=>{const a=pd(e.dal),b=pd(e.al);
+ if(e.dal===e.al)return `${cap(GG[a.getDay()])} ${a.getDate()} ${MESI[a.getMonth()]}`;
+ return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MESI[a.getMonth()]}`:`${a.getDate()} ${MESI[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MESI[b.getMonth()].slice(0,3)}`};
+const quando=e=>{const d=days(e.dal);return d>1?`Tra ${d} giorni`:d===1?'Domani':d===0?'Oggi':days(e.al)>=0?'In corso':'Concluso'};
+const hh=h=>`${String(Math.floor(h)%24).padStart(2,'0')}:${String(Math.round(h%1*60)).padStart(2,'0')}`;
+const dayLbl=(e,i)=>{const d=pd(e.dal);d.setDate(d.getDate()+i);return `${cap(GG[d.getDay()]).slice(0,3)} ${d.getDate()}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+/* ===== Stato ===== */
+let S=null;            /* {me, persone, ruoli, eventi} */
+let token=null, busy=false, loginTab='accedi';
+const selDay={};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const P=id=>S.persone[id]||{n:id,c:'',r:[]};
+const R=k=>S.ruoli[k]||{n:k,d:'',ref:''};
+const nome=p=>(P(p).n+' '+P(p).c).trim();
+const ini=p=>((P(p).n[0]||'')+(P(p).c[0]||'')).toUpperCase();
+const av=(p,s=40,cls='')=>`<span class="av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.34)}px">${esc(ini(p))}</span>`;
+const upcoming=()=>S.eventi.filter(e=>days(e.al)>=0).sort((a,b)=>pd(a.dal)-pd(b.dal));
+
+/* ===== Collegamento al foglio Google (o alla prova) ===== */
+async function api(action,body={}){
+ if(!API_URL)return demoApi(action,body);
+ const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token,...body})});
+ const j=await r.json();
+ if(!j.ok){const e=new Error(j.err||'Errore');e.code=j.code;throw e}
+ return j}
+function demoApi(action,b){
+ const fail=m=>{throw new Error(m)};
+ const pack=pid=>({ok:true,token:'demo:'+pid,me:pid,persone:DEMO.persone,ruoli:DEMO.ruoli,eventi:DEMO.eventi});
+ if(action==='login'){const u=DEMO.utenti[norm(b.username)];if(!u||u[1]!==b.password)fail('Nome utente o password non corretti.');return pack(u[0])}
+ if(action==='register'){const pid=norm(b.nome+' '+b.cognome);
+  if(!DEMO.persone[pid])fail(`Non trovo "${b.nome} ${b.cognome}" nello staff. Scrivilo come te l’ha dato Gian.`);
+  if(Object.values(DEMO.utenti).some(u=>u[0]===pid))fail('Per questa persona il primo accesso è già stato fatto. Accedi con il tuo nome utente.');
+  if(!/^[a-z0-9._-]{3,30}$/.test(norm(b.username)))fail('Il nome utente deve avere da 3 a 30 caratteri: lettere, numeri, punto, trattino.');
+  if(DEMO.utenti[norm(b.username)])fail('Questo nome utente è già usato. Scegline un altro.');
+  if(String(b.password).length<8)fail('La password deve avere almeno 8 caratteri.');
+  DEMO.utenti[norm(b.username)]=[pid,b.password];return pack(pid)}
+ const pid=String(token||'').slice(5);if(!DEMO.persone[pid]){const e=new Error('Sessione non valida.');e.code='auth';throw e}
+ if(action==='data')return pack(pid);
+ return {ok:true,id:'n'+Date.now()}}
+
+function salva(t){token=t;ls.set('staff-token',t)}
+function esci(){token=null;S=null;ls.del('staff-token');history.replaceState(null,'',location.pathname);render()}
+function avviso(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+ t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500)}
+
+/* ===== Viste ===== */
+const nav=cur=>`<nav class="tab" aria-label="Navigazione"><a href="#profilo" ${cur==='p'?'aria-current="page"':''}>Profilo</a><a href="#eventi" ${cur==='e'?'aria-current="page"':''}>Eventi</a></nav>`;
+const note=API_URL?'':'<p class="note">Modalità prova con dati di esempio: le modifiche non vengono salvate.</p>';
+const back=(h,t)=>`<a class="back" href="#${h}">${ic('back',20,2)}${esc(t)}</a>`;
+const person=(p,r)=>`<div class="pr">${av(p,36,p===R(r).ref?'b':'')}<span class="x">${esc(nome(p))}${p===S.me?' <span class="m">· tu</span>':''}</span>${p===R(r).ref?'<span class="ref">Referente</span>':''}</div>`;
+
+function login(){const reg=loginTab==='primo';
+ return `<div class="login"><form class="box" id="lf" novalidate>
+ <div><h1>Area Staff</h1><p>${reg?'Prima volta qui? Scrivi nome e cognome come li ha registrati Gian e scegli le tue credenziali.':'Accedi con il tuo nome utente e la tua password.'}</p></div>
+ <div class="seg" role="tablist"><button type="button" role="tab" data-tab="accedi" aria-selected="${!reg}">Accedi</button><button type="button" role="tab" data-tab="primo" aria-selected="${reg}">Primo accesso</button></div>
+ <div class="fields">
+  ${reg?`<div class="two-f"><label for="fn">Nome</label><input id="fn" placeholder="Nome" autocomplete="given-name"><label for="ln">Cognome</label><input id="ln" placeholder="Cognome" autocomplete="family-name"></div>`:''}
+  <label for="u">Nome utente</label><input id="u" placeholder="${reg?'Scegli un nome utente':'Nome utente'}" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="pw">Password</label><input id="pw" type="password" placeholder="${reg?'Scegli una password (min. 8 caratteri)':'Password'}" autocomplete="${reg?'new-password':'current-password'}">
+  ${reg?'<label for="pw2">Ripeti password</label><input id="pw2" type="password" placeholder="Ripeti la password" autocomplete="new-password">':''}
+  <p class="err" id="err" role="alert"></p>
+  <button class="cta" type="submit" ${busy?'disabled':''}>${busy?'Attendi…':reg?'Crea il mio accesso':'Accedi'}</button>
+ </div>
+ ${API_URL?'':`<p class="demo">Modalità prova: accedi con <code>sara.bianchi</code> / <code>staff2026</code>, oppure fai il primo accesso come <code>Luca Conti</code>.</p>`}
+</form></div>`}
+
+function evCard(e,hero){const a=pd(e.dal);
+ return `<a class="card" href="#evento-${esc(e.id)}"><div class="ev"><span class="d"><b>${a.getDate()}</b><span>${MESI[a.getMonth()].slice(0,3)}</span></span><span class="x"><span class="t">${esc(e.nome)}</span><span class="m">${esc(e.luogo)}</span></span>${arr}</div>${hero?`<span class="chip">${quando(e)}</span>`:''}</a>`}
+
+function profilo(){const u=P(S.me),t=today(),next=upcoming()[0];
+ const team=r=>{const ref=R(r).ref;const altri=Object.keys(S.persone).filter(p=>P(p).r.includes(r)&&p!==ref);return [...(S.persone[ref]?[ref]:[]),...altri].map(p=>person(p,r)).join('')};
+ return `<div class="app">
+ <div class="top"><div><div class="m">${cap(GG[t.getDay()])} ${t.getDate()} ${MESI[t.getMonth()]}</div><h1>Ciao, ${esc(u.n)}</h1></div>
+  <button class="icon-btn" id="out" aria-label="Esci">${ic('out',20)}</button></div>
+ <div class="card me-c">${av(S.me,60,'b')}<div><div class="t" style="font-size:20px">${esc(nome(S.me))}</div><div class="m">Staff YNG${u.dal?' · dal '+esc(u.dal):''}</div></div></div>
+ <h2>I tuoi ruoli${S.rif?' · '+esc(S.rif):''}</h2>
+ ${u.r.length?`<div class="grid">${u.r.map(r=>`<div class="card role ${u.r.length%2?'span':''}"><div class="t">${esc(R(r).n)}</div>${R(r).d?`<p>${esc(R(r).d)}</p>`:''}</div>`).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Gian non ti ha ancora assegnato un ruolo negli eventi.</p></div>'}
+ ${u.r.map(r=>`<h2>Team ${esc(R(r).n)}</h2><div class="card" style="gap:2px">${team(r)}</div>`).join('')}
+ ${next?`<h2>Prossimo evento</h2>${evCard(next,1)}`:''}
+ ${note}</div>${nav('p')}`}
+
+function eventi(){const up=upcoming();
+ return `<div class="app"><h1>Eventi</h1>
+ ${up.length?up.map((e,i)=>evCard(e,i===0)).join(''):'<div class="card"><div class="t">Nessun evento in programma</div><div class="m">Quando Gian ti aggiunge a un evento lo trovi qui.</div></div>'}
+ ${note}</div>${nav('e')}`}
+
+function evento(e){const n=nDays(e),l=e.todo,done=l.filter(x=>x.done).length,ppl=[...new Set(e.staff.map(s=>s[0]))],nr=new Set(e.staff.map(s=>s[1])).size;
+ const tl=[...Array(n)].map((_,i)=>`<div><span>${n>1?dayLbl(e,i):'Orari'}</span><span class="tr">${e.prog.filter(p=>p[0]===i).map(p=>{const a=Math.max(7,Math.min(24,p[1])),b=Math.max(a,Math.min(24,p[2]));return `<i class="k-${p[3]}" style="left:${(a-7)/17*100}%;width:calc(${(b-a)/17*100}% - 2px)"></i>`}).join('')}</span></div>`).join('');
+ return `<div class="app">${back('eventi','Eventi')}
+ <div><h1>${esc(e.nome)}</h1><p class="m" style="margin:10px 0 12px">${range(e)}${n>1?` · ${n} giorni`:''}${e.luogo?' · '+esc(e.luogo):''}</p><span class="chip">${quando(e)}</span></div>
+ <div class="grid" style="margin-top:6px">
+  <a class="card span" href="#evento-${esc(e.id)}-programma"><div class="lab">Programma${arr}</div>
+   <div class="big">${e.prog.length}<small>momenti</small></div>
+   <div class="tl" role="img" aria-label="Fasce orarie per giorno, dalle 7 a mezzanotte">${tl}</div></a>
+  <a class="card" href="#evento-${esc(e.id)}-staff"><div class="lab">Staff e ruoli${arr}</div>
+   <div class="big">${ppl.length}<small>persone</small></div>
+   <div class="stack">${ppl.slice(0,3).map(p=>av(p,32)).join('')}${ppl.length>3?`<span class="av" style="width:32px;height:32px;font-size:11px">+${ppl.length-3}</span>`:''}</div><span class="m">${nr} ruoli</span></a>
+  <a class="card todo-c" href="#evento-${esc(e.id)}-todo"><div class="lab">To do${arr}</div>
+   <div class="big">${done}<small>di ${l.length}</small></div>
+   <div class="bar" style="margin-top:8px"><span style="width:${l.length?done/l.length*100:0}%"></span></div><span class="m">${e.edit?(l.length-done)+' da fare':'Sola lettura'}</span></a>
+ </div>${note}</div>${nav('e')}`}
+
+function programma(e){const n=nDays(e),sd=n>1?Math.min(selDay[e.id]??0,n-1):0;const it=e.prog.filter(p=>p[0]===sd);
+ return `<div class="app">${back('evento-'+e.id,e.nome)}<div class="top"><h1>Programma</h1><span class="ro">Sola lettura</span></div>
+ ${n>1?`<div class="days">${[...Array(n)].map((_,i)=>`<button data-day="${i}" aria-pressed="${i===sd}">${dayLbl(e,i)}</button>`).join('')}</div>`:''}
+ <div class="card" style="gap:12px">${it.length?it.map(p=>`<div class="it"><time>${hh(p[1])}</time><i class="k-${p[3]}"></i><span><span style="font-weight:600">${esc(p[4])}</span><br><span class="m">${KIND[p[3]]?KIND[p[3]]+' · ':''}fino alle ${hh(p[2])}</span></span></div>`).join(''):'<p class="m" style="margin:0">Programma non ancora pubblicato.</p>'}</div>
+ </div>${nav('e')}`}
+
+function staff(e){const by={};e.staff.forEach(([p,r])=>(by[r]=by[r]||[]).push(p));
+ return `<div class="app">${back('evento-'+e.id,e.nome)}<div class="top"><h1>Staff e ruoli</h1><span class="ro">Sola lettura</span></div>
+ ${Object.entries(by).map(([r,ps])=>{ps.sort((a,b)=>(b===R(r).ref)-(a===R(r).ref));return `<div class="card" style="gap:2px"><div class="t" style="margin-bottom:6px">${esc(R(r).n)}</div>${ps.map(p=>person(p,r)).join('')}</div>`}).join('')||'<div class="card"><p class="m" style="margin:0">Staff non ancora definito.</p></div>'}
+ </div>${nav('e')}`}
+
+function todo(e){const l=e.todo,done=l.filter(x=>x.done).length,mine=e.staff.filter(s=>s[0]===S.me).map(s=>s[1]),ed=e.edit;
+ return `<div class="app">${back('evento-'+e.id,e.nome)}<div class="top"><h1>To do</h1>${ed?'':'<span class="ro">Sola lettura</span>'}</div>
+ <div class="card todo-c"><div class="big">${done}<small>di ${l.length} fatti</small></div><div class="bar"><span style="width:${l.length?done/l.length*100:0}%"></span></div></div>
+ <div class="card" style="gap:0;padding-block:6px">${l.length?l.map(x=>`<div class="todo ${x.done?'done':''}"><label><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} ${ed?'':'disabled'}><span class="tx">${esc(x.t)}</span></label>${x.r&&S.ruoli[x.r]?`<span class="tag ${mine.includes(x.r)?'mine':''}">${esc(R(x.r).n)}</span>`:x.k?`<span class="tag">${esc(x.k)}</span>`:''}${ed?`<button class="del" data-del="${esc(x.id)}" aria-label="Elimina ${esc(x.t)}">${ic('x',16,2)}</button>`:''}</div>`).join(''):'<p class="m">Nessuna cosa da fare.</p>'}</div>
+ ${ed?`<form class="add" id="af"><label for="nt" style="position:absolute;left:-9999px">Nuova cosa da fare</label><input id="nt" placeholder="Aggiungi una cosa da fare" maxlength="120" autocomplete="off"><button class="go" aria-label="Aggiungi">${ic('arrow',18,2)}</button></form>`:''}
+ ${note}</div>${nav('e')}`}
+
+const loading='<div class="login"><p class="m">Caricamento…</p></div>';
+const app=document.getElementById('app');
+function route(){const h=location.hash.slice(1);
+ for(const e of S.eventi){const b='evento-'+e.id;if(h===b)return [e,''];if(h.startsWith(b+'-'))return [e,h.slice(b.length+1)]}
+ return [null,h]}
+function render(){
+ if(!S){app.innerHTML=token?loading:login();return}
+ const [e,s]=route();
+ if(e){app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);return}
+ app.innerHTML=s==='eventi'?eventi():profilo()}
+
+function entra(j){salva(j.token);S={me:j.me,persone:j.persone||{},ruoli:j.ruoli||{},eventi:j.eventi||[],rif:j.rif||''};render();scrollTo(0,0)}
+function errore(err){if(err.code==='auth'){avviso(err.message);esci()}else avviso(err.message||'Qualcosa è andato storto. Riprova.')}
+
+/* ===== Eventi della pagina ===== */
+app.addEventListener('submit',async ev=>{ev.preventDefault();
+ if(ev.target.id==='lf'){if(busy)return;const v=id=>(document.getElementById(id)?.value||'');const err=document.getElementById('err');
+  const reg=loginTab==='primo',body={username:v('u').trim(),password:v('pw')};
+  if(reg){body.nome=v('fn').trim();body.cognome=v('ln').trim();
+   if(!body.nome||!body.cognome||!body.username||!body.password){err.textContent='Compila tutti i campi.';return}
+   if(body.password!==v('pw2')){err.textContent='Le due password non coincidono.';return}}
+  else if(!body.username||!body.password){err.textContent='Inserisci nome utente e password.';return}
+  busy=true;const keep={};['fn','ln','u'].forEach(id=>keep[id]=v(id));render();Object.entries(keep).forEach(([id,x])=>{const el=document.getElementById(id);if(el)el.value=x});
+  try{const j=await api(reg?'register':'login',body);busy=false;entra(j)}
+  catch(x){busy=false;render();Object.entries(keep).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});document.getElementById('err').textContent=x.message||'Impossibile collegarsi. Controlla la connessione.'}}
+ if(ev.target.id==='af'){const [e]=route(),inp=document.getElementById('nt'),t=inp.value.trim();if(!e||!t)return;
+  const tmp={id:'tmp'+Date.now(),t,r:'',done:false};e.todo.push(tmp);render();document.getElementById('nt').focus();
+  try{const j=await api('todoAdd',{evento:e.id,testo:t});tmp.id=j.id||tmp.id;render();document.getElementById('nt')?.focus()}
+  catch(x){e.todo=e.todo.filter(y=>y!==tmp);render();errore(x)}}});
+app.addEventListener('change',async ev=>{const id=ev.target.dataset.t;if(!id||!S)return;const [e]=route();if(!e)return;
+ const x=e.todo.find(y=>y.id===id);if(!x)return;const prima=x.done;x.done=ev.target.checked;render();
+ try{await api('todoSet',{evento:e.id,id,done:x.done})}catch(err){x.done=prima;render();errore(err)}});
+app.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.tab){loginTab=b.dataset.tab;render();return}
+ if(b.id==='out'){esci();return}
+ if(!S)return;const [e]=route();
+ if(b.dataset.day&&e){selDay[e.id]=+b.dataset.day;render()}
+ if(b.dataset.del&&e){const i=e.todo.findIndex(y=>y.id===b.dataset.del);if(i<0)return;const [tolto]=e.todo.splice(i,1);render();
+  try{await api('todoDel',{evento:e.id,id:tolto.id})}catch(x){e.todo.splice(i,0,tolto);render();errore(x)}}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ===== Avvio: se c'è una sessione salvata, ricarica i dati dal foglio ===== */
+token=ls.get('staff-token',null);
+render();
+if(token)api('data').then(entra).catch(x=>{token=null;ls.del('staff-token');render();if(x.code!=='auth')avviso('Impossibile caricare i dati. Accedi di nuovo.')});
+}
+</script>
+</body>
+</html>
