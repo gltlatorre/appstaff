@@ -1,6 +1,11 @@
-# Area Staff
+# Staff PDG Young
 
-Sito per lo Staff: accesso personale, profilo con ruoli e team, eventi con le card Programma, Staff e ruoli e To do.
+Sito per lo staff PDG Young: accesso personale, profilo con ruoli e team, eventi con le card Programma, Staff e ruoli e To do.
+
+## Due livelli di accesso
+- **Staff**: profilo, ruoli e team del prossimo evento, eventi in cui è presente; può spuntare e aggiungere to-do.
+- **Responsabili** (colonna **Livello** = `responsabile` nella scheda Accessi): Home con nome e cognome, tutti gli eventi modificabili (date, luogo, programma, ruoli con descrizione e referente, persone presenti e ruoli assegnati, to-do) e la sezione **Ruoli** con tutti i componenti dello staff. Oggi: Gianluca Latorre (utenza già creata) e Alessandra Comandè (fa il primo accesso con nome e cognome e sceglie la password).
+- Tutti possono cambiare la propria password dall'icona a forma di chiave.
 
 ```
 Sito (GitHub Pages)  →  Apps Script (controllo accessi)  →  app-gian-dati.json  (staff ed eventi di App Gian)
@@ -10,10 +15,10 @@ Sito (GitHub Pages)  →  Apps Script (controllo accessi)  →  app-gian-dati.js
 ## Da dove vengono i dati
 - **Staff, eventi, ruoli assegnati, programma, to-do**: da App Gian (`app-gian-dati.json` nella cartella Drive "App Gian"). Lo script manda al sito solo questi dati, mai economia, diario o altro.
 - **Spunte e aggiunte ai to-do** fatte dallo Staff: scritte nello stesso file, quindi Gian le vede in App Gian.
-- **Descrizione e referente dei ruoli**: scheda **Ruoli** del foglio Accessi (App Gian per ora non ha questi campi).
-  Evento = nome dell'evento, oppure vuoto per tutti gli eventi · Referente = Nome Cognome come in App Gian.
+- **Ruoli generali** (**Ruolo**): quelli di App Gian → Componenti → Ruoli (`staffRoles` con descrizione; ogni componente ha `services` con il ruolo e l'eventuale ★ referente). Una persona può averne più di uno.
+- **Ruoli evento** (**Ruolo evento**): quelli creati dentro ogni evento di App Gian. Descrizione e referente stanno nella scheda **Ruoli** del foglio Accessi (Evento = nome dell'evento), perché App Gian non li ha.
 - **Permessi** (facoltativi): scheda **Permessi**. Senza righe, chi è nello staff di un evento (cioè non è segnato come "non presente") lo vede e può spuntare i to-do. `visualizza` = solo lettura, `nessuno` = non lo vede.
-- **Ruoli del profilo**: quelli che la persona ha nel prossimo evento (o, se non ce ne sono, nell'ultimo).
+- **Profilo**: in alto i ruoli generali con il team e i referenti, poi il Ruolo evento del prossimo evento (o dell'ultimo) con i team dell'evento.
 
 ## Accesso
 - **Primo accesso**: nome e cognome (devono essere nello staff di App Gian, maiuscole e accenti non contano) + nome utente e password scelti. Lo script aggiunge una riga alla scheda **Accessi**.

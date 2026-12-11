@@ -1,35 +1,30 @@
 /**
- * Area Staff — script Google (Apps Script) tra il sito e i dati di App Gian.
+ * Staff PDG Young — script Google (Apps Script) tra il sito e i dati di App Gian.
  *
- * - Staff, eventi, ruoli, programma e to-do: letti da app-gian-dati.json (cartella Drive "App Gian").
- *   Il sito riceve SOLO questi dati: mai economia, diario, note o altro di App Gian.
- * - Credenziali: scheda "Accessi" di questo foglio. Le password non vengono salvate: solo Sale e Hash.
- * - Le spunte e le aggiunte ai to-do vengono scritte in app-gian-dati.json, così Gian le vede in App Gian.
+ * - Staff ed eventi: letti da app-gian-dati.json (cartella Drive "App Gian"). Mai economia, diario, note o altro.
+ * - Credenziali: scheda "Accessi" del foglio. Le password non vengono salvate: solo Sale e Hash.
+ * - Livello "responsabile" (colonna Livello): vede tutti gli eventi e può modificarli (date, luogo, programma,
+ *   ruoli, assegnazioni, to-do) e i ruoli generali (Componenti → Ruoli di App Gian: descrizione, chi ne fa parte, referenti).
+ * - Scheda Ruoli del foglio: descrizione e referente dei ruoli degli EVENTI (Evento = nome dell'evento). Lo staff vede i propri eventi e può solo spuntare/aggiungere to-do.
+ * - Le modifiche vengono scritte in app-gian-dati.json, così compaiono in App Gian.
  *
- * Installazione (una volta, account di Gian):
- *  1. Apri il foglio "Area Staff – Accessi" → Estensioni → Apps Script, incolla questo file al posto di Codice.gs, salva.
- *  2. Scegli "setup" e premi Esegui (autorizza): crea le schede e controlla che trovi app-gian-dati.json.
- *  3. Esegui il deployment → Nuovo deployment → App web · Esegui come: Me · Chi ha accesso: Chiunque.
- *     L'URL /exec va in config.js del sito (API_URL).
- *  Modifiche future: Gestisci deployment → Modifica → Nuova versione (l'URL resta uguale).
+ * Installazione (account di Gian):
+ *  1. Foglio "Area Staff – Accessi" → Estensioni → Apps Script → incolla questo file → salva.
+ *  2. Esegui "setup" (autorizza). Nel registro: "Trovato app-gian-dati.json: N persone…".
+ *  3. Esegui il deployment → Nuovo deployment → App web · Esegui come: Me · Accesso: Chiunque. L'URL /exec va in index.html.
+ *  Modifiche: Gestisci deployment → Modifica → Nuova versione.
  */
 
-const DATA_FOLDER_ID = '1dJc-zPvKH0evfTmUxoLNB8gJ6tHvY286';   // cartella Drive "App Gian"
+const DATA_FOLDER_ID = '1dJc-zPvKH0evfTmUxoLNB8gJ6tHvY286';
 const DATA_FILE = 'app-gian-dati.json';
 const EVENT_NAMES = { conf: 'PDG Young Conf', summer11: 'Summer Camp 11+', summer14: 'Summer Camp 14+', summer18: 'Summer Camp 18+', wintercamp: 'Winter Camp' };
-const TODO_KINDS = { compra: 'Da comprare', porta: 'Da portare' };
 const TOKEN_GIORNI = 30;
 const ITER = 1000;
 
 const SCHEDE = {
-  Accessi:  ['Nome', 'Cognome', 'ID staff', 'Username', 'Hash', 'Sale', 'Registrato il'],
+  Accessi:  ['Nome', 'Cognome', 'ID staff', 'Username', 'Hash', 'Sale', 'Registrato il', 'Livello'],
   Ruoli:    ['Evento', 'Ruolo', 'Descrizione', 'Referente'],
   Permessi: ['Evento', 'Persona', 'Accesso']
-};
-const NOTE = {
-  Accessi: 'La compila il sito al primo accesso. Password dimenticata o registrazione sbagliata: cancella la riga e la persona rifà il primo accesso.',
-  Ruoli: 'Descrizione e referente dei ruoli che crei negli eventi di App Gian. Evento = nome dell’evento (vuoto = vale per tutti gli eventi). Referente = Nome Cognome come in App Gian.',
-  Permessi: 'Facoltativo. Senza righe, chi è nello staff dell’evento lo vede e può spuntare i to-do. Accesso: "visualizza" = solo lettura, "nessuno" = non vede l’evento. Evento vuoto = tutti gli eventi.'
 };
 
 /* ---------- installazione ---------- */
@@ -38,25 +33,23 @@ function setup() {
   Object.keys(SCHEDE).forEach(nome => {
     let sh = ss.getSheetByName(nome);
     if (!sh) sh = ss.insertSheet(nome);
-    if (sh.getLastRow() === 0) {
-      sh.getRange(1, 1, 1, SCHEDE[nome].length).setValues([SCHEDE[nome]]).setFontWeight('bold');
-      sh.setFrozenRows(1);
-      sh.getRange(1, 1).setNote(NOTE[nome]);
-    }
+    const h = SCHEDE[nome];
+    const att = sh.getLastRow() ? sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String) : [];
+    h.forEach((col, i) => { if (att.indexOf(col) < 0) sh.getRange(1, i + 1).setValue(col).setFontWeight('bold'); });
+    sh.setFrozenRows(1);
   });
-  ['Foglio1', 'Sheet1'].forEach(n => { const s = ss.getSheetByName(n); if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s); });
   segreto_();
   const st = statoApp_().stato;
   Logger.log('Trovato ' + DATA_FILE + ': ' + (st.staff || []).length + ' persone, eventi: ' + Object.keys(st.events || {}).join(', '));
 }
 
 /* ---------- ingresso ---------- */
-function doGet() { return out_({ ok: true, msg: 'Area Staff: servizio attivo' }); }
+function doGet() { return out_({ ok: true, msg: 'Staff PDG Young: servizio attivo' }); }
 
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'Richiesta non valida.' }); }
-  const azioni = { register, login, data, todoSet, todoAdd, todoDel, foto };
+  const azioni = { register, login, data, password, todoSet, todoAdd, todoDel, evPatch, info, genPatch };
   const fn = azioni[req.action];
   if (!fn) return out_({ ok: false, err: 'Azione sconosciuta.' });
   const lock = LockService.getScriptLock();
@@ -72,24 +65,26 @@ function doPost(e) {
 
 /* ---------- accesso ---------- */
 function register(req) {
-  const nome = pulisci_(req.nome), cognome = pulisci_(req.cognome);
+  const nome = pulisci_(req.nome), cognome = pulisci_(req.cognome), chi = norm_(nome + ' ' + cognome);
   const user = norm_(req.username), pw = String(req.password || '');
   if (!nome || !cognome) errore_('Scrivi nome e cognome.');
   if (!/^[a-z0-9._-]{3,30}$/.test(user)) errore_('Il nome utente deve avere da 3 a 30 caratteri: lettere, numeri, punto, trattino.');
   if (pw.length < 8) errore_('La password deve avere almeno 8 caratteri.');
-  const chiave = 'reg:' + norm_(nome + ' ' + cognome);
-  troppiTentativi_(chiave);
+  troppiTentativi_('reg:' + chi);
 
-  const persona = (statoApp_().stato.staff || []).find(p => norm_(p.firstName + ' ' + p.lastName) === norm_(nome + ' ' + cognome));
-  if (!persona) { segnaTentativo_(chiave); errore_('Non trovo "' + nome + ' ' + cognome + '" nello staff. Scrivilo come te l’ha registrato Gian, oppure chiedigli di aggiungerti.'); }
   const acc = tabella_('Accessi');
-  if (acc.righe.some(r => String(r['ID staff']) === String(persona.id))) errore_('Per questa persona il primo accesso è già stato fatto. Accedi con il tuo nome utente, o chiedi a Gian di azzerarlo.');
+  const riga = acc.righe.find(r => norm_(r.Nome + ' ' + r.Cognome) === chi);
+  const persona = (statoApp_().stato.staff || []).find(p => norm_(p.firstName + ' ' + p.lastName) === chi);
+  if (!riga && !persona) { segnaTentativo_('reg:' + chi); errore_('Non trovo "' + nome + ' ' + cognome + '" nello staff. Scrivilo come te l’ha registrato Gian, oppure chiedigli di aggiungerti.'); }
+  if ((riga && riga.Username) || (persona && acc.righe.some(r => r.Username && String(r['ID staff']) === String(persona.id))))
+    errore_('Per questa persona il primo accesso è già stato fatto. Accedi con il tuo nome utente, o chiedi a Gian di azzerarlo.');
   if (acc.righe.some(r => norm_(r.Username) === user)) errore_('Questo nome utente è già usato. Scegline un altro.');
 
   const sale = Utilities.getUuid();
-  const val = { Nome: pulisci_(persona.firstName), Cognome: pulisci_(persona.lastName), 'ID staff': persona.id, Username: user, Hash: hash_(pw, sale), Sale: sale, 'Registrato il': new Date() };
-  acc.sh.appendRow(acc.intest.map(h => h in val ? val[h] : ''));
-  return Object.assign({ ok: true, token: token_(persona.id) }, dati_(persona.id));
+  const val = { Nome: persona ? pulisci_(persona.firstName) : riga ? pulisci_(riga.Nome) : nome, Cognome: persona ? pulisci_(persona.lastName) : riga ? pulisci_(riga.Cognome) : cognome,
+    'ID staff': persona ? String(persona.id) : '', Username: user, Hash: hash_(pw, sale), Sale: sale, 'Registrato il': new Date() };
+  if (riga) scrivi_(acc, riga, val); else acc.sh.appendRow(acc.intest.map(h => h in val ? val[h] : ''));
+  return Object.assign({ ok: true, token: token_(user) }, dati_(account_(user)));
 }
 
 function login(req) {
@@ -97,16 +92,25 @@ function login(req) {
   troppiTentativi_('log:' + user);
   const riga = tabella_('Accessi').righe.find(r => r.Username && norm_(r.Username) === user);
   if (!riga || hash_(pw, String(riga.Sale)) !== String(riga.Hash)) { segnaTentativo_('log:' + user); errore_('Nome utente o password non corretti.'); }
-  const id = String(riga['ID staff']);
-  return Object.assign({ ok: true, token: token_(id) }, dati_(id));
+  return Object.assign({ ok: true, token: token_(user) }, dati_(account_(user)));
 }
 
 function data(req) { return Object.assign({ ok: true }, dati_(utente_(req.token))); }
 
-/* ---------- to-do (scritti in App Gian) ---------- */
+function password(req) {
+  const a = utente_(req.token), nuova = String(req.nuova || '');
+  if (nuova.length < 8) errore_('La nuova password deve avere almeno 8 caratteri.');
+  troppiTentativi_('pw:' + a.username);
+  const acc = tabella_('Accessi'), riga = acc.righe.find(r => norm_(r.Username) === a.username);
+  if (hash_(String(req.vecchia || ''), String(riga.Sale)) !== String(riga.Hash)) { segnaTentativo_('pw:' + a.username); errore_('La password attuale non è corretta.'); }
+  const sale = Utilities.getUuid();
+  scrivi_(acc, riga, { Hash: hash_(nuova, sale), Sale: sale });
+  return { ok: true };
+}
+
+/* ---------- to-do (staff con permesso e responsabili) ---------- */
 function todoSet(req) {
-  const id = utente_(req.token);
-  return modificaEvento_(id, req.evento, e => {
+  return modificaEvento_(utente_(req.token), req.evento, e => {
     const t = (e.todo || []).find(x => String(x.id) === String(req.id));
     if (!t) errore_('Questa cosa da fare non esiste più. Aggiorna la pagina.');
     t.done = !!req.done;
@@ -114,42 +118,80 @@ function todoSet(req) {
   });
 }
 function todoAdd(req) {
-  const id = utente_(req.token), testo = pulisci_(req.testo).slice(0, 120);
+  const testo = pulisci_(req.testo).slice(0, 120);
   if (!testo) errore_('Scrivi cosa c’è da fare.');
-  return modificaEvento_(id, req.evento, e => {
-    const nuovo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), text: testo, done: false };
+  if (['compra', 'porta'].indexOf(req.kind) < 0) errore_('Scegli se è da comprare o da portare.');
+  return modificaEvento_(utente_(req.token), req.evento, e => {
+    const nuovo = { id: uid_(), text: testo, kind: req.kind, done: false };
     (e.todo = e.todo || []).push(nuovo);
     return { ok: true, id: nuovo.id };
   });
 }
 function todoDel(req) {
-  const id = utente_(req.token);
-  return modificaEvento_(id, req.evento, e => {
+  return modificaEvento_(utente_(req.token), req.evento, e => {
     e.todo = (e.todo || []).filter(x => String(x.id) !== String(req.id));
     return { ok: true };
   });
 }
 
-/* ---------- foto profilo (la stessa che usa App Gian: staff[].photo) ---------- */
-function fotoValida_(f) { return typeof f === 'string' && f.length <= 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f); }
-function foto(req) {
-  const id = utente_(req.token), f = String(req.foto || '');
-  if (f && !fotoValida_(f)) errore_('Immagine non valida o troppo grande.');
-  const app = statoApp_();
-  const p = (app.stato.staff || []).find(x => String(x.id) === String(id));
-  if (!p) errore_('Non fai più parte dello staff. Parla con Gian.', 'auth');
-  p.photo = f;
+/* ---------- modifiche complete (solo responsabili) ---------- */
+function evPatch(req) {
+  const a = utente_(req.token);
+  if (!a.admin) errore_('Solo i responsabili possono modificare gli eventi.');
+  const p = req.patch || {};
+  return modificaEvento_(a, req.evento, e => {
+    ['start', 'end'].forEach(k => { if (k in p) { if (p[k] && !/^\d{4}-\d{2}-\d{2}$/.test(p[k])) errore_('Data non valida.'); e[k] = p[k] || ''; } });
+    if ('place' in p) e.place = pulisci_(p.place).slice(0, 120);
+    if ('program' in p) e.program = lista_(p.program, m => m && m.id && typeof m.title === 'string');
+    if ('roles' in p) e.roles = lista_(p.roles, r => r && r.id && r.name).map(r => ({ id: String(r.id), name: pulisci_(r.name).slice(0, 60) }));
+    if ('todo' in p) e.todo = lista_(p.todo, t => t && t.id && typeof t.text === 'string');
+    e.staff = e.staff || {}; e.staff.roles = e.staff.roles || {}; e.staff.excluded = e.staff.excluded || {}; e.staff.external = e.staff.external || [];
+    if ('sroles' in p) {
+      Object.keys(e.staff.roles).forEach(k => { if (k.indexOf('s:') === 0) delete e.staff.roles[k]; });
+      Object.keys(p.sroles || {}).forEach(id => { const l = (p.sroles[id] || []).map(String); if (l.length) e.staff.roles['s:' + id] = l; });
+    }
+    if ('excluded' in p) { e.staff.excluded = {}; Object.keys(p.excluded || {}).forEach(id => { if (p.excluded[id]) e.staff.excluded[id] = true; }); }
+    return { ok: true };
+  }, true);
+}
+
+/* Ruoli generali (Componenti → Ruoli di App Gian): state.staffRoles = [{id, name, desc}], p.services = [{roleId, lead}]. */
+function genPatch(req) {
+  const a = utente_(req.token);
+  if (!a.admin) errore_('Solo i responsabili possono modificare i ruoli.');
+  const app = statoApp_(), st = app.stato, p = req.patch || {};
+  if ('staffRoles' in p) st.staffRoles = lista_(p.staffRoles, r => r && r.id && r.name).map(r => ({ id: String(r.id), name: pulisci_(r.name).slice(0, 60), desc: String(r.desc || '').slice(0, 500) }));
+  const validi = (st.staffRoles || []).map(r => r.id);
+  if ('services' in p) (st.staff || []).forEach(x => {
+    const l = p.services[String(x.id)];
+    if (Array.isArray(l)) x.services = l.filter(s => s && validi.indexOf(String(s.roleId)) >= 0).map(s => ({ roleId: String(s.roleId), lead: !!s.lead }));
+    else if ('staffRoles' in p && Array.isArray(x.services)) x.services = x.services.filter(s => validi.indexOf(String(s.roleId)) >= 0);
+  });
   if (app.file.getLastUpdated().getTime() !== app.modificato) errore_('App Gian ha appena salvato: riprova tra un attimo.');
-  app.file.setContent(JSON.stringify(app.stato));
+  app.file.setContent(JSON.stringify(st));
+  return { ok: true };
+}
+
+function info(req) {
+  const a = utente_(req.token);
+  if (!a.admin) errore_('Solo i responsabili possono modificare i ruoli.');
+  const t = tabella_('Ruoli'), ev = pulisci_(req.evento);
+  (req.items || []).forEach(it => {
+    const r = pulisci_(it.r); if (!r) return;
+    const riga = t.righe.find(x => norm_(x.Ruolo) === norm_(r) && norm_(x.Evento) === norm_(ev));
+    const val = { Evento: ev, Ruolo: r, Descrizione: String(it.d || '').slice(0, 500), Referente: pulisci_(it.ref) };
+    if (riga) scrivi_(t, riga, val); else if (val.Descrizione || val.Referente) t.sh.appendRow(t.intest.map(h => h in val ? val[h] : ''));
+  });
   return { ok: true };
 }
 
 /* Legge il file, applica la modifica e lo riscrive solo se nel frattempo nessuno l'ha cambiato. */
-function modificaEvento_(pid, eventoId, fn) {
-  const app = statoApp_();
-  const e = (app.stato.events || {})[eventoId];
+function modificaEvento_(a, eventoId, fn, creaSeManca) {
+  const app = statoApp_(), evs = app.stato.events = app.stato.events || {};
+  let e = evs[eventoId];
+  if (!e && creaSeManca && EVENT_NAMES[eventoId]) e = evs[eventoId] = { id: eventoId, name: EVENT_NAMES[eventoId], program: [], roles: [], todo: [], todoAreas: [], staff: { excluded: {}, external: [], roles: {} } };
   if (!e) errore_('Evento non trovato. Aggiorna la pagina.');
-  const acc = accesso_(pid, eventoId, e, app.stato);
+  const acc = a.admin ? 'modifica' : accesso_(a, eventoId, e, app.stato);
   if (acc === 'nessuno') errore_('Non hai accesso a questo evento.');
   if (acc === 'visualizza') errore_('Per questo evento hai solo la visualizzazione.');
   const res = fn(e);
@@ -159,72 +201,46 @@ function modificaEvento_(pid, eventoId, fn) {
 }
 
 /* ---------- dati per il sito ---------- */
-function dati_(pid) {
-  const st = statoApp_().stato;
-  const staff = st.staff || [];
-  const me = staff.find(p => String(p.id) === String(pid));
-  if (!me) errore_('Non fai più parte dello staff. Parla con Gian.', 'auth');
-  const tz = Session.getScriptTimeZone();
-  const oggi = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-  const extra = tabella_('Ruoli').righe.filter(r => r.Ruolo);
-
-  const persone = {};
-  staff.forEach(p => { persone[String(p.id)] = { n: pulisci_(p.firstName), c: pulisci_(p.lastName), f: fotoValida_(p.photo) ? p.photo : '', dal: '', r: [] }; });
-  const perNome = {};
-  staff.forEach(p => { perNome[norm_(p.firstName + ' ' + p.lastName)] = String(p.id); });
-
-  const ruoli = {};
-  const eventi = Object.keys(st.events || {}).map(id => {
-    const e = st.events[id];
-    if (!e || !e.start) return null;
-    const acc = accesso_(pid, id, e, st);
+function dati_(a) {
+  const st = statoApp_().stato, staff = st.staff || [], evs = st.events || {};
+  const ids = a.admin ? unici_(Object.keys(EVENT_NAMES).concat(Object.keys(evs))) : Object.keys(evs);
+  const events = ids.map(id => {
+    const e = evs[id] || { id: id, name: EVENT_NAMES[id] };
+    if (!a.admin && !e.start) return null;
+    const acc = a.admin ? 'modifica' : accesso_(a, id, e, st);
     if (acc === 'nessuno') return null;
-    const nomeEv = e.name || EVENT_NAMES[id] || id;
-    const giorni = giorniTra_(e.start, e.end || e.start);
-    const er = e.roles || [], sr = (e.staff && e.staff.roles) || {}, escl = (e.staff && e.staff.excluded) || {};
-    er.forEach(r => {
-      const k = norm_(r.name);
-      const info = extra.find(x => norm_(x.Ruolo) === k && norm_(x.Evento) === norm_(nomeEv)) || extra.find(x => norm_(x.Ruolo) === k && !x.Evento) || {};
-      if (!ruoli[k] || info.Ruolo) ruoli[k] = { n: pulisci_(r.name), d: String(info.Descrizione || (ruoli[k] && ruoli[k].d) || ''), ref: perNome[norm_(info.Referente)] || (ruoli[k] && ruoli[k].ref) || '' };
-    });
-    const coppie = [];
-    staff.forEach(p => {
-      if (escl[p.id]) return;
-      (sr['s:' + p.id] || []).forEach(rid => { const r = er.find(x => x.id === rid); if (r) coppie.push([String(p.id), norm_(r.name)]); });
-    });
-    return {
-      id: id, nome: nomeEv, dal: e.start, al: e.end || e.start, luogo: e.place || '', edit: acc === 'modifica',
-      staff: coppie,
-      prog: (e.program || []).filter(m => m.title).map(m => {
-        const g = Math.max(0, giorni.indexOf(m.date));
-        let a = ore_(m.start), b = m.end ? ore_(m.end) : a + 1;
-        if (m.night) { a += a < 7 ? 24 : 0; b += b < 7 ? 24 : 0; }
-        if (b <= a && b < 7) b += 24;
-        if (b <= a) b = a + 1;
-        const tipo = /^sessione\b/i.test(m.title) ? 's' : a >= 20 ? 'n' : 'a';
-        return [g, a, b, tipo, String(m.title)];
-      }).sort((x, y) => x[0] - y[0] || x[1] - y[1]),
-      todo: (e.todo || []).filter(t => t.text).map(t => ({ id: String(t.id), t: String(t.text) + (t.qty ? ' ×' + t.qty : ''), r: '', k: TODO_KINDS[t.kind] || '', done: !!t.done }))
-    };
+    const sr = {}, rs = (e.staff && e.staff.roles) || {};
+    Object.keys(rs).forEach(k => { if (k.indexOf('s:') === 0) sr[k.slice(2)] = rs[k]; });
+    return { id: id, name: e.name || EVENT_NAMES[id] || id, start: e.start || '', end: e.end || '', place: e.place || '',
+      program: e.program || [], roles: e.roles || [], sroles: sr, excluded: (e.staff && e.staff.excluded) || {},
+      todo: e.todo || [], edit: acc === 'modifica' };
   }).filter(Boolean);
-
-  /* Ruoli del profilo: quelli del prossimo evento (o dell'ultimo) in cui la persona ha un ruolo. */
-  const ord = eventi.slice().sort((a, b) => a.dal.localeCompare(b.dal));
-  const conRuolo = ord.filter(e => e.staff.some(s => s[0] === String(pid)));
-  const rif = conRuolo.find(e => e.al >= oggi) || conRuolo[conRuolo.length - 1];
-  if (rif) rif.staff.forEach(([p, r]) => { if (persone[p] && persone[p].r.indexOf(r) < 0) persone[p].r.push(r); });
-  return { me: String(pid), persone: persone, ruoli: ruoli, eventi: eventi, rif: rif ? rif.nome : '' };
+  return {
+    me: { id: a.username, n: a.n, c: a.c, admin: a.admin, staffId: a.staffId },
+    staff: staff.map(p => ({ id: String(p.id), n: pulisci_(p.firstName), c: pulisci_(p.lastName), services: (p.services || []).map(x => ({ roleId: String(x.roleId), lead: !!x.lead })),
+      photo: typeof p.photo === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.photo) && p.photo.length < 300000 ? p.photo : '' })),
+    staffRoles: (st.staffRoles || []).map(r => ({ id: String(r.id), name: String(r.name || ''), desc: String(r.desc || '') })),
+    events: events,
+    info: tabella_('Ruoli').righe.filter(r => r.Ruolo).map(r => ({ e: pulisci_(r.Evento), r: pulisci_(r.Ruolo), d: String(r.Descrizione || ''), ref: pulisci_(r.Referente) }))
+  };
 }
 
-function accesso_(pid, eventoId, e, st) {
-  if (e.staff && e.staff.excluded && e.staff.excluded[pid]) return 'nessuno';
-  const me = (st.staff || []).find(p => String(p.id) === String(pid));
-  const chi = me ? norm_(me.firstName + ' ' + me.lastName) : '';
-  const nomeEv = norm_(e.name || EVENT_NAMES[eventoId] || eventoId);
+function accesso_(a, eventoId, e, st) {
+  if (!a.staffId) return 'nessuno';
+  if (e.staff && e.staff.excluded && e.staff.excluded[a.staffId]) return 'nessuno';
+  const chi = norm_(a.n + ' ' + a.c), nomeEv = norm_(e.name || EVENT_NAMES[eventoId] || eventoId);
   const righe = tabella_('Permessi').righe.filter(r => norm_(r.Persona) === chi);
   const r = righe.find(x => [nomeEv, norm_(eventoId)].indexOf(norm_(x.Evento)) >= 0) || righe.find(x => !x.Evento);
-  const a = r ? norm_(r.Accesso) : '';
-  return a === 'nessuno' ? 'nessuno' : a === 'visualizza' ? 'visualizza' : 'modifica';
+  const v = r ? norm_(r.Accesso) : '';
+  return v === 'nessuno' ? 'nessuno' : v === 'visualizza' ? 'visualizza' : 'modifica';
+}
+
+function account_(user) {
+  const r = tabella_('Accessi').righe.find(x => x.Username && norm_(x.Username) === user);
+  if (!r) errore_('Accesso azzerato. Rifai il primo accesso.', 'auth');
+  const a = { username: user, n: pulisci_(r.Nome), c: pulisci_(r.Cognome), staffId: String(r['ID staff'] || ''), admin: norm_(r.Livello) === 'responsabile' };
+  if (!a.admin && !(statoApp_().stato.staff || []).some(p => String(p.id) === a.staffId)) errore_('Non fai più parte dello staff. Parla con Gian.', 'auth');
+  return a;
 }
 
 function statoApp_() {
@@ -238,8 +254,8 @@ function statoApp_() {
 }
 
 /* ---------- token di sessione firmati ---------- */
-function token_(pid) {
-  const corpo = Utilities.base64EncodeWebSafe(JSON.stringify({ p: String(pid), e: Date.now() + TOKEN_GIORNI * 864e5 }), Utilities.Charset.UTF_8);
+function token_(user) {
+  const corpo = Utilities.base64EncodeWebSafe(JSON.stringify({ u: user, e: Date.now() + TOKEN_GIORNI * 864e5 }), Utilities.Charset.UTF_8);
   return corpo + '.' + firma_(corpo);
 }
 function utente_(tok) {
@@ -247,8 +263,7 @@ function utente_(tok) {
   if (!parti[0] || parti[1] !== firma_(parti[0])) errore_('Sessione non valida. Accedi di nuovo.', 'auth');
   const d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parti[0])).getDataAsString('UTF-8'));
   if (d.e < Date.now()) errore_('Sessione scaduta. Accedi di nuovo.', 'auth');
-  if (!tabella_('Accessi').righe.some(r => String(r['ID staff']) === d.p)) errore_('Accesso azzerato. Rifai il primo accesso.', 'auth');
-  return d.p;
+  return account_(d.u);
 }
 function firma_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, segreto_())); }
 function segreto_() {
@@ -274,12 +289,12 @@ function tabella_(nome) {
   const v = sh.getDataRange().getValues(), intest = (v.shift() || []).map(h => String(h).trim());
   return { sh: sh, intest: intest, righe: v.map((r, i) => { const o = { _riga: i + 2 }; intest.forEach((h, j) => o[h] = r[j]); return o; }) };
 }
-function giorniTra_(a, b) {
-  const out = [], d = new Date(a + 'T12:00:00Z'), fine = new Date(b + 'T12:00:00Z');
-  while (d <= fine && out.length < 31) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
-  return out;
+function scrivi_(t, riga, val) {
+  Object.keys(val).forEach(k => { const c = t.intest.indexOf(k); if (c >= 0) t.sh.getRange(riga._riga, c + 1).setValue(val[k]); });
 }
-function ore_(s) { const m = String(s || '').match(/^(\d{1,2})[:.](\d{2})/); return m ? Number(m[1]) + Number(m[2]) / 60 : 0; }
+function lista_(v, ok) { if (!Array.isArray(v)) errore_('Dati non validi.'); return v.filter(ok).slice(0, 500); }
+function unici_(l) { return l.filter((x, i) => l.indexOf(x) === i); }
+function uid_() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function pulisci_(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
 function norm_(s) { return pulisci_(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function errore_(msg, codice) { const e = new Error(msg); e.utente = true; e.codice = codice; throw e; }
