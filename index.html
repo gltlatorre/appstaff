@@ -787,15 +787,29 @@ function profilo(){if(ADM())return homeAdmin();
  ${nx?`<h2 class="sec">${ic('next',22,1.6)}Prossimo evento</h2>${evCard(nx,1)}`:''}
  ${note}</div>${nav('p')}`}
 
-function eventi(){const all=sorted(),up=all.filter(e=>e.start&&days(endOf(e))>=0);
- if(!ADM())return `<div class="app"><h1>Eventi</h1>${up.length?up.map((e,i)=>evCard(e,i===0)).join(''):'<div class="card"><div class="t">Nessun evento in programma</div><div class="m">Quando Gian ti aggiunge a un evento lo trovi qui.</div></div>'}${note}</div>${nav('e')}`;
- const tbd=all.filter(e=>!e.start),past=all.filter(e=>e.start&&days(endOf(e))<0);
- return `<div class="app"><h1>Eventi</h1>${up.map((e,i)=>evCard(e,i===0)).join('')||'<div class="card"><p class="m" style="margin:0">Nessun evento in programma.</p></div>'}
- ${tbd.length?`<h2 class="sec">${ic('tbd',22,1.6)}Da programmare</h2>${tbd.map(e=>evCard(e)).join('')}`:''}${past.length?`<h2 class="sec">${ic('done',22,1.6)}Conclusi</h2>${past.map(e=>evCard(e)).join('')}`:''}${note}</div>${nav('e')}`}
+/* I tre Summer Camp compaiono come un'unica voce; dentro si sceglie 11+, 14+ o 18+ */
+const SUMMER=['summer11','summer14','summer18'];
+const isSum=e=>SUMMER.includes(e.id);
+function sumGroup(list){const l=list.filter(isSum);if(l.length<2)return list;
+ const ds=l.filter(e=>e.start).sort((a,b)=>a.start.localeCompare(b.start)),g={id:'summer',group:true,name:'Summer Camp',members:l,
+  start:ds[0]?ds[0].start:'',end:ds.length?ds.map(endOf).sort().slice(-1)[0]:''};
+ const out=[];let put=false;list.forEach(e=>{if(isSum(e)){if(!put){out.push(g);put=true}}else out.push(e)});return out}
+function sumCard(g,hero){const a=g.start?pd(g.start):null;
+ return `<a class="card" href="#summer"><div class="ev"><span class="d"><b>${a?a.getDate():'<span style="font-size:22px;letter-spacing:0">?</span>'}</b><span>${a?MESI[a.getMonth()].slice(0,3):''}</span></span><span class="x"><span class="t">Summer Camp</span><span class="m">${g.members.map(e=>esc(e.name.replace(/^Summer Camp\s*/i,''))).join(' · ')}</span></span>${arr}</div>${hero?`<span class="chip">${quando(g)}</span>`:''}</a>`}
+const card=(e,hero)=>e.group?sumCard(e,hero):evCard(e,hero);
+function eventi(){const all=sorted();
+ const up=sumGroup(all.filter(e=>e.start&&days(endOf(e))>=0));
+ if(!ADM())return `<div class="app"><h1>Eventi</h1>${up.length?up.map((e,i)=>card(e,i===0)).join(''):'<div class="card"><div class="t">Nessun evento in programma</div><div class="m">Quando Gian ti aggiunge a un evento lo trovi qui.</div></div>'}${note}</div>${nav('e')}`;
+ const tbd=sumGroup(all.filter(e=>!e.start)),past=all.filter(e=>e.start&&days(endOf(e))<0);
+ return `<div class="app"><h1>Eventi</h1>${up.map((e,i)=>card(e,i===0)).join('')||'<div class="card"><p class="m" style="margin:0">Nessun evento in programma.</p></div>'}
+ ${tbd.length?`<h2 class="sec">${ic('tbd',22,1.6)}Da programmare</h2>${tbd.map(e=>card(e)).join('')}`:''}${past.length?`<h2 class="sec">${ic('done',22,1.6)}Conclusi</h2>${past.map(e=>evCard(e)).join('')}`:''}${note}</div>${nav('e')}`}
+function summerHub(){const l=sorted().filter(isSum);
+ return `<div class="app">${back('eventi','Eventi')}<div><h1>Summer Camp</h1><p class="m" style="margin:10px 0 0">Scegli il campo per vedere programma, staff e cose da fare.</p></div>
+ ${l.length?l.map(e=>evCard(e)).join(''):'<div class="card"><p class="m" style="margin:0">Nessun Summer Camp per te.</p></div>'}${note}</div>${nav('e')}`}
 
-function evento(e){const ds=evDays(e),n=Math.max(1,ds.length),pr=progOf(e),l=e.todo,done=l.filter(x=>x.done).length,ppl=people(e),nr=new Set(pairs(e).map(x=>x[1].id)).size;
+function evento(e){const _b=isSum(e)&&sorted().filter(isSum).length>1;const ds=evDays(e),n=Math.max(1,ds.length),pr=progOf(e),l=e.todo,done=l.filter(x=>x.done).length,ppl=people(e),nr=new Set(pairs(e).map(x=>x[1].id)).size;
  const tl=[...Array(n)].map((_,i)=>`<div><span>${ds.length>1?dayLbl(ds[i]):'Orari'}</span><span class="tr">${pr.filter(p=>p.g===i).map(p=>{const a=Math.max(7,Math.min(24,p.a)),b=Math.max(a,Math.min(24,p.b));return `<i class="k-${p.t}" style="left:${(a-7)/17*100}%;width:calc(${(b-a)/17*100}% - 2px)"></i>`}).join('')}</span></div>`).join('');
- return `<div class="app">${back('eventi','Eventi')}
+ return `<div class="app">${_b?back('summer','Summer Camp'):back('eventi','Eventi')}
  <div><div class="top" style="align-items:flex-start"><h1>${esc(e.name)}</h1>${ADM()?`<button class="icon-btn" data-act="edEv" aria-label="Modifica date e luogo">${ic('pen',19)}</button>`:''}</div>
  <p class="m" style="margin:10px 0 12px">${range(e)}${ds.length>1?` · ${ds.length} giorni`:''}${e.place?' · '+esc(e.place):''}</p><span class="chip ${e.start?'':'g'}">${quando(e)}</span></div>
  <div class="grid" style="margin-top:6px">
@@ -998,7 +1012,6 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
- <div class="legend2"><span>${stIco('ok')}Resoconto di ${meseDi(today())} fatto</span><span>${stIco('due')}Manca</span><span><span class="bdg bdg-es" aria-hidden="true"></span>Numero giallo: da leggere</span></div>
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
  ${R.direct.length?`<h2 class="sec">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
  <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}
@@ -1100,9 +1113,9 @@ function render(){
  if(!S){navPrev=null;lastPage='';app.innerHTML=pend?pendingView():token?'<div class="login"><p class="m">Caricamento…</p></div>':login();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
- else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='ruoli'&&ADM()?ruoliTab():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):profilo();
+ else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):profilo();
  animaNav();animaPagina()}
-function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
+function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));render();if(!quiet)scrollTo(0,0)}
 
 /* ===== Eventi della pagina ===== */
