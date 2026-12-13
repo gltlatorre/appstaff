@@ -273,11 +273,13 @@ function statoApp_() {
    ===================================================================== */
 const FREQ_K = { sempre: 'sempre', spesso: 'spesso', 'a volte': 'avolte', avolte: 'avolte', raramente: 'raramente', mai: 'mai' };
 function censimento_() {
-  const c = CacheService.getScriptCache(), k = 'census-v2';
+  const c = CacheService.getScriptCache(), k = 'census-v3';
   const hit = c.get(k); if (hit) return JSON.parse(hit);
   let labs = [];
   try {
-    const r = UrlFetchApp.fetch(CENSUS_API + '?api=census', { muteHttpExceptions: true, followRedirects: true });
+    const key = PropertiesService.getScriptProperties().getProperty('CENSUS_KEY'); /* chiave «inserimenti» dello script Inserimento: senza, l'API dà solo i nomi */
+    if (!key) return [];
+    const r = UrlFetchApp.fetch(CENSUS_API, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'census', key: key }), muteHttpExceptions: true, followRedirects: true });
     const j0 = JSON.parse(r.getContentText()), j = (j0 && j0.data) || j0; /* l'API risponde {ok, data: {labs}} */
     labs = (j.labs || []).map(l => ({
       id: String(l.id), leader: { n: pulisci_(l.leader && l.leader.firstName), c: pulisci_(l.leader && l.leader.lastName) },
