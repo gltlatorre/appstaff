@@ -33,7 +33,7 @@ Lavora in autonomia, in italiano. Alla fine scrivi a Gian cosa è fatto e cosa r
 ## 3. Script del foglio Accessi
 - Apri il foglio "Area Staff – Accessi" → Estensioni → Apps Script. Rinomina il progetto "Staff PDG Young",
   sostituisci Codice.gs con `apps-script/Code.gs`, salva.
-- Esegui la funzione `setup` e autorizza (Drive e Fogli). Nel registro deve comparire
+- Esegui la funzione `setup` e autorizza (Drive, Fogli e connessione a servizi esterni: serve per leggere il Censimento dallo script «Inserimento Grace Lab»). Crea anche la scheda «Letture». Nel registro deve comparire
   "Trovato app-gian-dati.json: N persone, eventi: …". Se dà errore, fermati e riporta il messaggio esatto.
 - Esegui il deployment → Nuovo deployment → App web · Esegui come: Me · Chi ha accesso: Chiunque. Copia l'URL /exec.
 - Apri quell'URL: deve rispondere `{"ok":true,"msg":"Staff PDG Young: servizio attivo"}`.

@@ -19,12 +19,16 @@ const DATA_FOLDER_ID = '1dJc-zPvKH0evfTmUxoLNB8gJ6tHvY286';
 const DATA_FILE = 'app-gian-dati.json';
 const EVENT_NAMES = { conf: 'PDG Young Conf', summer11: 'Summer Camp 11+', summer14: 'Summer Camp 14+', summer18: 'Summer Camp 18+', wintercamp: 'Winter Camp' };
 const TOKEN_GIORNI = 30;
+const CENSUS_API = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec'; // script «Inserimento Grace Lab» (senza telefoni ed email)
+const AUDIO_CARTELLA = 'Staff PDG Young – Note audio'; // dentro la cartella App Gian, privata
+const TRASCRIVE_USER = 'gianluca.latorre'; // solo lui avvia trascrizione e riassunto con Claude
 const ITER = 1000;
 
 const SCHEDE = {
   Accessi:  ['Nome', 'Cognome', 'ID staff', 'Username', 'Hash', 'Sale', 'Registrato il', 'Livello'],
   Ruoli:    ['Evento', 'Ruolo', 'Descrizione', 'Referente'],
-  Permessi: ['Evento', 'Persona', 'Accesso']
+  Permessi: ['Evento', 'Persona', 'Accesso'],
+  Letture:  ['Username', 'Letti']
 };
 
 /* ---------- installazione ---------- */
@@ -49,7 +53,7 @@ function doGet() { return out_({ ok: true, msg: 'Staff PDG Young: servizio attiv
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'Richiesta non valida.' }); }
-  const azioni = { register, login, data, password, todoSet, todoAdd, todoDel, evPatch, info, genPatch };
+  const azioni = { register, login, data, password, todoSet, todoAdd, todoDel, evPatch, info, genPatch, resAdd, sigAdd, resRead, audio };
   const fn = azioni[req.action];
   if (!fn) return out_({ ok: false, err: 'Azione sconosciuta.' });
   const lock = LockService.getScriptLock();
@@ -219,12 +223,13 @@ function dati_(a) {
     me: (() => {
       /* Dati personali: solo i propri (data di nascita, Responsabile/Assistente, sesso), mai quelli degli altri. */
       const io = staff.find(p => String(p.id) === a.staffId) || (a.admin ? staff.find(p => norm_(p.firstName + ' ' + p.lastName) === norm_(a.n + ' ' + a.c)) : null) || {};
-      return { id: a.username, n: a.n, c: a.c, admin: a.admin, staffId: a.staffId, birth: String(io.birth || ''), role: String(io.role || ''), sex: String(io.sex || '') };
+      return { id: a.username, n: a.n, c: a.c, admin: a.admin, trascrive: a.username === TRASCRIVE_USER, staffId: a.staffId, birth: String(io.birth || ''), role: String(io.role || ''), sex: String(io.sex || '') };
     })(),
     staff: staff.map(p => ({ id: String(p.id), n: pulisci_(p.firstName), c: pulisci_(p.lastName), services: (p.services || []).map(x => ({ roleId: String(x.roleId), lead: !!x.lead })),
       photo: typeof p.photo === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.photo) && p.photo.length < 300000 ? p.photo : '' })),
     staffRoles: (st.staffRoles || []).map(r => ({ id: String(r.id), name: String(r.name || ''), desc: String(r.desc || '') })),
     events: events,
+    res: resoconti_(a, st),
     info: tabella_('Ruoli').righe.filter(r => r.Ruolo).map(r => ({ e: pulisci_(r.Evento), r: pulisci_(r.Ruolo), d: String(r.Descrizione || ''), ref: pulisci_(r.Referente) }))
   };
 }
@@ -255,6 +260,139 @@ function statoApp_() {
   let stato = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
   if (stato && stato.state && !stato.staff) stato = stato.state;
   return { file: file, stato: stato, modificato: modificato };
+}
+
+/* =====================================================================
+   RESOCONTI
+   - Grace Lab e membri: dal Censimento (API dello script Inserimento, senza telefoni ed email).
+   - Chi segue chi: Struttura di App Gian (state.structure.links: 'lab:<id>' o 'man:<id>' → id staff, oppure 'top').
+   - Resoconto mensile dello staff: state.reports {id, staffId, date, short, long, audioId, dur, created, by}.
+   - Resoconti sui responsabili: state.structure.reports {id, key, date, short, long, audioId, dur, created, by}.
+   - Segnalazioni sui membri: state.segnalazioni {id, key ('s:<staff>' o 'lab:<id>'), member, memberName, date, text, by, created}.
+   - Letture (per i responsabili): scheda «Letture» del foglio.
+   ===================================================================== */
+const FREQ_K = { sempre: 'sempre', spesso: 'spesso', 'a volte': 'avolte', avolte: 'avolte', raramente: 'raramente', mai: 'mai' };
+function censimento_() {
+  const c = CacheService.getScriptCache(), k = 'census-v1';
+  const hit = c.get(k); if (hit) return JSON.parse(hit);
+  let labs = [];
+  try {
+    const r = UrlFetchApp.fetch(CENSUS_API + '?api=census', { muteHttpExceptions: true, followRedirects: true });
+    const j = JSON.parse(r.getContentText());
+    labs = (j.labs || []).map(l => ({
+      id: String(l.id), leader: { n: pulisci_(l.leader && l.leader.firstName), c: pulisci_(l.leader && l.leader.lastName) },
+      day: pulisci_(l.day), place: pulisci_(l.place),
+      members: (l.members || []).map((m, i) => ({ id: String(m.id || (l.id + '-' + norm_(m.firstName + '-' + m.lastName).replace(/\s+/g, '-'))),
+        n: pulisci_(m.firstName), c: pulisci_(m.lastName), age: m.age || eta_(m.birth), freq: m.neofita ? '' : (FREQ_K[norm_(m.freq)] || '') }))
+    }));
+  } catch (e) { labs = []; }
+  const txt = JSON.stringify(labs); if (txt.length < 95000) c.put(k, txt, 600);
+  return labs;
+}
+function eta_(b) { if (!b) return ''; const d = new Date(b); if (isNaN(d)) return ''; const t = new Date(); let a = t.getFullYear() - d.getFullYear(); if (t < new Date(t.getFullYear(), d.getMonth(), d.getDate())) a--; return a; }
+function labDi_(labs, n, c) { const k1 = norm_(n + ' ' + c), k2 = norm_(c + ' ' + n); return labs.find(l => [k1, k2].indexOf(norm_(l.leader.n + ' ' + l.leader.c)) >= 0) || null; }
+function strutturaApp_(st) { const s = st.structure = st.structure || {}; s.links = s.links || {}; s.manual = s.manual || []; s.reports = s.reports || []; st.reports = st.reports || []; st.segnalazioni = st.segnalazioni || []; return s; }
+/* Responsabili di Grace Lab nella Struttura (esclusi quelli che sono nello staff), con chi li segue */
+function responsabili_(st, labs) {
+  const s = strutturaApp_(st), staff = st.staff || [];
+  const nello = new Set(staff.reduce((a, p) => a.concat([norm_(p.firstName + ' ' + p.lastName), norm_(p.lastName + ' ' + p.firstName)]), []));
+  const out = {};
+  labs.forEach(l => { const k = norm_(l.leader.n + ' ' + l.leader.c); if (nello.has(k)) return; out['lab:' + l.id] = { key: 'lab:' + l.id, name: (l.leader.n + ' ' + l.leader.c).trim(), lab: l, owner: String(s.links['lab:' + l.id] || '') }; });
+  s.manual.forEach(m => { out['man:' + m.id] = { key: 'man:' + m.id, name: pulisci_(m.name), lab: null, owner: String(s.links['man:' + m.id] || '') }; });
+  return out;
+}
+const pubRes_ = r => ({ id: String(r.id), date: String(r.date || ''), short: String(r.short || ''), long: String(r.long || ''), audioId: String(r.audioId || ''), dur: Number(r.dur || 0) });
+const labPub_ = l => l ? { id: l.id, day: l.day, place: l.place, members: l.members } : null;
+function resoconti_(a, st) {
+  const labs = censimento_(), s = strutturaApp_(st), resp = responsabili_(st, labs), staff = st.staff || [];
+  const repStaff = id => st.reports.filter(r => String(r.staffId) === String(id)).map(pubRes_);
+  const repKey = k => s.reports.filter(r => r.key === k).map(pubRes_);
+  if (a.admin) {
+    const letti = lettureDi_(a.username);
+    return { admin: true,
+      staff: staff.map(p => ({ id: String(p.id), lab: labPub_(labDi_(labs, p.firstName, p.lastName)), reports: repStaff(p.id),
+        leaders: Object.keys(resp).filter(k => resp[k].owner === String(p.id)) })),
+      leaders: Object.keys(resp).reduce((o, k) => { const x = resp[k]; o[k] = { key: k, name: x.name, lab: labPub_(x.lab), owner: x.owner, reports: repKey(k) }; return o; }, {}),
+      direct: Object.keys(resp).filter(k => resp[k].owner === 'top'),
+      signals: st.segnalazioni.map(x => ({ id: String(x.id), key: x.key, member: x.member, memberName: x.memberName, date: x.date, text: x.text })),
+      read: letti };
+  }
+  const io = staff.find(p => String(p.id) === a.staffId); if (!io) return { mine: { lab: null, reports: [] }, assigned: [], signals: [] };
+  const mio = labDi_(labs, io.firstName, io.lastName);
+  return {
+    mine: { lab: labPub_(mio), reports: repStaff(io.id) },
+    assigned: Object.keys(resp).filter(k => resp[k].owner === String(io.id)).map(k => ({ key: k, name: resp[k].name, lab: labPub_(resp[k].lab), reports: repKey(k) })),
+    /* Lo staff vede solo le segnalazioni che ha scritto lui */
+    signals: st.segnalazioni.filter(x => x.by === a.username).map(x => ({ id: String(x.id), key: x.key === 's:' + io.id ? 'me' : x.key, member: x.member, memberName: x.memberName, date: x.date, text: x.text }))
+  };
+}
+/* Chi può scrivere su un soggetto: 'me' (il proprio Grace Lab), un responsabile che segue, oppure i responsabili (tutto) */
+function soggetto_(a, st, key) {
+  const labs = censimento_(), resp = responsabili_(st, labs), staff = st.staff || [];
+  if (key === 'me' || key.indexOf('s:') === 0) {
+    const id = key === 'me' ? a.staffId : key.slice(2);
+    if (!a.admin && id !== a.staffId) errore_('Non puoi scrivere qui.');
+    const p = staff.find(x => String(x.id) === String(id)); if (!p) errore_('Componente non trovato.');
+    return { tipo: 'staff', staffId: String(p.id), key: 's:' + p.id, lab: labDi_(labs, p.firstName, p.lastName) };
+  }
+  const x = resp[key]; if (!x) errore_('Responsabile non trovato. Aggiorna la pagina.');
+  if (!a.admin && x.owner !== a.staffId) errore_('Questo responsabile non è assegnato a te.');
+  return { tipo: 'leader', key: key, lab: x.lab };
+}
+function resAdd(req) {
+  const a = utente_(req.token), it = req.item || {};
+  const testo = String(it.text || '').trim().slice(0, 20000);
+  if (!testo && !(it.audio && it.audio.b64)) errore_('Scrivi il resoconto oppure registra una nota audio.');
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(it.date) ? it.date : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const app = statoApp_(), st = app.stato, s = strutturaApp_(st), sog = soggetto_(a, st, String(req.key || ''));
+  const id = uid_();
+  let audioId = '';
+  if (it.audio && it.audio.b64) {
+    const mime = /^audio\/[a-z0-9.+-]+/.test(it.audio.mime) ? it.audio.mime.split(';')[0] : 'audio/mp4';
+    const byt = Utilities.base64Decode(it.audio.b64); if (byt.length > 15e6) errore_('La nota audio è troppo lunga.');
+    const ext = { 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg' }[mime] || 'audio';
+    audioId = cartellaAudio_().createFile(Utilities.newBlob(byt, mime, date + '_' + sog.key.replace(':', '-') + '_' + id + '.' + ext)).getId();
+  }
+  const r = { id: id, date: date, short: '', long: testo, audioId: audioId, dur: Math.round(Number(it.audio && it.audio.dur) || 0), created: Date.now(), by: a.username };
+  if (sog.tipo === 'staff') st.reports.push(Object.assign({ staffId: sog.staffId }, r)); else s.reports.push(Object.assign({ key: sog.key }, r));
+  salvaApp_(app);
+  return { ok: true, id: id, short: '', long: testo, audioId: audioId };
+}
+function sigAdd(req) {
+  const a = utente_(req.token), it = req.item || {}, text = String(it.text || '').trim().slice(0, 5000);
+  if (!text) errore_('Scrivi la segnalazione.');
+  const app = statoApp_(), st = app.stato, sog = soggetto_(a, st, String(req.key || ''));
+  strutturaApp_(st);
+  const m = sog.lab && sog.lab.members.find(x => x.id === String(it.member)); if (!m) errore_('Membro non trovato nel Grace Lab.');
+  const id = uid_();
+  st.segnalazioni.push({ id: id, key: sog.key, member: m.id, memberName: (m.n + ' ' + m.c).trim(), date: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), text: text, by: a.username, created: Date.now() });
+  salvaApp_(app);
+  return { ok: true, id: id };
+}
+function resRead(req) {
+  const a = utente_(req.token); if (!a.admin) return { ok: true };
+  const t = tabella_('Letture'), riga = t.righe.find(r => norm_(r.Username) === a.username);
+  const l = riga ? JSON.parse(String(riga.Letti || '[]')) : [];
+  (req.ids || []).forEach(i => { i = String(i); if (l.indexOf(i) < 0) l.push(i); });
+  if (riga) scrivi_(t, riga, { Letti: JSON.stringify(l) }); else t.sh.appendRow([a.username, JSON.stringify(l)]);
+  return { ok: true };
+}
+function lettureDi_(user) { const r = tabella_('Letture').righe.find(x => norm_(x.Username) === user); try { return r ? JSON.parse(String(r.Letti || '[]')) : []; } catch (e) { return []; } }
+function audio(req) {
+  const a = utente_(req.token), st = statoApp_().stato, s = strutturaApp_(st), id = String(req.id || '');
+  const r = st.reports.find(x => String(x.audioId) === id) || s.reports.find(x => String(x.audioId) === id);
+  if (!r) errore_('Nota audio non trovata.');
+  if (!a.admin && r.by !== a.username) errore_('Puoi ascoltare solo le tue note.');
+  const f = DriveApp.getFileById(id), b = f.getBlob();
+  return { ok: true, mime: b.getContentType(), b64: Utilities.base64Encode(b.getBytes()) };
+}
+function cartellaAudio_() {
+  const app = DriveApp.getFolderById(DATA_FOLDER_ID), it = app.getFoldersByName(AUDIO_CARTELLA);
+  return it.hasNext() ? it.next() : app.createFolder(AUDIO_CARTELLA);
+}
+function salvaApp_(app) {
+  if (app.file.getLastUpdated().getTime() !== app.modificato) errore_('App Gian ha appena salvato: riprova tra un attimo.');
+  app.file.setContent(JSON.stringify(app.stato));
 }
 
 /* ---------- token di sessione firmati ---------- */

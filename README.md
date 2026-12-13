@@ -20,6 +20,13 @@ Sito (GitHub Pages)  →  Apps Script (controllo accessi)  →  app-gian-dati.js
 - **Permessi** (facoltativi): scheda **Permessi**. Senza righe, chi è nello staff di un evento (cioè non è segnato come "non presente") lo vede e può spuntare i to-do. `visualizza` = solo lettura, `nessuno` = non lo vede.
 - **Profilo**: in alto i ruoli generali con il team e i referenti, poi il Ruolo evento del prossimo evento (o dell'ultimo) con i team dell'evento.
 
+## Resoconti
+- **Staff**: «Io» = resoconto mensile sul proprio Grace Lab (scritto o nota audio), con il conto alla rovescia al 1° del mese; segnalazioni sui singoli membri. «Assegnati» = i responsabili che la Struttura di App Gian mette sotto quella persona, con resoconti e segnalazioni.
+- **Responsabili (Gian, Alessandra)**: la Struttura come in App Gian; pallino verde/rosso se il resoconto del mese c'è o manca; badge giallo per ciò che non hanno ancora letto (letture nella scheda **Letture**).
+- **Dati**: Grace Lab e membri dal Censimento (API dello script «Inserimento Grace Lab», senza telefoni ed email); resoconti dello staff in `state.reports`, sui responsabili in `state.structure.reports`, segnalazioni in `state.segnalazioni` di App Gian. Le segnalazioni le vede chi le ha scritte e i responsabili.
+- **Note audio**: nella cartella Drive privata «Staff PDG Young – Note audio» dentro «App Gian». Le ascoltano solo chi le ha registrate e i responsabili.
+- **Trascrizione e riassunto**: li avvia solo Gian (tasto con la bacchetta in Resoconti), con Claude. Il tasto compare quando `CLAUDE_TRASCRIVI_URL` in index.html è impostato (passo successivo).
+
 ## Accesso
 - **Primo accesso**: nome e cognome (devono essere nello staff di App Gian, maiuscole e accenti non contano) + nome utente e password scelti. Lo script aggiunge una riga alla scheda **Accessi**.
 - **Accessi successivi**: nome utente e password confrontati con la scheda Accessi. La sessione dura 30 giorni.

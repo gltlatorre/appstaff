@@ -74,6 +74,47 @@ a.card:active{transform:scale(.98)}
 .as-ref input{width:18px;height:18px;margin:0;accent-color:var(--red)}
 .as-ref:has(input:checked){color:var(--red)}
 .as-f{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font-size:16px;outline:0;margin-bottom:4px}
+.st{display:inline-flex;width:20px;height:20px;flex:none;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;line-height:1}
+.st.ok{background:#1E9E52}.st.due{background:var(--red)}.st.na{background:#D4D4D8}
+.bdg{display:inline-flex;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FFC21A;color:#0A0A0A;font-size:11px;font-weight:800;align-items:center;justify-content:center;letter-spacing:0}
+.avw{position:relative;flex:none}.avw .bdg{position:absolute;top:-6px;right:-8px;box-shadow:0 0 0 2px #fff}
+.tree{display:flex;flex-direction:column}.tree .sub{margin-left:22px;padding-left:16px;border-left:1.5px solid var(--line)}
+.prow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.prow .x{flex:1;display:flex;flex-direction:column;font-weight:700}.prow small{font-weight:500;color:var(--mute);font-size:12px}
+.top-lv{display:flex;align-items:center;gap:10px;padding:4px 2px 0}.top-lv b{font-size:15px}
+.legend2{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute)}.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.rec{display:flex;flex-direction:column;gap:10px}.rec [hidden]{display:none!important}
+.rec-or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase}.rec-or::before,.rec-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.rec-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rec-btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 20px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.rec-btn svg{color:var(--red)}
+.rec-file{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;text-decoration:underline}
+.rec-live{display:flex;gap:10px;padding:10px 12px;border:1.5px solid var(--red);border-radius:16px}.rec-live b{font-size:20px;font-variant-numeric:tabular-nums}.rec-live .m{flex:1;font-size:13px}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
+.rec-done{display:flex;flex-direction:column;gap:10px}.rec-play{display:flex;align-items:center;gap:8px}.rec-play audio{flex:1;min-width:0}
+.rec-live{flex-direction:column;align-items:stretch}.rec-head{display:flex;align-items:center;gap:10px}
+.rec-tr{min-height:64px;max-height:160px;overflow:auto;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.5}.rec-tr i{color:var(--mute);font-style:normal}
+.rec-sim{align-self:flex-start;border:0;background:none;padding:0;color:var(--mute);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+.rsum{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}.rsum>span{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--mute)}
+.txb{position:relative;flex:none;margin-top:4px}.txb .bdg{position:absolute;top:-6px;right:-6px;box-shadow:0 0 0 2px #fff}.txb.busy{opacity:.5}.txb.zero{color:var(--mute)}
+.pl{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1.5px solid var(--ink);border-radius:999px;background:#fff}
+.pl-b{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pl-b svg{width:18px;height:18px}
+.pl-w{flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:space-between;gap:2px;cursor:pointer;outline-offset:4px}
+.pl-w i{flex:0 1 3px;width:3px;min-width:2px;border-radius:2px;background:#D4D4D8;transition:background .15s}.pl-w i.on{background:var(--ink)}.pl.play .pl-w i.on:last-of-type{background:var(--red)}
+.pl-t{flex:none;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);letter-spacing:.2px}
+.tx{border-color:var(--ink)!important;gap:14px}.tx-h{display:flex;gap:12px;align-items:flex-start}.tx-h svg{color:var(--red);flex:none;margin-top:2px}.tx-h div{display:flex;flex-direction:column;gap:2px}.tx-h b{font-size:17px}
+.tx .btn2{text-decoration:none}.tx-ok{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:600;border-color:var(--line)!important}.tx-ok svg{color:#1E9E52}
+.pend{font-style:normal;color:var(--mute)}
+.due{border-color:var(--red)!important}.due .big{color:var(--red)}
+.rrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer}
+.rrow:first-child{border-top:0}.rrow .x{flex:1;display:flex;flex-direction:column;font-weight:600}.rrow small{font-weight:500;color:var(--mute);font-size:13px}
+.rdate{width:46px;flex:none;display:flex;flex-direction:column;align-items:center;line-height:1}.rdate b{font-size:22px;font-weight:800;letter-spacing:-1px}.rdate span{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.flags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.flag{white-space:nowrap;font-size:13px!important;letter-spacing:0!important;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--red)}
+.segn{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ink);font-size:12px;font-weight:700;letter-spacing:.4px}
+.timer{display:flex;align-items:flex-end;gap:12px}.timer .big{font-size:76px}
+.sig{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:0 0 10px}.sig small{color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
 .sch{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 6px;text-align:center}
 .sch-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .sch-r>span{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--mute)}
@@ -149,6 +190,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.65)}
 .ghost{height:56px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;font-weight:700;cursor:pointer}
 .ghost.danger{color:var(--red);border-color:rgba(224,0,27,.5)}
 .seg-w{position:relative;z-index:6}
+body[data-g] nav.tab{z-index:40}
 .seg button{display:flex;align-items:center;justify-content:center;gap:6px}.seg-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg .car{flex:none;transition:transform .2s}.seg button[aria-expanded=true] .car{transform:rotate(180deg)}
 .pop{position:absolute;right:0;top:calc(100% + 12px);width:min(300px,100%);background:#232326;border-radius:20px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);transform-origin:85% 0;animation:pop .16s ease-out}
@@ -288,6 +330,7 @@ body[data-g=c] .add,body[data-g=c] .evsel{background:var(--soft)}
 body[data-g] nav.tab{left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(var(--nw),calc(100% - 36px));height:60px;padding:5px;background:#fff;border:1.5px solid var(--ink);border-top:1.5px solid var(--ink);border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.12);gap:0;overflow:hidden}
 body[data-g] nav.tab .ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--n));border-radius:999px;background:var(--ink);transform:translateX(calc(var(--i) * 100%));transition:transform .42s cubic-bezier(.34,1.36,.5,1)}
 body[data-g] nav.tab .ind::after{content:'';position:absolute;left:50%;bottom:6px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--red)}
+body[data-g] nav.tab[style*="--n:4"] a{font-size:11px;letter-spacing:.2px}
 body[data-g] nav.tab a{position:relative;z-index:1;border-radius:999px;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;transition:color .3s}
 body[data-g] nav.tab a[aria-current=page]{color:#fff;font-weight:800}
 body[data-g] nav.tab a[aria-current=page]::before{display:none}
@@ -320,7 +363,7 @@ team:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.7-3.8 3-5.5 6-5.5s5.3 1.7 6
 cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
 next:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 tbd:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
-imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
+chev2:'<path d="M9 6l6 6-6 6"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const arr=`<span class="arr">${ic('ne',16,2)}</span>`;
 const TODO_KINDS={compra:'Da comprare',porta:'Da portare'};
@@ -356,9 +399,42 @@ const DEMO=(()=>{
  {id:'summer18',name:'Summer Camp 18+',start:'',end:'',place:'',roles:[],sroles:{},excluded:{},program:[],todo:[]}],
  users:{'sara.bianchi':{pw:'staff2026',n:'Sara',c:'Bianchi',staffId:'s1',admin:false},'marco.verdi':{pw:'staff2026',n:'Marco',c:'Verdi',staffId:'s2',admin:false},
   'gianluca.latorre':{pw:'anteprima',n:'Gianluca',c:'Latorre',staffId:'',admin:true}},
- pending:{'alessandra comande':{n:'Alessandra',c:'Comandè',admin:true}}};
+ pending:{'alessandra comande':{n:'Alessandra',c:'Comandè',admin:true}},
+ RES:(()=>{const M=(lab,l)=>l.map(([n,c,age,freq],i)=>({id:lab+'-'+i,n,c,age,freq}));
+  return {s1:{mine:{lab:{id:'L1',day:'Giovedì',place:'A casa di Sara',members:M('L1',[['Chiara','Marino',17,'sempre'],['Noemi','Greco',16,'spesso'],['Beatrice','Lodi',15,'avolte'],['Sofia','Riva',16,'sempre'],['Marta','Fontana',17,'raramente']])},
+   reports:[{id:'r1',date:'2026-11-03',short:'Gruppo unito, due nuove ragazze',long:'Il gruppo sta crescendo: Sofia e Marta sono arrivate a ottobre e si sono inserite bene. Stiamo leggendo Giovanni.'},{id:'r2',date:'2026-10-02',short:'Ripartenza dopo l’estate',long:'Prime settimane con presenze basse, poi stabili.'}]},
+   assigned:[{key:'lab:L7',name:'Paolo Neri',lab:{id:'L7',day:'Martedì',place:'In chiesa',members:M('L7',[['Luca','Bianchi',16,'sempre'],['Andrea','Neri',17,'spesso'],['Davide','Russo',15,'avolte'],['Matteo','Gallo',18,'sempre']])},reports:[{id:'r7',date:'2026-11-20',short:'Paolo stanco, da sostenere',long:'Ha molti impegni con lo studio: ci sentiamo ogni settimana.'}]},
+    {key:'lab:L9',name:'Chiara Galli',lab:{id:'L9',day:'Venerdì',place:'Al parco',members:M('L9',[['Giada','Costa',15,'spesso'],['Elisa','Ferri',16,'mai'],['Irene','Sala',14,'sempre']])},reports:[]}],
+   signals:[{id:'g1',key:'me',member:'L1-4',date:'2026-11-28',text:'Assente da tre settimane, scrive poco nel gruppo.'}]}}})(),
+ EXTRA:(()=>{const M=(lab,l)=>l.map(([n,c,age,freq],i)=>({id:lab+'-'+i,n,c,age,freq}));
+  return {labs:{s5:{id:'L4',day:'Mercoledì',place:'In chiesa',members:M('L4',[['Alice','Moro',16,'sempre'],['Greta','Villa',15,'spesso'],['Nina','Testa',17,'avolte']])},
+   s6:{id:'L6',day:'Lunedì',place:'A casa di Davide',members:M('L6',[['Tommaso','Rizzi',17,'sempre'],['Pietro','Galli',16,'raramente']])}},
+   reports:{s5:[{id:'r50',date:'2026-12-04',short:'Bel mese, gruppo motivato',long:'Abbiamo organizzato una serata insieme agli altri Grace Lab.'}],s6:[{id:'r61',date:'2026-12-09',short:'',long:'',dur:94,audioUrl:'muto'},{id:'r60',date:'2026-11-06',short:'Pochi ma costanti',long:''}]},
+   leaders:[{key:'lab:L3',name:'Giorgio Fabbri',owner:'s2',lab:{id:'L3',day:'Sabato',place:'Oratorio',members:M('L3',[['Nicola','Conti',19,'avolte'],['Elia','Fontana',20,'sempre']])},reports:[{id:'r31',date:'2026-12-11',short:'',long:'',dur:47,audioUrl:'muto'},{id:'r30',date:'2026-12-05',short:'Ripartito dopo una pausa',long:'Il gruppo si era fermato a novembre, ora ripreso.'}]},
+    {key:'lab:L8',name:'Simone Costa',owner:'s5',lab:{id:'L8',day:'Martedì',place:'A casa di Simone',members:M('L8',[['Gabriele','Riva',18,'spesso'],['Leo','Bassi',17,'mai']])},reports:[{id:'r80',date:'2026-11-12',short:'Simone vorrebbe un assistente',long:''}]},
+    {key:'lab:L5',name:'Laura Monti',owner:'top',lab:{id:'L5',day:'Giovedì',place:'Al bar della piazza',members:M('L5',[['Anna','Sorrentino',22,'sempre'],['Ilaria','Fumagalli',21,'spesso'],['Carla','Bruni',23,'avolte']])},reports:[]}],
+   signals:[{id:'g50',key:'lab:L8',member:'L8-1',date:'2026-12-10',text:'Non viene da un mese, i genitori sono preoccupati.'}]}})(),
+ READ:{'gianluca.latorre':['r2','r7','r60','r80'],'alessandra comande':[]}};
 })();
+/* Nella prova le letture restano salvate in questo browser */
+try{const x=JSON.parse(localStorage.getItem('staff-demo-read')||'null');if(x)Object.keys(x).forEach(k=>DEMO.READ[k]=[...new Set([...(DEMO.READ[k]||[]),...x[k]])])}catch(e){}
 
+/* Nella prova il riassunto è finto: prima frase del testo. Con il sito online lo fa lo script (Gemini). */
+/* Nella prova il riassunto è un esempio: con il sito online lo scrive l'intelligenza artificiale leggendo testo o trascrizione. */
+/* Testo: il riassunto lo scrive Claude quando Gian lo chiede. Audio: resta «da trascrivere» finché Gian non avvia la trascrizione. */
+function demoRes(it){const text=String(it.text||'').trim();
+ return {id:uid(),date:it.date,short:'',long:text,dur:it.audio?it.audio.dur:0,audioUrl:it.audio?`data:${it.audio.mime};base64,${it.audio.b64}`:''}}
+const DEMO_TX={r61:['Questo mese il gruppo ha tenuto, anche se Tommaso ha avuto parecchi impegni e Pietro è venuto poco. Vorrei parlare con Pietro di persona perché lo vedo distante.','Gruppo stabile; Pietro sempre più distante, serve un confronto di persona.'],
+ r31:['Giorgio ha ripreso bene dopo la pausa, il gruppo è piccolo ma motivato. Ha chiesto se può avere un assistente per i mesi di esami.','Gruppo ripartito e motivato; Giorgio chiede un assistente per il periodo esami.'],
+ _:['Trascrizione di esempio: sul sito vero qui compare quello che è stato detto nella nota.','Riassunto di esempio scritto da Claude.']};
+const DEMO_SUM='Resoconto riassunto da Claude: la frase vera arriva con il sito online.';
+function demoTarget(key){if(key==='s:s1')return DEMO.RES.s1.mine.reports;if(key.startsWith('s:')){const id=key.slice(2);return DEMO.EXTRA.reports[id]||(DEMO.EXTRA.reports[id]=[])}
+ const a=DEMO.RES.s1.assigned.find(x=>x.key===key)||DEMO.EXTRA.leaders.find(x=>x.key===key);return a&&a.reports}
+function demoAdminRes(un){const R1=DEMO.RES.s1,leaders={};
+ R1.assigned.forEach(a=>leaders[a.key]={...a,owner:'s1'});DEMO.EXTRA.leaders.forEach(a=>leaders[a.key]={...a});
+ const staff=DEMO.staff.map(p=>({id:p.id,lab:p.id==='s1'?R1.mine.lab:(DEMO.EXTRA.labs[p.id]||null),reports:p.id==='s1'?R1.mine.reports:(DEMO.EXTRA.reports[p.id]||[]),leaders:Object.values(leaders).filter(l=>l.owner===p.id).map(l=>l.key)}));
+ const signals=R1.signals.map(x=>x.key==='me'?{...x,key:'s:s1'}:x).concat(DEMO.EXTRA.signals);
+ return {admin:true,staff,leaders,direct:Object.values(leaders).filter(l=>l.owner==='top').map(l=>l.key),signals,read:(DEMO.READ[un]||[]).slice()}}
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
@@ -415,7 +491,7 @@ async function api(action,body={}){
 function demoApi(action,b){
  const fail=(m,code)=>{const e=new Error(m);e.code=code;throw e};
  const pack=un=>{const u=DEMO.users[un];const evs=DEMO.events.filter(e=>u.admin||(e.start&&!e.excluded[u.staffId])).map(e=>({...e,edit:true}));
-  return JSON.parse(JSON.stringify({ok:true,token:'demo:'+un,me:{id:un,n:u.n,c:u.c,admin:u.admin,staffId:u.staffId,...(DEMO.PRIV[u.staffId]||(u.admin?{birth:'',role:'responsabile',sex:'M'}:{}))},staff:DEMO.staff,staffRoles:DEMO.staffRoles,events:evs,info:DEMO.info}))};
+  return JSON.parse(JSON.stringify({ok:true,token:'demo:'+un,me:{id:un,n:u.n,c:u.c,admin:u.admin,trascrive:un==='gianluca.latorre',staffId:u.staffId,...(DEMO.PRIV[u.staffId]||(u.admin?{birth:'',role:'responsabile',sex:'M'}:{}))},staff:DEMO.staff,staffRoles:DEMO.staffRoles,events:evs,info:DEMO.info,res:u.admin?demoAdminRes(un):DEMO.RES[u.staffId]||{mine:{lab:null,reports:[]},assigned:[],signals:[]}}))};
  if(action==='login'){const un=norm(b.username),u=DEMO.users[un];if(!u||u.pw!==b.password)fail('Nome utente o password non corretti.');return pack(un)}
  if(action==='register'){const k=norm(b.nome+' '+b.cognome),pend=DEMO.pending[k],per=DEMO.staff.find(p=>norm(p.n+' '+p.c)===k);
   if(!pend&&!per)fail(`Non trovo "${b.nome} ${b.cognome}" nello staff. Scrivilo come te l’ha registrato Gian.`);
@@ -425,6 +501,15 @@ function demoApi(action,b){
   DEMO.users[un]={pw:b.password,n:per?per.n:pend.n,c:per?per.c:pend.c,staffId:per?per.id:'',admin:!!(pend&&pend.admin)};delete DEMO.pending[k];return pack(un)}
  const un=String(token||'').slice(5),u=DEMO.users[un];if(!u)fail('Sessione non valida.','auth');
  if(action==='data')return pack(un);
+ if(action==='trascrivi'){if(un!=='gianluca.latorre')fail('Solo Gian può avviare la trascrizione.');const out=[];
+  const tutti=[DEMO.RES.s1.mine.reports,...Object.values(DEMO.EXTRA.reports),...DEMO.RES.s1.assigned.map(a=>a.reports),...DEMO.EXTRA.leaders.map(a=>a.reports)];
+  tutti.forEach(l=>l.forEach(r=>{if((r.audioUrl||r.audioId)&&!r.long){const e=DEMO_TX[r.id]||DEMO_TX._;r.long=e[0];r.short=e[1];out.push({id:r.id,long:r.long,short:r.short})}else if(r.long&&!r.short){r.short=DEMO_SUM;out.push({id:r.id,long:r.long,short:r.short})}}));return {ok:true,fatti:out}}
+ if(action==='resRead'){const l=DEMO.READ[un]||(DEMO.READ[un]=[]);(b.ids||[]).forEach(i=>{if(!l.includes(i))l.push(i)});try{localStorage.setItem('staff-demo-read',JSON.stringify(DEMO.READ))}catch(e){}return {ok:true}}
+ if(u.admin&&(action==='resAdd'||action==='sigAdd')){const x=action==='resAdd'?demoRes(b.item):{id:uid(),...JSON.parse(JSON.stringify(b.item))};(DEMO.READ[un]=DEMO.READ[un]||[]).push(x.id);
+  if(action==='sigAdd'){if(b.key==='s:s1')DEMO.RES.s1.signals.unshift({...x,key:'me'});else DEMO.EXTRA.signals.unshift({...x,key:b.key});return {ok:true,id:x.id}}
+  const t=demoTarget(b.key);if(!t)fail('Non trovato.');t.unshift(x);return {ok:true,...x}}
+ if(action==='resAdd'||action==='sigAdd'){const R=DEMO.RES[u.staffId];if(!R)fail('Non hai Grace Lab collegati.');const x=action==='resAdd'?demoRes(b.item):{id:uid(),...JSON.parse(JSON.stringify(b.item))};
+  if(action==='resAdd'){const t=b.key==='me'?R.mine:R.assigned.find(a=>a.key===b.key);if(!t)fail('Responsabile non trovato.');t.reports.unshift(x)}else R.signals.unshift({...x,key:b.key});return {ok:true,...x}}
  if(action==='genPatch'){if(!u.admin)fail('Solo i responsabili.');const q=JSON.parse(JSON.stringify(b.patch));if(q.staffRoles)DEMO.staffRoles=q.staffRoles;if(q.services)DEMO.staff.forEach(x=>{if(q.services[x.id])x.services=q.services[x.id]});return {ok:true}}
  if(action==='password'){if(b.vecchia!==u.pw)fail('La password attuale non è corretta.');if(String(b.nuova).length<8)fail('La nuova password deve avere almeno 8 caratteri.');u.pw=b.nuova;return {ok:true}}
  const e=DEMO.events.find(x=>x.id===b.evento);if(!e)fail('Evento non trovato.');
@@ -506,7 +591,7 @@ function todoSheet(e,t){sheet('Modifica',inp('Cosa','text',t.text)+`<div class="
  [{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',`«${t.text}» verrà tolto dalla lista. Non si può annullare.`,()=>{e.todo=e.todo.filter(y=>y!==t);patch(e,['todo'])}),0)}])}
 
 /* ===== Viste ===== */
-const nav=cur=>{const it=ADM()?[['profilo','Home','p'],['eventi','Eventi','e'],['ruoli','Ruoli','r']]:[['profilo','Profilo','p'],['eventi','Eventi','e']];
+const nav=cur=>{const it=ADM()?[['profilo','Home','p'],['resoconti','Resoconti','s'],['ruoli','Ruoli','r'],['eventi','Eventi','e']]:[['profilo','Home','p'],['resoconti','Resoconti','s'],['eventi','Eventi','e']];
  const i=Math.max(0,it.findIndex(x=>x[2]===cur));
  return `<nav class="tab" aria-label="Navigazione" data-i="${i}" style="--nw:${it.length*112}px;--n:${it.length};--i:${navPrev??i};grid-template-columns:repeat(${it.length},1fr)"><span class="ind" aria-hidden="true"></span>${it.map(([h,l,k])=>`<a href="#${h}" ${cur===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`};
 let navPrev=null,lastPage='';
@@ -703,6 +788,176 @@ function todo(e){const l=e.todo,done=l.filter(x=>x.done).length,ed=e.edit,adm=AD
 </div>`:''}
  ${note}</div>${nav('e')}`}
 
+/* ===== Resoconti (staff) =====
+   Io: resoconto mensile sul proprio Grace Lab (in App Gian: state.reports). Assegnati: i responsabili che la Struttura
+   di App Gian mette sotto questo componente (state.structure.links); resoconti in state.structure.reports.
+   Segnalazioni su singoli membri: nuove, salvate in App Gian (state.segnalazioni). */
+const FREQ={sempre:'Sempre',spesso:'Spesso',avolte:'A volte',raramente:'Raramente',mai:'Mai'};
+const meseDi=d=>MESI[d.getMonth()];
+const prossimo1=()=>{const t=today();return new Date(t.getFullYear(),t.getMonth()+1,1)};
+const giorniA1=()=>Math.round((prossimo1()-today())/864e5);
+const fattoQuestoMese=()=>{const t=today(),k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;return S.res.mine.reports.some(r=>String(r.date).slice(0,7)===k)};
+const ioDovuto=()=>!!S.res.mine.lab&&!fattoQuestoMese();
+const chiaveDa=id=>String(id).startsWith('man-')?'man:'+String(id).slice(4):'lab:'+id;
+const rottaDi=k=>'#res-lab-'+(k.startsWith('man:')?'man-'+k.slice(4):k.slice(4));
+const leaderOf=id=>S.res.admin?S.res.leaders[chiaveDa(id)]:S.res.assigned.find(a=>a.key===chiaveDa(id));
+const targetOf=key=>S.res.admin?(key.startsWith('s:')?(n=>n&&{name:nome(n.id),lab:n.lab,reports:n.reports})(S.res.staff.find(x=>'s:'+x.id===key)):S.res.leaders[key]):key==='me'?{name:nome(S.me.staffId),lab:S.res.mine.lab,reports:S.res.mine.reports}:S.res.assigned.find(a=>a.key===key);
+const sigOf=(key,mid)=>S.res.signals.filter(x=>x.key===key&&x.member===mid);
+const rdate=r=>{const d=pd(r.date);return `<span class="rdate"><b>${d.getDate()}</b><span>${MESI[d.getMonth()].slice(0,3)}</span></span>`};
+const repList=(key,l)=>l.length?`<div class="card" style="gap:0;padding-block:6px">${l.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).map(r=>`<button class="rrow" data-act="resOpen" data-id="${esc(key)}" data-r="${esc(r.id)}">${rdate(r)}<span class="x">${r.short?esc(r.short):r.audioUrl||r.audioId?(r.long?esc(r.long.slice(0,70)+'…'):'<i class="pend">Nota audio · da trascrivere</i>'):esc(r.long.slice(0,70)+(r.long.length>70?'…':''))}<small>${r.audioUrl||r.audioId?`${ic('mic',12,2)} nota audio${r.dur?' · '+durTxt(r.dur):''}`:esc(pd(r.date).getFullYear())}</small></span>${ic('chev2',16,2)}</button>`).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Ancora nessun resoconto.</p></div>';
+const membriLab=(key,lab,nuovi)=>lab&&lab.members.length?`<div class="card" style="gap:0;padding-block:6px">${lab.members.map(m=>{const n=sigOf(key,m.id).length,nn=nuovi?sigOf(key,m.id).filter(x=>nuovi.has(x.id)).length:0;
+ return `<button class="rrow" data-act="mem" data-id="${esc(key)}" data-m="${esc(m.id)}"><span class="av" style="width:36px;height:36px;font-size:12px">${esc(iniOf(m.n,m.c).toUpperCase())}</span><span class="x">${esc(m.n+' '+m.c)}<small>${esc([m.age?m.age+' anni':'',FREQ[m.freq]?'frequenza: '+FREQ[m.freq].toLowerCase():''].filter(Boolean).join(' · '))}</small>${n?`<span class="flags"><span class="flag" aria-label="${n} ${n===1?'segnalazione':'segnalazioni'}" title="${n} ${n===1?'segnalazione':'segnalazioni'}">${ic('flag',14,2.2)}${n}</span>${nn?`<span class="bdg">${nn===1?'Nuova':nn+' nuove'}</span>`:''}</span>`:''}</span><span class="segn">${ic('flag',14,2)}Segnala</span></button>`}).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Nessun membro nel censimento.</p></div>';
+const labInfo=lab=>[lab.day,lab.place,lab.members.length+' '+(lab.members.length===1?'membro':'membri')].filter(Boolean).join(' · ');
+
+function resHome(){const due=ioDovuto(),n=S.res.assigned.length,senza=S.res.assigned.filter(a=>!a.reports.length).length;
+ return `<div class="app"><h1>Resoconti</h1>
+ <div class="grid" style="margin-top:6px">
+  <a class="card ${due?'due':''}" href="#res-io"><div class="lab">Io${arr}</div>
+   ${!S.res.mine.lab?'<div class="big">—</div><span class="m">Nessun Grace Lab</span>':due?`<div class="big">!</div><span class="chip">Resoconto di ${meseDi(today())} da fare</span>`:`<div class="big">${giorniA1()}<small>${giorniA1()===1?'giorno':'giorni'}</small></div><span class="m">al prossimo resoconto</span>`}</a>
+  <a class="card" href="#res-assegnati"><div class="lab">Assegnati${arr}</div><div class="big">${n}<small>${n===1?'responsabile':'responsabili'}</small></div><span class="m">${n?(senza?`${senza} senza resoconto`:'tutti con resoconto'):'Nessuno sotto di te'}</span></a>
+ </div>${note}</div>${nav('s')}`}
+
+function resIo(){const m=S.res.mine,due=ioDovuto(),t=today();
+ return `<div class="app">${back('resoconti','Resoconti')}<h1>Io</h1>
+ ${!m.lab?'<div class="card"><p class="m" style="margin:0">Non risulti responsabile di un Grace Lab nel censimento. Se è un errore, avvisa Gian.</p></div>':
+ due?`<div class="card due"><span class="chip">Da fare adesso</span><div class="t" style="font-size:24px">È il momento del resoconto di ${meseDi(t)}</div><p class="m" style="margin:0">Racconta com’è andato il tuo Grace Lab nell’ultimo mese.</p><button class="btn2 r" data-act="resNew" data-id="me">${ic('plus',18,2)}Scrivi il resoconto</button></div>`
+ :`<div class="card"><div class="timer"><div class="big">${giorniA1()}</div><div style="padding-bottom:8px"><div class="t">${giorniA1()===1?'giorno':'giorni'} al prossimo resoconto</div><span class="m">1 ${meseDi(prossimo1())}</span></div></div><span class="m">Resoconto di ${meseDi(t)} inviato ✓</span></div>`}
+ ${m.lab?`<h2 class="sec">${ic('doc',22,1.6)}Resoconti inviati</h2>${due?'':`<button class="btn2" data-act="resNew" data-id="me">${ic('plus',18,2)}Nuovo resoconto</button>`}${repList('me',m.reports)}
+ <h2 class="sec">${ic('team',22,1.6)}Il mio Grace Lab</h2><p class="m" style="margin:-6px 2px 0">${esc(labInfo(m.lab))}</p>${membriLab('me',m.lab)}`:''}
+ ${note}</div>${nav('s')}`}
+
+function resAssegnati(){const l=S.res.assigned;
+ return `<div class="app">${back('resoconti','Resoconti')}<h1>Assegnati</h1><p class="m" style="margin:0 2px">I responsabili di Grace Lab che segui, come nella Struttura di App Gian.</p>
+ ${l.length?l.map(a=>{const last=a.reports.slice().sort((x,y)=>String(y.date).localeCompare(x.date))[0];
+  return `<a class="card" href="${esc(rottaDi(a.key))}"><div class="ev"><span class="av b" style="width:48px;height:48px;font-size:16px">${esc(a.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><span class="x"><span class="t">${esc(a.name)}</span><span class="m">${a.lab?esc(labInfo(a.lab)):'Senza Grace Lab nel censimento'}</span></span>${arr}</div>
+  <span class="${last?'m':'chip'}">${last?'Ultimo resoconto: '+pd(last.date).getDate()+' '+MESI[pd(last.date).getMonth()]:'Nessun resoconto'}</span></a>`}).join(''):'<div class="card"><p class="m" style="margin:0">Nessun responsabile assegnato a te.</p></div>'}
+ ${note}</div>${nav('s')}`}
+
+function resLeader(id){const a=leaderOf(id);if(!a)return ADM()?resAdmin():resAssegnati();const adm=ADM(),nuovi=adm?new Set(nonLetti(a.key)):null;if(adm)setTimeout(()=>segnaLetti(a.key),0);
+ const owner=adm&&a.owner&&a.owner!=='top'?nome(a.owner):adm&&a.owner==='top'?'voi':'';
+ return `<div class="app">${back(adm?'resoconti':'res-assegnati',adm?'Resoconti':'Assegnati')}<div class="top" style="align-items:flex-start"><h1>${esc(a.name)}</h1>${adm?stIco(statoDi(a)):''}</div>${a.lab?`<p class="m" style="margin:0 2px">Grace Lab · ${esc(labInfo(a.lab))}${owner?' · seguito da '+esc(owner):''}</p>`:''}
+ <h2 class="sec">${ic('doc',22,1.6)}Resoconti</h2><button class="btn2 r" data-act="resNew" data-id="${esc(a.key)}">${ic('plus',18,2)}Nuovo resoconto</button>${adm?repListN(a.key,a.reports,nuovi):repList(a.key,a.reports)}
+ ${a.lab?`<h2 class="sec">${ic('team',22,1.6)}Membri del Grace Lab</h2>${membriLab(a.key,a.lab,nuovi)}`:''}
+ ${note}</div>${nav('s')}`}
+
+/* ===== Resoconti per Gian e Alessandra: la Struttura come in App Gian ===== */
+const statoDi=t=>{if(!t||!t.lab)return 'na';const d=today(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;return t.reports.some(r=>String(r.date).slice(0,7)===k)?'ok':'due'};
+const stIco=st=>st==='ok'?`<span class="st ok" title="Resoconto di ${meseDi(today())} fatto" aria-label="Resoconto del mese fatto">${ic('check2',13,3)}</span>`:st==='due'?`<span class="st due" title="Manca il resoconto di ${meseDi(today())}" aria-label="Manca il resoconto del mese">!</span>`:'<span class="st na" title="Senza Grace Lab" aria-label="Senza Grace Lab"></span>';
+const nonLetti=key=>{const t=targetOf(key);if(!t)return [];return t.reports.map(r=>r.id).concat(S.res.signals.filter(x=>x.key===key).map(x=>x.id)).filter(id=>!S.res.read.has(id))};
+const bdg=key=>{const n=nonLetti(key).length;return n?`<span class="bdg" aria-label="${n} da leggere">${n}</span>`:''};
+const avIni=(name,size,cls='')=>`<span class="av ${cls}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.34)}px">${esc(String(name).split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`;
+function prow(href,avHtml,key,name,sub){return `<a class="prow" href="${href}"><span class="avw">${avHtml}${bdg(key)}</span><span class="x">${esc(name)}<small>${esc(sub)}</small></span>${stIco(statoDi(targetOf(key)))}</a>`}
+/* Note da trascrivere e resoconti da riassumere: li elabora Claude quando Gian lo avvia (pagina in Claude + sessione con Whisper). */
+const CLAUDE_TRASCRIVI_URL='';
+const daTrascrivere=()=>{const R=S.res,l=[];R.staff.forEach(n=>n.reports.forEach(r=>l.push(r)));Object.values(R.leaders).forEach(a=>a.reports.forEach(r=>l.push(r)));
+ return {audio:l.filter(r=>(r.audioUrl||r.audioId)&&!r.long),testo:l.filter(r=>!(r.audioUrl||r.audioId)&&r.long&&!r.short)}};
+function btnTrascrivi(){if(!S.me.trascrive||(API_URL&&!CLAUDE_TRASCRIVI_URL))return '';const x=daTrascrivere(),n=x.audio.length+x.testo.length;
+ const lab=n?`Trascrivi e riassumi con Claude: ${x.audio.length} note audio e ${x.testo.length} testi in attesa`:'Niente da trascrivere';
+ const inner=`${ic('wand',20,1.8)}${n?`<span class="bdg">${n}</span>`:''}`;
+ return CLAUDE_TRASCRIVI_URL&&n?`<a class="icon-btn txb" href="${CLAUDE_TRASCRIVI_URL}" target="_blank" rel="noopener" aria-label="${lab}" title="${lab}">${inner}</a>`:`<button class="icon-btn txb ${n?'':'zero'}" data-act="trascrivi" aria-label="${lab}" title="${lab}" ${n?'':'disabled'}>${inner}</button>`}
+async function avviaTrascrizione(b){if(b.classList.contains('busy'))return;b.classList.add('busy');b.disabled=true;avviso('Claude sta trascrivendo e riassumendo…');
+ try{const j=await api('trascrivi');const m=new Map(j.fatti.map(x=>[x.id,x]));
+  const agg=r=>{const x=m.get(r.id);if(x){r.long=x.long;r.short=x.short}};S.res.staff.forEach(n=>n.reports.forEach(agg));Object.values(S.res.leaders).forEach(a=>a.reports.forEach(agg));
+  render();avviso(`${j.fatti.length} ${j.fatti.length===1?'resoconto elaborato':'resoconti elaborati'}`)}catch(x){errore(x);render()}}
+function resAdmin(){const R=S.res,L=k=>R.leaders[k];
+ const leaderRow=k=>{const l=L(k);return prow(esc(rottaDi(k)),avIni(l.name,34),k,l.name,l.lab?`Grace Lab · ${l.lab.members.length} membri`:'Senza Grace Lab')};
+ const staffBlock=n=>`<div class="card" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
+  ${n.leaders.length?`<div class="sub">${n.leaders.map(leaderRow).join('')}</div>`:''}</div></div>`;
+ return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
+ <div class="legend2"><span>${stIco('ok')}Resoconto di ${meseDi(today())} fatto</span><span>${stIco('due')}Manca</span><span><span class="bdg">1</span>Da leggere</span></div>
+ <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
+ ${R.direct.length?`<h2 class="sec">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
+ <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}
+ ${note}</div>${nav('s')}`}
+function segnaLetti(key){const ids=nonLetti(key);if(!ids.length)return;ids.forEach(i=>S.res.read.add(i));api('resRead',{ids}).catch(()=>{})}
+function resPerson(id){const key='s:'+id,t=targetOf(key);if(!t)return resAdmin();const nuovi=new Set(nonLetti(key));setTimeout(()=>segnaLetti(key),0);
+ const n=S.res.staff.find(x=>x.id===id);
+ return `<div class="app">${back('resoconti','Resoconti')}<div class="top" style="align-items:flex-start"><h1>${esc(t.name)}</h1>${stIco(statoDi(t))}</div>
+ <p class="m" style="margin:0 2px">${t.lab?'Grace Lab · '+esc(labInfo(t.lab)):'Non guida un Grace Lab'}${n&&n.leaders.length?` · segue ${n.leaders.length} ${n.leaders.length===1?'responsabile':'responsabili'}`:''}</p>
+ <h2 class="sec">${ic('doc',22,1.6)}Resoconti mensili</h2>${repListN(key,t.reports,nuovi)}
+ ${t.lab?`<h2 class="sec">${ic('team',22,1.6)}Membri e segnalazioni</h2>${membriLab(key,t.lab,nuovi)}`:''}
+ ${note}</div>${nav('s')}`}
+const repListN=(key,l,nuovi)=>l.length?`<div class="card" style="gap:0;padding-block:6px">${l.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).map(r=>`<button class="rrow" data-act="resOpen" data-id="${esc(key)}" data-r="${esc(r.id)}">${rdate(r)}<span class="x">${r.short?esc(r.short):r.audioUrl||r.audioId?(r.long?esc(r.long.slice(0,70)+'…'):'<i class="pend">Nota audio · da trascrivere</i>'):esc(r.long.slice(0,70)+(r.long.length>70?'…':''))}<small>${r.audioUrl||r.audioId?`${ic('mic',12,2)} nota audio${r.dur?' · '+durTxt(r.dur):''}`:esc(pd(r.date).getFullYear())}</small></span>${nuovi&&nuovi.has(r.id)?'<span class="bdg">Nuovo</span>':''}${ic('chev2',16,2)}</button>`).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Ancora nessun resoconto.</p></div>';
+/* Lettore audio nello stile del sito: tasto nero, onda a barre che si riempie, tempo */
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+function player(src,dur,seed){let x=[...String(seed||'x')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const bars=[];
+ const raw=[];for(let i=0;i<40;i++){x=(x*1103515245+12345)>>>0;raw.push((x>>8)%100)}
+ for(let i=0;i<40;i++){const m=(raw[i]*2+(raw[i-1]??raw[i])+(raw[i+1]??raw[i]))/4,env=.55+.45*Math.sin(Math.PI*(i+1)/41);bars.push(Math.round(30+m*.7*env))}
+ return `<div class="pl" data-src="${esc(src||'')}" data-dur="${+dur||0}"><button type="button" class="pl-b" aria-label="Riproduci">${PLAY}</button><div class="pl-w" role="slider" tabindex="0" aria-label="Posizione nella nota" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${bars.map(h=>`<i style="height:${h}%"></i>`).join('')}</div><span class="pl-t">0:00 / ${durTxt(dur)}</span><audio preload="metadata"></audio></div>`}
+function attivaPlayer(root){root.querySelectorAll('.pl').forEach(pl=>{if(pl._set)return;const a=pl.querySelector('audio'),b=pl.querySelector('.pl-b'),w=pl.querySelector('.pl-w'),t=pl.querySelector('.pl-t'),bars=[...w.children];
+ const D=()=>isFinite(a.duration)&&a.duration>0?a.duration:+pl.dataset.dur||0;
+ const upd=()=>{const p=D()?Math.min(1,a.currentTime/D()):0;bars.forEach((x,i)=>x.classList.toggle('on',(i+.5)/bars.length<=p));t.textContent=`${durTxt(a.currentTime)} / ${durTxt(D())}`;w.setAttribute('aria-valuenow',Math.round(p*100))};
+ b.onclick=()=>{if(!a.src)return;a.paused?a.play().catch(()=>{}):a.pause()};
+ a.onplay=()=>{b.innerHTML=PAUSE;b.setAttribute('aria-label','Pausa');pl.classList.add('play')};a.onpause=()=>{b.innerHTML=PLAY;b.setAttribute('aria-label','Riproduci');pl.classList.remove('play')};
+ a.ontimeupdate=upd;a.onloadedmetadata=upd;a.onended=()=>{a.currentTime=0;upd()};
+ w.onclick=e=>{const r=w.getBoundingClientRect();if(D())a.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*D();upd()};
+ w.onkeydown=e=>{if(e.key==='ArrowRight'){a.currentTime=Math.min(D(),a.currentTime+5);upd()}if(e.key==='ArrowLeft'){a.currentTime=Math.max(0,a.currentTime-5);upd()}};
+ pl._set=(src,dur)=>{a.pause();pl.dataset.dur=+dur||0;if(src)a.src=src;else a.removeAttribute('src');a.currentTime=0;upd()};
+ if(pl.dataset.src)a.src=pl.dataset.src;upd();
+ root.addEventListener?.('close',()=>a.pause(),{once:true})})}
+/* Resoconto: un solo campo di testo oppure una nota audio. Il riassunto breve lo crea lo script (vedi Code.gs). */
+const durTxt=s=>{s=Math.round(s||0);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function resSheet(key){const t=targetOf(key);if(!t)return;
+ sheet(key==='me'?`Resoconto di ${meseDi(today())}`:'Resoconto · '+t.name,inp('Data','date',iso(today()),'date')
+  +fld('Resoconto',`<textarea name="text" rows="7" placeholder="Com’è andato il mese: presenze, clima, persone da seguire…"></textarea>`)
+  +`<div class="rec" data-rec><div class="rec-or"><span>oppure</span></div>
+   <div class="rec-ctl"><button type="button" class="rec-btn" data-r="start">${ic('mic',20,2)}<span>Registra una nota audio</span></button>
+   <label class="rec-file">${ic('imp',16,2)}Carica un audio<input type="file" accept="audio/*" data-r="file" hidden></label></div>
+   <div class="rec-live" hidden><div class="rec-head"><span class="rec-dot"></span><b data-r="time">0:00</b><span class="m">sto registrando… (max 5 minuti)</span><button type="button" class="btn2 r" data-r="stop">Stop</button></div></div>
+   <div class="rec-done" hidden><div class="rec-play"><div data-r="player" style="flex:1;min-width:0">${player('',0,'rec')}</div><button type="button" class="del" data-r="clear" aria-label="Elimina la nota audio">${ic('trash',18,1.8)}</button></div></div>
+   ${API_URL?'':'<button type="button" class="rec-sim" data-r="sim">Simula una registrazione (solo anteprima)</button>'}
+   <p class="m rec-msg" data-r="msg" style="margin:0;font-size:13px"></p></div>`,
+ async f=>{const text=f.get('text').trim(),a=REC.blob;if(!text&&!a)return 'Scrivi il resoconto oppure registra una nota audio.';
+  if(a&&a.size>15e6)return 'La nota audio è troppo lunga: massimo 15 MB.';
+  const item={date:f.get('date')||iso(today()),text};
+  if(a)item.audio={b64:await b64Di(a),mime:a.type||'audio/mp4',dur:REC.dur};
+  const btn=document.querySelector('#dlg .cta');if(btn){btn.disabled=true;btn.textContent='Invio…'}
+  const j=await api('resAdd',{key,item});const nid=j.id||uid();
+  t.reports.unshift({id:nid,date:item.date,short:j.short||'',long:j.long??text,audioId:j.audioId||'',audioUrl:j.audioUrl||'',dur:REC.dur||0});
+  if(S.res.read)S.res.read.add(nid);fermaRec();render();avviso('Resoconto inviato')});
+ avviaRec()}
+const REC={blob:null,dur:0,mr:null,stream:null,timer:null};
+const b64Di=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(blob)});
+function fermaRec(){clearInterval(REC.timer);try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}if(REC.stream)REC.stream.getTracks().forEach(t=>t.stop());REC.stream=null}
+function avviaRec(){const d=document.getElementById('dlg'),q=k=>d.querySelector(`[data-r="${k}"]`);REC.blob=null;REC.dur=0;
+ const vista=st=>{d.querySelector('.rec-ctl').hidden=st!=='idle';d.querySelector('.rec-live').hidden=st!=='live';d.querySelector('.rec-done').hidden=st!=='done';const sm=q('sim');if(sm)sm.hidden=st!=='idle'};
+ attivaPlayer(d);const pl=d.querySelector('[data-r=player] .pl');
+ const pronto=(blob,dur)=>{REC.blob=blob;REC.dur=dur;const er=d.querySelector('#sherr');if(er)er.textContent='';pl._set(URL.createObjectURL(blob),dur);vista('done');q('msg').textContent=`Nota audio di ${durTxt(dur)} pronta da inviare.`};
+ d.addEventListener('close',()=>{clearInterval(REC.sim);REC.sim=null;fermaRec()},{once:true});
+ q('start').onclick=async()=>{q('msg').textContent='';
+  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw 0;REC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){q('msg').textContent='Il microfono non è disponibile qui. Puoi caricare un file audio o scrivere il resoconto.';return}
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const ch=[],t0=Date.now();REC.mr=new MediaRecorder(REC.stream,mime?{mimeType:mime}:undefined);
+  REC.mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  REC.mr.onstop=()=>{clearInterval(REC.timer);REC.stream&&REC.stream.getTracks().forEach(t=>t.stop());REC.stream=null;pronto(new Blob(ch,{type:REC.mr.mimeType||mime||'audio/mp4'}),(Date.now()-t0)/1000)};
+  REC.mr.start(1000);vista('live');REC.timer=setInterval(()=>{const x=(Date.now()-t0)/1000;q('time').textContent=durTxt(x);if(x>=300)REC.mr.stop()},250)};
+ let fineSim=null;
+ q('stop').onclick=()=>{if(fineSim)return fineSim();REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()};
+ q('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const a=new Audio();a.preload='metadata';const ok=()=>pronto(f,isFinite(a.duration)?a.duration:0);a.onloadedmetadata=ok;a.onerror=ok;a.src=URL.createObjectURL(f)};
+ q('clear').onclick=()=>{REC.blob=null;REC.dur=0;pl._set('',0);vista('idle');q('msg').textContent=''};
+ /* Solo anteprima: il microfono è bloccato, quindi simulo una registrazione (audio muto) */
+ const sm=q('sim');if(sm)sm.onclick=()=>{const t0=Date.now();vista('live');q('msg').textContent='';
+  fineSim=()=>{clearInterval(REC.sim);REC.sim=null;fineSim=null;const dur=(Date.now()-t0)/1000;pronto(wavMuto(dur),dur)};
+  REC.sim=setInterval(()=>{const x=(Date.now()-t0)/1000;q('time').textContent=durTxt(x);if(x>=300)fineSim()},250)}}
+const SIM_TESTO='Allora, questo mese il gruppo è andato bene, siamo stati quasi sempre in cinque o sei. Chiara e Noemi si stanno aprendo molto e hanno invitato due amiche. L’unica che mi preoccupa è Marta, che non viene da tre settimane e risponde poco ai messaggi: vorrei che qualcuno mi aiutasse a starle vicino. Per gennaio pensavamo a una serata insieme agli altri Grace Lab.';
+function wavMuto(sec){const r=8000,n=Math.max(1,Math.round(r*sec)),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return new Blob([b],{type:'audio/wav'})}
+function resView(key,rid){const t=targetOf(key),r=t&&t.reports.find(x=>x.id===rid);if(!r)return;if(r.audioUrl==='muto')r.audioUrl=URL.createObjectURL(wavMuto(r.dur||3));const d=pd(r.date),audio=r.audioUrl||r.audioId;
+ sheet(`${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`,`<p class="m" style="margin:0">Resoconto ${key==='me'?'sul tuo Grace Lab':(key.startsWith('s:')?'di ':'su ')+esc(t.name)}</p>
+ ${r.short?`<div class="rsum"><span>Riassunto</span><div class="t" style="font-size:20px">${esc(r.short)}</div></div>`:''}
+ ${audio?`<div class="rsum"><span>Nota audio</span>${player(r.audioUrl||'',r.dur,r.id)}</div>`:''}
+ ${audio&&!r.long?`<p class="m pend" style="margin:0">${S.me.trascrive?'Da trascrivere: avvia la trascrizione dalla pagina Resoconti.':'Trascrizione e riassunto arriveranno quando Gian li avvia.'}</p>`:''}
+ ${r.long?`<div class="rsum"><span>${audio?'Trascrizione':'Messaggio completo'}</span><p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(r.long)}</p></div>`:''}`,null);
+ const dl=document.getElementById('dlg');attivaPlayer(dl);const pl=dl.querySelector('.pl');if(pl&&!r.audioUrl&&r.audioId)api('audio',{id:r.audioId}).then(j=>{r.audioUrl=`data:${j.mime};base64,${j.b64}`;pl._set(r.audioUrl,r.dur)}).catch(errore)}
+function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.find(x=>x.id===mid);if(!m)return;const old=sigOf(key,mid);
+ sheet(m.n+' '+m.c,`<p class="m" style="margin:0">${esc(t.name)} · Grace Lab</p>
+ ${old.length?`<div>${old.map(x=>`<div class="sig"><small>${pd(x.date).getDate()} ${MESI[pd(x.date).getMonth()]}</small><div>${esc(x.text)}</div></div>`).join('')}</div>`:''}
+ ${fld('Nuova segnalazione',`<textarea name="text" rows="4" placeholder="Cosa succede? Es. assente da settimane, momento difficile, chiede di parlare…"></textarea>`)}
+ <p class="m" style="margin:0;font-size:13px">Le segnalazioni le vedono solo Gian e Alessandra.</p>`,
+ async f=>{const text=f.get('text').trim();if(!text)return 'Scrivi la segnalazione.';const item={date:iso(today()),member:mid,memberName:m.n+' '+m.c,text};
+  const j=await api('sigAdd',{key,item});const nid=j.id||uid();S.res.signals.unshift({id:nid,key,...item});if(S.res.read)S.res.read.add(nid);render();avviso('Segnalazione inviata')})}
+
 const app=document.getElementById('app');
 function route(){const h=location.hash.slice(1);
  for(const e of S.events){const b='evento-'+e.id;if(h===b)return [e,''];if(h.startsWith(b+'-'))return [e,h.slice(b.length+1)]}
@@ -711,9 +966,9 @@ function render(){
  if(!S){navPrev=null;lastPage='';app.innerHTML=token?'<div class="login"><p class="m">Caricamento…</p></div>':login();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
- else app.innerHTML=s==='eventi'?eventi():s==='ruoli'&&ADM()?ruoliTab():profilo();
+ else app.innerHTML=s==='eventi'?eventi():s==='ruoli'&&ADM()?ruoliTab():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):profilo();
  animaNav();animaPagina()}
-function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[]};
+function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));render();if(!quiet)scrollTo(0,0)}
 
 /* ===== Eventi della pagina ===== */
@@ -755,6 +1010,10 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='redit'){const ev2=S.events.find(x=>x.id===sel.ruoli);const r=ev2&&ev2.roles.find(x=>x.id===id);if(r)roleSheet(ev2,r)}
  if(act==='rassign'){const ev2=S.events.find(x=>x.id===b.dataset.ev);const r=ev2&&ev2.roles.find(x=>x.id===id);if(r)assignSheet(ev2,r)}
  if(act==='gassign'){const r=GR().find(x=>x.id===id);if(r)genAssignSheet(r)}
+ if(act==='trascrivi')return API_URL?null:setTimeout(()=>avviaTrascrizione(b),0);
+ if(act==='resNew')return resSheet(id);
+ if(act==='resOpen')return resView(id,b.dataset.r);
+ if(act==='mem')return memberSheet(id,b.dataset.m);
  if(act==='imp'){const ev2=e||S.events.find(x=>x.id===sel.ruoli);if(ev2)importSheet(ev2)}
  if(act==='rnew'){const ev2=S.events.find(x=>x.id===sel.ruoli);if(ev2)roleSheet(ev2)}
  if(act==='edEv'&&e)dettagliSheet(e);
@@ -773,6 +1032,22 @@ addEventListener('hashchange',()=>{sel.menu=sel.pmenu=sel.kmenu=false;sel.draft=
 document.addEventListener('click',ev=>{if((sel.menu||sel.pmenu||sel.kmenu)&&!ev.target.closest('.seg-w')){sel.draft=document.getElementById('nt')?.value||sel.draft;sel.menu=sel.pmenu=sel.kmenu=false;render()}});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.card.tap')){ev.preventDefault();ev.target.click();return}if(ev.key==='Escape'&&(sel.menu||sel.pmenu||sel.kmenu)){sel.draft=document.getElementById('nt')?.value||sel.draft;sel.menu=sel.pmenu=sel.kmenu=false;render();document.querySelector('[data-act=rpick],[data-act=ppick]')?.focus()}});
 
+/* ===== Indietro trascinando dal bordo sinistro (come in App Gian) ===== */
+(()=>{const EDGE=28;let sw=null;
+ const vista=()=>document.querySelector('#app>.app');
+ const meta=()=>{const a=document.querySelector('#app a.back');return a?a.getAttribute('href'):''};
+ const reset=v=>{if(!v)return;v.style.transition='';v.style.transform='';v.style.boxShadow='';v.style.willChange=''};
+ document.addEventListener('touchstart',ev=>{if(ev.touches.length!==1||sw)return;const t=ev.touches[0];
+  if(t.clientX>EDGE||document.querySelector('dialog[open]'))return;const target=meta();if(!target)return;
+  sw={x:t.clientX,y:t.clientY,t:Date.now(),dx:0,target,active:false,dead:false}},{passive:true});
+ document.addEventListener('touchmove',ev=>{if(!sw||sw.dead)return;const t=ev.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(!sw.active){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw.dead=true;return}if(dx<8)return;sw.active=true;const v=vista();if(v){v.style.willChange='transform';v.style.boxShadow='-12px 0 30px rgba(0,0,0,.12)'}}
+  ev.preventDefault();sw.dx=Math.max(0,dx);const v=vista();if(v)v.style.transform=`translateX(${sw.dx}px)`},{passive:false});
+ const fine=()=>{if(!sw)return;const s=sw;sw=null;if(!s.active)return;const v=vista();if(!v)return;const w=innerWidth,vel=s.dx/Math.max(1,Date.now()-s.t);
+  v.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';
+  if(s.dx>w*.35||(vel>.5&&s.dx>40)){v.style.transform=`translateX(${w}px)`;setTimeout(()=>{reset(v);location.hash=s.target.slice(1)},200)}
+  else{v.style.transform='translateX(0)';setTimeout(()=>reset(v),230)}};
+ document.addEventListener('touchend',fine);document.addEventListener('touchcancel',fine)})();
 /* ===== Avvio ===== */
 token=ls.get('staff-token',null);
 render();
