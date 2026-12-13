@@ -375,8 +375,10 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
     const v = el.tagName === 'SELECT' ? selLabel(el) : fmtVal(el);
     const span = b.querySelector('.kit-v');
     const ph = el.tagName === 'SELECT' ? '' : (el.type === 'time' ? 'Scegli l’orario' : 'Scegli la data');
-    span.textContent = v || ph; span.classList.toggle('ph', !v);
-    b.disabled = !!el.disabled;
+    const t = v || ph;
+    if (span.textContent !== t) span.textContent = t;
+    if (span.classList.contains('ph') !== !v) span.classList.toggle('ph', !v);
+    if (b.disabled !== !!el.disabled) b.disabled = !!el.disabled;
   }
   function syncAll() { document.querySelectorAll('.kit-field').forEach(sync); }
 
@@ -389,8 +391,8 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
     const r = a.getBoundingClientRect(), cs = getComputedStyle(a);
     cardRect = (r.width > 120 && r.height > 50 && parseFloat(cs.borderTopLeftRadius) >= 10) ? { top: r.top, left: r.left, right: r.right, bottom: r.bottom, rad: cs.borderTopLeftRadius } : null;
   }, true);
-  addEventListener('hashchange', () => {
-    const a = depth(prevHash), b = depth(location.hash);
+  function nav(nextHash, force) {
+    const a = depth(prevHash), b = depth(nextHash);
     let dir = 'tab';
     const fromNav = lastEv && lastEv.target && lastEv.target.closest && lastEv.target.closest('nav,#nav,.tab');
     if (!fromNav) {
@@ -399,10 +401,13 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
       else if (lastEv && lastEv.target && lastEv.target.closest && lastEv.target.closest('.back,a.back,[data-back]')) dir = 'back';
       else if (cardRect) dir = 'fwd';
     }
+    if (force) dir = force;
+    if (nextHash === prevHash && !force) return;
     pending = { dir, rect: dir === 'fwd' ? cardRect : null, old: document.querySelector(CFG.page), t: Date.now() };
-    cardRect = null; prevHash = location.hash;
+    cardRect = null; prevHash = nextHash;
     if (navigator.vibrate && fromNav) try { navigator.vibrate(4); } catch (e) { /* niente */ }
-  });
+  }
+  addEventListener('hashchange', () => nav(location.hash));
   function animatePage(el, p) {
     if (RM() || !el) return;
     if (p.dir === 'fwd' && p.rect && el.animate) {
@@ -432,7 +437,9 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
 
   /* ---------- Osservatore ---------- */
   let queued = false;
-  const mo = new MutationObserver(() => {
+  const mine = (n) => n && (n.nodeType === 1 ? n : n.parentElement) && (n.nodeType === 1 ? n : n.parentElement).closest('.kit-field,.kit-sheet,.kit-pad');
+  const mo = new MutationObserver((recs) => {
+    if (!pending && recs.every((r) => mine(r.target))) return;
     if (queued) return; queued = true;
     requestAnimationFrame(() => {
       queued = false;
@@ -449,10 +456,11 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
     Object.assign(CFG, o || {});
     injectCss();
     document.documentElement.classList.add('kit-press');
+    document.addEventListener('touchstart', () => {}, { passive: true });
     enhance(document);
     mo.observe(document.body, { childList: true, subtree: true });
     const first = document.querySelector(CFG.page);
     if (first) cascade(first, 0);
   }
-  window.KIT = { init, ask, confirmSync, enhance, syncAll, sheet: openSheet, closePad };
+  window.KIT = { init, ask, confirmSync, enhance, syncAll, sheet: openSheet, closePad, nav: (h, dir) => nav(h.charAt(0) === '#' ? h : '#' + h, dir) };
 })();
