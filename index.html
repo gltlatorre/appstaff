@@ -353,6 +353,20 @@ body[data-g] nav.tab a[aria-current=page]::before{display:none}
 .acc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acc-b .cta{height:44px;font-size:15px}
 @media(max-width:759px){input:not([type]),input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],input[type=tel],select,textarea{font-size:16px!important}}
 html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
+/* Barra con icone */
+nav.tab{display:flex!important;align-items:stretch}
+nav.tab a{flex:1 1 0;min-width:0;gap:7px;font-size:12px!important;letter-spacing:.3px!important;transition:flex-grow .45s cubic-bezier(.34,1.3,.5,1),color .3s}
+nav.tab a svg{flex:none;transition:transform .35s cubic-bezier(.34,1.5,.5,1)}
+nav.tab a .nl{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s cubic-bezier(.34,1.2,.5,1),opacity .25s}
+nav.tab a.on .nl{max-width:120px;opacity:1;transition-delay:0s,.14s}
+nav.tab a:active svg{transform:scale(.88)}
+nav.tab .ind{width:auto;transition:transform .45s cubic-bezier(.34,1.3,.5,1),width .45s cubic-bezier(.34,1.3,.5,1)!important}
+nav.tab .ind::after{display:none}
+nav.tab.still a,nav.tab.still .ind,nav.tab.still .nl{transition:none!important}
+nav.tab a[aria-current=page],nav.tab a.on{color:#fff}
+nav.tab a:not(.on){color:var(--ink)!important}
+/* Niente barre di scorrimento visibili (lo scorrimento resta) */
+html,body,*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 </head>
 <body data-g="b">
@@ -690,12 +704,25 @@ function todoSheet(e,t){sheet('Modifica',inp('Cosa','text',t.text)+`<div class="
  [{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',`«${t.text}» verrà tolto dalla lista. Non si può annullare.`,()=>{e.todo=e.todo.filter(y=>y!==t);patch(e,['todo'])}),0)}])}
 
 /* ===== Viste ===== */
+/* Barra in basso: solo icone; la voce attiva si allarga e mostra anche il nome */
+const NAVI={p:'<path d="M3.6 10.4 12 3.7l8.4 6.7V19a1.6 1.6 0 0 1-1.6 1.6h-4.1v-5.4H9.3v5.4H5.2A1.6 1.6 0 0 1 3.6 19z"/>',
+ s:'<path d="M7 3.5h7l4.5 4.5v11.5a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M13.5 3.5V8.5h5M9 13h6M9 16.5h4"/>',
+ r:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.6 1.2 5 4.4"/>',
+ e:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
 const nav=cur=>{const it=ADM()?[['profilo','Home','p'],['resoconti','Resoconti','s'],['ruoli','Ruoli','r'],['eventi','Eventi','e']]:[['profilo','Home','p'],['resoconti','Resoconti','s'],['eventi','Eventi','e']];
  const i=Math.max(0,it.findIndex(x=>x[2]===cur));
- return `<nav class="tab" aria-label="Navigazione" data-i="${i}" style="--nw:${it.length*112}px;--n:${it.length};--i:${navPrev??i};grid-template-columns:repeat(${it.length},1fr)"><span class="ind" aria-hidden="true"></span>${it.map(([h,l,k])=>`<a href="#${h}" ${cur===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`};
+ return `<nav class="tab" aria-label="Navigazione" data-i="${i}" style="--nw:${it.length*76+80}px;--n:${it.length};--i:${navPrev??i}"><span class="ind" aria-hidden="true"></span>${it.map(([h,l,k])=>`<a href="#${h}" aria-label="${l}" ${cur===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg><span class="nl">${l}</span></a>`).join('')}</nav>`};
 let navPrev=null,lastPage='';
-function animaNav(){const n=document.querySelector('nav.tab');if(!n)return;const i=+n.dataset.i;
- if(navPrev!==null&&navPrev!==i){requestAnimationFrame(()=>requestAnimationFrame(()=>n.style.setProperty('--i',i)))}else n.style.setProperty('--i',i);navPrev=i}
+/* La voce attiva vale 2,2 volte le altre: la pillola nera scivola e si allarga fin lì */
+const NAV_G=2.2;
+function navPos(n,i){const k=n.children.length-1,W=n.clientWidth-10,u=W/(k-1+NAV_G);return {x:i*u,w:u*NAV_G}}
+function animaNav(){const n=document.querySelector('nav.tab');if(!n)return;const i=+n.dataset.i,ind=n.querySelector('.ind'),k=n.children.length-1;
+ const links=[...n.querySelectorAll('a')],from=navPrev!==null&&navPrev!==i&&navPrev<k?navPrev:i;
+ const set=j=>{links.forEach((a,x)=>a.style.flexGrow=x===j?NAV_G:1);const p=navPos(n,j);ind.style.transform=`translateX(${p.x}px)`;ind.style.width=p.w+'px'};
+ if(from!==i){n.classList.add('still');set(from);links.forEach((a,x)=>a.classList.toggle('on',x===from));void n.offsetWidth;n.classList.remove('still');requestAnimationFrame(()=>{set(i);links.forEach((a,x)=>a.classList.toggle('on',x===i))})}
+ else{n.classList.add('still');set(i);links.forEach((a,x)=>a.classList.toggle('on',x===i));void n.offsetWidth;n.classList.remove('still')}
+ navPrev=i}
+addEventListener('resize',()=>{const n=document.querySelector('nav.tab');if(n){navPrev=null;animaNav()}});
 function animaPagina(){const h=location.hash.split('-').slice(0,2).join('-')||'#';const nuovo=h!==lastPage;lastPage=h;
  const a=document.querySelector('#app>.app');if(a&&nuovo){a.classList.add('enter');setTimeout(()=>a.classList.remove('enter'),400)}}
 const note=API_URL?'':'<p class="note">Modalità prova con dati di esempio: le modifiche non vengono salvate.</p>';
