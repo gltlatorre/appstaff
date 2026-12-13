@@ -216,7 +216,11 @@ function dati_(a) {
       todo: e.todo || [], edit: acc === 'modifica' };
   }).filter(Boolean);
   return {
-    me: { id: a.username, n: a.n, c: a.c, admin: a.admin, staffId: a.staffId },
+    me: (() => {
+      /* Dati personali: solo i propri (data di nascita, Responsabile/Assistente, sesso), mai quelli degli altri. */
+      const io = staff.find(p => String(p.id) === a.staffId) || (a.admin ? staff.find(p => norm_(p.firstName + ' ' + p.lastName) === norm_(a.n + ' ' + a.c)) : null) || {};
+      return { id: a.username, n: a.n, c: a.c, admin: a.admin, staffId: a.staffId, birth: String(io.birth || ''), role: String(io.role || ''), sex: String(io.sex || '') };
+    })(),
     staff: staff.map(p => ({ id: String(p.id), n: pulisci_(p.firstName), c: pulisci_(p.lastName), services: (p.services || []).map(x => ({ roleId: String(x.roleId), lead: !!x.lead })),
       photo: typeof p.photo === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(p.photo) && p.photo.length < 300000 ? p.photo : '' })),
     staffRoles: (st.staffRoles || []).map(r => ({ id: String(r.id), name: String(r.name || ''), desc: String(r.desc || '') })),
