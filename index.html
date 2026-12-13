@@ -527,7 +527,12 @@ function buildRes(raw,labs,staff,me){raw=raw||{};
   signals:raw.signals||[]}}
 async function supaApi(action,b){
  if(action==='login'){const {error}=await sb.auth.signInWithPassword({email:String(b.username).trim().toLowerCase(),password:b.password});
-  if(error)throw new Error(/invalid login/i.test(error.message)?'Email o password non corretti.':/not confirmed/i.test(error.message)?'Conferma prima la tua email, poi accedi.':error.message);token=true;return supaApi('data')}
+  if(error)throw new Error(/invalid login/i.test(error.message)?'Email o password non corretti.':/not confirmed/i.test(error.message)?'Conferma prima la tua email, poi accedi.':error.message);token=true;
+  if(!(await rpc('staff_profile'))){const md=((await sb.auth.getUser()).data.user||{}).user_metadata||{};
+   if(md.first_name&&md.last_name)await rpc('staff_join',{first_name:md.first_name,last_name:md.last_name});
+   else{const e=new Error('Ultimo passo: scrivi il tuo nome e cognome.');e.code='needname';throw e}}
+  return supaApi('data')}
+ if(action==='nome'){await rpc('staff_join',{first_name:b.nome,last_name:b.cognome});return supaApi('data')}
  if(action==='register'){const email=String(b.username).trim().toLowerCase();
   const {data,error}=await sb.auth.signUp({email,password:b.password,options:{emailRedirectTo:location.origin,data:{first_name:b.nome,last_name:b.cognome}}});
   if(error)throw new Error(/registered|exists/i.test(error.message)?'Questa email ha già un accesso: usa «Accedi».':/password/i.test(error.message)?'La password deve avere almeno 8 caratteri.':error.message);
@@ -699,7 +704,11 @@ const person=(e,p,r)=>{const isRef=p===refOf(e,r);return `<div class="pr">${av(p
 const dataOggi=()=>{const t=today();return `${cap(GG[t.getDay()])} ${t.getDate()} ${MESI[t.getMonth()]}`};
 const headTop=()=>`<div class="top"><img class="logo-s" src="${LOGO}" alt="PDG Young"><div class="btns">${ADM()?`<button class="icon-btn" data-act="accessi" aria-label="Accessi dello staff">${ic('team',20)}</button>`:''}<button class="icon-btn" data-act="pw" aria-label="Cambia password">${ic('key',19)}</button><button class="icon-btn" data-act="out" aria-label="Esci">${ic('out',20)}</button></div></div>`;
 
-function login(){const reg=loginTab==='primo';
+function login(){if(loginTab==='nome')return `<div class="login"><form class="box" id="lf" novalidate>
+ <div><img class="logo" src="${LOGO}" alt="PDG Young" style="margin-bottom:28px"><h1>Staff PDG Young</h1><p>Ultimo passo: scrivi il tuo nome e cognome, così ti colleghiamo alla tua scheda dello staff.</p></div>
+ <div class="fields"><div class="two-f"><label for="fn">Nome</label><input id="fn" placeholder="Nome" autocomplete="given-name"><label for="ln">Cognome</label><input id="ln" placeholder="Cognome" autocomplete="family-name"></div>
+  <p class="err" id="err" role="alert"></p><button class="cta" type="submit" ${busy?'disabled':''}>${busy?'Attendi…':'Continua'}</button></div></form></div>`;
+ const reg=loginTab==='primo';
  return `<div class="login"><form class="box" id="lf" novalidate>
  <div><img class="logo" src="${LOGO}" alt="PDG Young" style="margin-bottom:28px"><h1>Staff PDG Young</h1><p>${reg?'Prima volta qui? Iscriviti con nome, cognome ed email: un responsabile approverà il tuo accesso.':'Accedi con la tua email e la tua password.'}</p></div>
  <div class="seg" role="tablist"><button type="button" role="tab" data-tab="accedi" aria-selected="${!reg}">Accedi</button><button type="button" role="tab" data-tab="primo" aria-selected="${reg}">Iscriviti</button></div>
@@ -1067,6 +1076,8 @@ function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],event
 /* ===== Eventi della pagina ===== */
 app.addEventListener('submit',async ev=>{ev.preventDefault();
  if(ev.target.id==='lf'){if(busy)return;const v=id=>(document.getElementById(id)?.value||'');const err=document.getElementById('err');
+  if(loginTab==='nome'){const nb={nome:v('fn').trim(),cognome:v('ln').trim()};if(!nb.nome||!nb.cognome){err.textContent='Scrivi nome e cognome.';return}
+   busy=true;render();try{const j=await api('nome',nb);busy=false;loginTab='accedi';entra(j)}catch(x){busy=false;if(x.code==='pending'||x.code==='blocked'){loginTab='accedi';await mostraPending(x);return}render();document.getElementById('err').textContent=x.message}return}
   const reg=loginTab==='primo',body={username:v('u').trim(),password:v('pw')};
   if(reg){body.nome=v('fn').trim();body.cognome=v('ln').trim();
    if(!body.nome||!body.cognome||!body.username||!body.password){err.textContent='Compila tutti i campi.';return}
@@ -1077,6 +1088,7 @@ app.addEventListener('submit',async ev=>{ev.preventDefault();
   busy=true;const keep={};['fn','ln','u'].forEach(id=>keep[id]=v(id));const ripristina=()=>Object.entries(keep).forEach(([id,x])=>{const el=document.getElementById(id);if(el)el.value=x});render();ripristina();
   try{const j=await api(reg?'register':'login',body);busy=false;entra(j)}
   catch(x){busy=false;if(x.code==='pending'||x.code==='blocked'){await mostraPending(x);return}
+   if(x.code==='needname'){token=null;loginTab='nome';render();return}
    render();ripristina();document.getElementById('err').textContent=x.message||'Impossibile collegarsi. Controlla la connessione.'}}
  if(ev.target.id==='af'){const [e]=route(),t=document.getElementById('nt').value.trim();if(!e||!t)return;
   if(!sel.kind){sel.draft=t;sel.kmenu=true;sel.kneed=true;render();document.querySelector('#kmenu .pop-i')?.focus();return}
@@ -1152,7 +1164,8 @@ document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev
 ls.del('staff-token');
 (async()=>{let ses=null;try{ses=sb?(await sb.auth.getSession()).data.session:null}catch(e){}
  token=ses?true:null;render();
- if(token)api('data').then(j=>entra(j,true)).catch(x=>{if(x.code==='pending'||x.code==='blocked')return mostraPending(x);token=null;render();if(x.code!=='auth')avviso(x.message||'Impossibile caricare i dati. Accedi di nuovo.')})})();
+ if(token)api('data').then(j=>entra(j,true)).catch(async x=>{if(x.code==='pending'||x.code==='blocked')return mostraPending(x);
+  if(/Profilo non trovato/.test(x.message)){token=null;loginTab='nome';render();return}token=null;render();if(x.code!=='auth')avviso(x.message||'Impossibile caricare i dati. Accedi di nuovo.')})})();
 window.addEventListener('hashchange',()=>{if(location.hash==='#accessi'&&S&&ADM())ACC=null});
 }
 </script>
