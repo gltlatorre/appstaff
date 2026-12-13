@@ -48,3 +48,9 @@ In `gltlatorre/appgian`, ramo `claude/area-staff`: `Codice.gs` non sovrascrive p
 
 ## Modalità prova
 Con `API_URL` vuoto il sito usa dati di esempio e non salva nulla: utente `sara.bianchi`, password `staff2026`, oppure primo accesso come Luca Conti.
+
+## Versione dell'app
+In `index.html`, `APP_V` e `APP_D` sono il numero e la data mostrati in Impostazioni: vanno aggiornati a ogni pubblicazione. Accanto compare il commit pubblicato (da `/api/version`, variabile `VERCEL_GIT_COMMIT_SHA`).
+
+## Controlli e animazioni
+`kit.js` è lo stesso file di `appgian/src/kit.js`: tendine, date, orari, tastierino numerico e conferme in stile app, più le animazioni (pressione, passaggio tra sezioni, schede che si espandono, comparsa in cascata). Se lo cambi in un'app, copialo anche nell'altra.
