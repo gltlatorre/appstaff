@@ -273,12 +273,12 @@ function statoApp_() {
    ===================================================================== */
 const FREQ_K = { sempre: 'sempre', spesso: 'spesso', 'a volte': 'avolte', avolte: 'avolte', raramente: 'raramente', mai: 'mai' };
 function censimento_() {
-  const c = CacheService.getScriptCache(), k = 'census-v1';
+  const c = CacheService.getScriptCache(), k = 'census-v2';
   const hit = c.get(k); if (hit) return JSON.parse(hit);
   let labs = [];
   try {
     const r = UrlFetchApp.fetch(CENSUS_API + '?api=census', { muteHttpExceptions: true, followRedirects: true });
-    const j = JSON.parse(r.getContentText());
+    const j0 = JSON.parse(r.getContentText()), j = (j0 && j0.data) || j0; /* l'API risponde {ok, data: {labs}} */
     labs = (j.labs || []).map(l => ({
       id: String(l.id), leader: { n: pulisci_(l.leader && l.leader.firstName), c: pulisci_(l.leader && l.leader.lastName) },
       day: pulisci_(l.day), place: pulisci_(l.place),
@@ -286,7 +286,7 @@ function censimento_() {
         n: pulisci_(m.firstName), c: pulisci_(m.lastName), age: m.age || eta_(m.birth), freq: m.neofita ? '' : (FREQ_K[norm_(m.freq)] || '') }))
     }));
   } catch (e) { labs = []; }
-  const txt = JSON.stringify(labs); if (txt.length < 95000) c.put(k, txt, 600);
+  const txt = JSON.stringify(labs); if (labs.length && txt.length < 95000) c.put(k, txt, 600);
   return labs;
 }
 function eta_(b) { if (!b) return ''; const d = new Date(b); if (isNaN(d)) return ''; const t = new Date(); let a = t.getFullYear() - d.getFullYear(); if (t < new Date(t.getFullYear(), d.getMonth(), d.getDate())) a--; return a; }
