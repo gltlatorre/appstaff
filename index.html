@@ -367,6 +367,9 @@ nav.tab a[aria-current=page],nav.tab a.on{color:#fff}
 nav.tab a:not(.on){color:var(--ink)!important}
 /* Niente barre di scorrimento visibili (lo scorrimento resta) */
 html,body,*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
+.toread{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;font-size:15px}.toread .bdg{position:static;transform:none}
+.toread.ok{color:var(--mute);font-weight:600}
+.bdg.bdg-es{position:static;transform:none;width:10px;min-width:10px;height:10px;padding:0}
 </style>
 </head>
 <body data-g="b">
@@ -993,7 +996,9 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  const staffBlock=n=>`<div class="card" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
   ${n.leaders.length?`<div class="sub">${n.leaders.map(leaderRow).join('')}</div>`:''}</div></div>`;
  return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
- <div class="legend2"><span>${stIco('ok')}Resoconto di ${meseDi(today())} fatto</span><span>${stIco('due')}Manca</span><span><span class="bdg">1</span>Da leggere</span></div>
+ ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
+  return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
+ <div class="legend2"><span>${stIco('ok')}Resoconto di ${meseDi(today())} fatto</span><span>${stIco('due')}Manca</span><span><span class="bdg bdg-es" aria-hidden="true"></span>Numero giallo: da leggere</span></div>
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
  ${R.direct.length?`<h2 class="sec">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
  <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}
