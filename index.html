@@ -6,7 +6,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Staff PDG">
+<meta name="apple-mobile-web-app-title" content="Staff PDG Young">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EEEEF1">
 <title>Staff PDG Young</title>
@@ -992,7 +992,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.2',APP_D='2026-12-14';
+const APP_V='2.3',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1015,7 +1015,7 @@ let NOTIF=null;
 function notifCarica(){if(!window.PUSH||!API_URL)return;Promise.all([PUSH.state(),PUSH.prefs().catch(()=>({prefs:{}}))]).then(([st,p])=>{NOTIF={state:st,prefs:(p&&p.prefs)||{}};if(location.hash==='#impostazioni')render()}).catch(()=>{NOTIF={state:'unsupported',prefs:{}};if(location.hash==='#impostazioni')render()})}
 function notifiche(){
  if(!NOTIF){notifCarica();return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><small>Controllo le notifiche di questo telefono…</small></span></div></div>`}
- const n=NOTIF,msg={install:'Per ricevere le notifiche apri App Staff dall’icona nella schermata Home (Condividi → Aggiungi alla schermata Home), poi torna qui.',unsupported:'Questo browser non riceve notifiche. Usa App Staff installata sulla schermata Home.',denied:'Le notifiche sono bloccate. Riattivale da Impostazioni del telefono → Notifiche → App Staff, poi torna qui.'}[n.state];
+ const n=NOTIF,msg={install:'Per ricevere le notifiche apri Staff PDG Young dall’icona nella schermata Home (Condividi → Aggiungi alla schermata Home), poi torna qui.',unsupported:'Questo browser non riceve notifiche. Usa Staff PDG Young installata sulla schermata Home.',denied:'Le notifiche sono bloccate. Riattivale da Impostazioni del telefono → Notifiche → Staff PDG Young, poi torna qui.'}[n.state];
  const l=ADM()?NOTIF_ALL.filter(x=>x[0]!=='resoconto_mese').concat(NOTIF_ADM):NOTIF_ALL;
  if(msg)return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><small style="font-size:14px">${msg}</small></span></div></div>`;
  if(n.state!=='on')return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><b>Notifiche su questo telefono</b><small>Avvisi, ruoli ed eventi, con il numero sull’icona</small></span></div><button type="button" class="set-r set-b add-r" data-act="nt-on"><span class="set-i">${ic('bell',20,2)}</span><span class="set-x"><b>Attiva notifiche</b></span></button></div>`;
@@ -1047,7 +1047,7 @@ function impOwner(){
  <div class="card set-c"><form id="nf" class="nf"><textarea name="msg" rows="3" placeholder="Scrivi un messaggio: lo vedranno tutti in Home finché non lo chiudono">${esc(S.notice||'')}</textarea>
  <div class="nf-b">${S.notice?'<button type="button" class="btn2" data-act="o-notice-off">Togli avviso</button>':''}<button class="btn2 r" type="submit">${ic('mega',18,1.9)}${S.notice?'Aggiorna':'Pubblica'}</button></div></form></div>
  <h2 class="sec">Dati</h2>
- <div class="card set-c"><button type="button" class="set-r set-b" data-act="o-backup"><span class="set-i">${ic('dl',20,1.9)}</span><span class="set-x"><b>Copia di sicurezza</b><small>Scarica un file con tutti i dati di App Staff</small></span></button></div>
+ <div class="card set-c"><button type="button" class="set-r set-b" data-act="o-backup"><span class="set-i">${ic('dl',20,1.9)}</span><span class="set-x"><b>Copia di sicurezza</b><small>Scarica un file con tutti i dati di Staff PDG Young</small></span></button></div>
  ${notifiche()}
  ${aspetto()}
  <h2 class="sec">App</h2>${versione()}
