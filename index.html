@@ -447,6 +447,9 @@ html body .app .card.notice-c{position:relative;padding-right:52px!important}
 html body .app .divider,html body .app .divider span{color:#6E6E73!important}
 .mine-roles{display:flex;flex-direction:column;gap:inherit}
 html body .app .mine-roles>.card{box-shadow:inset 4px 0 0 var(--red),0 1px 2px rgba(16,16,24,.05),0 10px 26px -8px rgba(16,16,24,.14)!important}
+/* menu a comparsa: niente freccina (era un quadratino con il bordo nero del vecchio stile) */
+html body .pop::before{display:none!important;content:none!important}
+html body .pop{border:0!important;border-radius:22px!important}
 /* ===== Modalità notte ===== */
 html.night body[data-g]{--bg:#0C0C0E!important;--card:#1B1B1F!important;--ink:#F4F4F5!important;--mute:#A1A1A8!important;--line:#2C2C31!important;--solid:#F4F4F5!important;--onsolid:#0C0C0E!important;--av:#2C2C31!important;--trk:#2C2C31!important;--seg:#55555C!important;--soft:#26262B!important;color-scheme:dark}
 html.night,html.night body,html.night body[data-g]{background:#0C0C0E!important;color:#F4F4F5}
@@ -1011,7 +1014,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.4.1',APP_D='2026-12-14';
+const APP_V='2.4.2',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
