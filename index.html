@@ -445,6 +445,8 @@ html body .app .card.notice-c{position:relative;padding-right:52px!important}
 .nf textarea{width:100%;min-height:84px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;resize:vertical}
 .nf-b{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.nf-b .btn2{align-self:auto}
 html body .app .divider,html body .app .divider span{color:#6E6E73!important}
+.mine-roles{display:flex;flex-direction:column;gap:inherit}
+html body .app .mine-roles>.card{box-shadow:inset 4px 0 0 var(--red),0 1px 2px rgba(16,16,24,.05),0 10px 26px -8px rgba(16,16,24,.14)!important}
 /* ===== Modalità notte ===== */
 html.night body[data-g]{--bg:#0C0C0E!important;--card:#1B1B1F!important;--ink:#F4F4F5!important;--mute:#A1A1A8!important;--line:#2C2C31!important;--solid:#F4F4F5!important;--onsolid:#0C0C0E!important;--av:#2C2C31!important;--trk:#2C2C31!important;--seg:#55555C!important;--soft:#26262B!important;color-scheme:dark}
 html.night,html.night body,html.night body[data-g]{background:#0C0C0E!important;color:#F4F4F5}
@@ -673,7 +675,7 @@ async function supaApi(action,b){
    const bytes=Uint8Array.from(atob(it.audio.b64),c=>c.charCodeAt(0));
    const up=await sb.storage.from('staff-audio').upload(path,new Blob([bytes],{type:mime}),{contentType:mime});if(up.error)throw new Error('Nota audio non caricata: '+up.error.message);
    it.audioPath=path;it.dur=it.audio.dur}
-  delete it.audio;return rpc('staff_res_add',{key_:b.key,item:it})}
+  delete it.audio;const j=await rpc('staff_res_add',{key_:b.key,item:it});if(it.audioPath&&j&&j.id)trascriviNota(j.id).catch(()=>{});return j}
  if(action==='audio'){const {data,error}=await sb.storage.from('staff-audio').download(String(b.id));if(error)throw new Error('Nota audio non trovata.');
   const buf=new Uint8Array(await data.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
   return {ok:true,mime:data.type||'audio/mp4',b64:btoa(s)}}
@@ -949,16 +951,23 @@ function programma(e){const ds=evDays(e),n=ds.length,sd=n>1?Math.min(sel[e.id]??
  <div class="card" style="gap:12px">${it.length?it.map(row).join(''):`<p class="m" style="margin:0">${e.start?'Nessun momento in questo giorno.':'Date dell’evento da definire.'}</p>`}</div>
  </div>${nav('e')}`}
 
-function ruoliBlock(e,edit){const ps=pairs(e);
- return e.roles.map(r=>{const ref=refOf(e,r),inf=infoOf(e,r);const l=ps.filter(x=>x[1].id===r.id).map(x=>x[0]);l.sort((a,b)=>(b===ref)-(a===ref));
+function ruoliBlock(e,edit,only){const ps=pairs(e);
+ return (only||e.roles).map(r=>{const ref=refOf(e,r),inf=infoOf(e,r);const l=ps.filter(x=>x[1].id===r.id).map(x=>x[0]);l.sort((a,b)=>(b===ref)-(a===ref));
   const adm=ADM();return `<div class="card ${adm?'tap':''}" style="gap:2px" ${adm?`data-act="rassign" data-ev="${esc(e.id)}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Assegna persone a ${esc(r.name)}"`:''}><div class="lab"><span class="t">${esc(r.name)} <span class="m" style="font-weight:500">· ${l.length}</span></span>${edit?`<button class="icon-btn" style="background:var(--bg);width:38px;height:38px" data-act="redit" data-id="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">${ic('pen',16)}</button>`:''}</div>${inf.d?`<p class="m" style="margin:2px 0 8px">${esc(inf.d)}</p>`:''}${l.map(p=>person(e,p,r)).join('')||'<p class="m" style="margin:0">Nessuno assegnato.</p>'}${adm?`<span class="assign">${ic('plus',16,2.2)}Assegna persone</span>`:''}</div>`}).join('')}
 function componenti(e){return `<div class="card" style="gap:0;padding-block:8px">${S.staff.map(p=>{const ex=e.excluded[p.id],rs=(e.sroles[p.id]||[]).map(id=>(e.roles.find(r=>r.id===id)||{}).name).filter(Boolean);
  return `<button class="rowb" data-act="per" data-id="${esc(p.id)}">${av(p.id,36,ex?'':'')}<span class="x">${esc(nome(p.id))}<small>${esc(ex?'Non presente':rs.join(' · ')||'Nessun ruolo')}</small></span><span class="pen" style="color:var(--mute)">${ic('pen',16)}</span></button>`}).join('')}</div>`}
 
+/* Per lo staff: prima i ruoli assegnati a te, poi tutti gli altri */
+function ruoliOrdinati(e){const vuoto='<div class="card"><p class="m" style="margin:0">Ruoli non ancora definiti.</p></div>';
+ if(!e.roles.length)return vuoto;
+ const me=S.me&&S.me.staffId;if(ADM()||!me)return ruoliBlock(e);
+ const miei=new Set(pairs(e).filter(x=>x[0]===me).map(x=>x[1].id)),a=e.roles.filter(r=>miei.has(r.id)),b=e.roles.filter(r=>!miei.has(r.id));
+ if(!a.length)return `<div class="card mine-none"><p class="m" style="margin:0">In questo evento non hai ancora un ruolo.</p></div>${ruoliBlock(e)}`;
+ return `<h2 class="sec">${a.length===1?'Il tuo ruolo':'I tuoi ruoli'}</h2><div class="mine-roles">${ruoliBlock(e,false,a)}</div>${b.length?`<h2 class="sec">Tutti gli altri ruoli</h2>${ruoliBlock(e,false,b)}`:''}`}
 function staff(e){const adm=ADM();
  return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>Staff e ruoli</h1>${adm?'':'<span class="ro">Sola lettura</span>'}</div>
  ${adm?`<div class="btns"><button class="btn2 r" data-act="roles">${ic('pen',17,2)}Gestisci ruoli</button><button class="btn2" data-act="imp">${ic('imp',18,1.9)}Importa ruoli generali</button></div>`:''}
- ${ruoliBlock(e)||'<div class="card"><p class="m" style="margin:0">Ruoli non ancora definiti.</p></div>'}
+ ${ruoliOrdinati(e)}
  ${adm?`<h2 class="sec">${ic('team',22,1.6)}Persone</h2>${componenti(e)}`:''}
  </div>${nav('e')}`}
 
@@ -982,7 +991,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.0.2',APP_D='2026-12-13';
+const APP_V='2.1',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1304,13 +1313,23 @@ function avviaRec(){const d=document.getElementById('dlg'),q=k=>d.querySelector(
 const SIM_TESTO='Allora, questo mese il gruppo è andato bene, siamo stati quasi sempre in cinque o sei. Chiara e Noemi si stanno aprendo molto e hanno invitato due amiche. L’unica che mi preoccupa è Marta, che non viene da tre settimane e risponde poco ai messaggi: vorrei che qualcuno mi aiutasse a starle vicino. Per gennaio pensavamo a una serata insieme agli altri Grace Lab.';
 function wavMuto(sec){const r=8000,n=Math.max(1,Math.round(r*sec)),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return new Blob([b],{type:'audio/wav'})}
+/* Trascrizione automatica della nota audio (servizio in /api/transcribe) */
+const TX={};
+async function trascriviNota(id){if(!API_URL||!sb)throw new Error('');if(TX[id])return TX[id];
+ TX[id]=(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Accedi di nuovo.');
+  const r=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({id})});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Trascrizione non riuscita');e.off=!!j.off;throw e}
+  return j.trans||''})();
+ TX[id].catch(()=>{delete TX[id]});return TX[id]}
 function resView(key,rid){const t=targetOf(key),r=t&&t.reports.find(x=>x.id===rid);if(!r)return;if(r.audioUrl==='muto')r.audioUrl=URL.createObjectURL(wavMuto(r.dur||3));const d=pd(r.date),audio=r.audioUrl||r.audioId;
  sheet(`${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`,`<p class="m" style="margin:0">Resoconto ${key==='me'?'sul tuo Grace Lab':(key.startsWith('s:')?'di ':'su ')+esc(t.name)}</p>
  ${r.short?`<div class="rsum"><span>Riassunto</span><div class="t" style="font-size:20px">${esc(r.short)}</div></div>`:''}
  ${audio?`<div class="rsum"><span>Nota audio</span>${player(r.audioUrl||'',r.dur,r.id)}</div>`:''}
- ${audio&&!r.long?`<p class="m pend" style="margin:0">${S.me.trascrive?'Da trascrivere: avvia la trascrizione dalla pagina Resoconti.':'Trascrizione e riassunto arriveranno quando Gian li avvia.'}</p>`:''}
- ${r.long?`<div class="rsum"><span>${audio?'Trascrizione':'Messaggio completo'}</span><p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(r.long)}</p></div>`:''}`,null);
- const dl=document.getElementById('dlg');attivaPlayer(dl);const pl=dl.querySelector('.pl');if(pl&&!r.audioUrl&&r.audioId)api('audio',{id:r.audioId}).then(j=>{r.audioUrl=`data:${j.mime};base64,${j.b64}`;pl._set(r.audioUrl,r.dur)}).catch(errore)}
+ ${r.long?`<div class="rsum"><span>${audio?'Messaggio scritto':'Messaggio completo'}</span><p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(r.long)}</p></div>`:''}
+ ${audio?`<div class="rsum tx-box"><span>Trascrizione</span>${r.trans?`<p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(r.trans)}</p>`:'<p class="m pend" style="margin:0">Trascrizione in corso…</p>'}</div>`:''}`,null);
+ const dl=document.getElementById('dlg');attivaPlayer(dl);
+ if(audio&&!r.trans&&r.audioId&&API_URL){const box=dl.querySelector('.tx-box');trascriviNota(r.id).then(t=>{r.trans=t;if(box&&box.isConnected)box.innerHTML=`<span>Trascrizione</span><p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(t)}</p>`}).catch(e=>{if(box&&box.isConnected)box.querySelector('.pend').textContent=e.off?'La trascrizione automatica non è ancora attiva.':'Trascrizione non riuscita: '+e.message})}
+ const pl=dl.querySelector('.pl');if(pl&&!r.audioUrl&&r.audioId)api('audio',{id:r.audioId}).then(j=>{r.audioUrl=`data:${j.mime};base64,${j.b64}`;pl._set(r.audioUrl,r.dur)}).catch(errore)}
 function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.find(x=>x.id===mid);if(!m)return;const old=sigOf(key,mid);
  sheet(m.n+' '+m.c,`<p class="m" style="margin:0">${esc(t.name)} · Grace Lab</p>
  ${old.length?`<div>${old.map(x=>`<div class="sig"><small>${pd(x.date).getDate()} ${MESI[pd(x.date).getMonth()]}</small><div>${esc(x.text)}</div></div>`).join('')}</div>`:''}
