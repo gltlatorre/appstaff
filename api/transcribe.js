@@ -60,7 +60,8 @@ module.exports = async (req, res) => {
     const gj = await g.json().catch(() => ({}));
     if (!g.ok) {
       const busy = g.status === 429;
-      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.' });
+      const why = String((gj && gj.error && gj.error.message) || '').replace(/gsk_[A-Za-z0-9]+/g, '').slice(0, 200);
+      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.', detail: `${g.status} ${why}`.trim() });
       return;
     }
     const saved = await rpc('staff_set_transcript', { rid: id, txt: String(gj.text || '') }, jwt);
