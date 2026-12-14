@@ -1011,7 +1011,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.4',APP_D='2026-12-14';
+const APP_V='2.4.1',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
