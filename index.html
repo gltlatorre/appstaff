@@ -482,6 +482,7 @@ html.night body .limits-note{color:#E3B341}
 <body data-g="b">
 <script>(function(){try{var t=localStorage.getItem('staff-theme')||'light';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('night')}catch(e){}})()</script>
 <script src="/kit.js"></script>
+<script src="/push.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <main id="app"></main>
 <script>
@@ -991,7 +992,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.1',APP_D='2026-12-14';
+const APP_V='2.2',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1006,9 +1007,25 @@ function aspetto(){const t=tema();
  return `<h2 class="sec">Aspetto</h2><div class="card set-c">
  <div class="set-r"><span class="set-i">${ic('moon',20,1.8)}</span><span class="set-x"><b>Modalità notte</b><small>${t==='auto'?'Segue il telefono':'Colori scuri per la sera'}</small></span>${tgl('th-dark',t==='dark'||(t==='auto'&&document.documentElement.classList.contains('night')),'Modalità notte',t==='auto')}</div>
  <div class="set-r"><span class="set-i">${ic('cal',20,1.8)}</span><span class="set-x"><b>Come il telefono</b><small>Chiara di giorno, scura se il telefono è in modalità scura</small></span>${tgl('th-auto',t==='auto','Come il telefono')}</div></div>`}
+
+/* ===== Notifiche (push.js) ===== */
+const NOTIF_ALL=[['avviso','Avvisi di Gian','Quando Gian pubblica un avviso per lo staff'],['ruolo','Ruoli e compiti','Quando ti assegnano un ruolo o un compito in un evento'],['evento','Evento in arrivo','Tre giorni prima di un evento a cui partecipi'],['programma','Programma cambiato','Quando cambia il programma di un tuo evento'],['resoconto_mese','Resoconto del mese','Promemoria se non hai ancora fatto il resoconto']];
+const NOTIF_ADM=[['resoconto','Nuovi resoconti','Quando qualcuno dello staff invia un resoconto'],['segnalazione','Nuove segnalazioni','Quando arriva una segnalazione su un ragazzo'],['richiesta','Richieste di accesso','Quando qualcuno chiede di entrare nell’app']];
+let NOTIF=null;
+function notifCarica(){if(!window.PUSH||!API_URL)return;Promise.all([PUSH.state(),PUSH.prefs().catch(()=>({prefs:{}}))]).then(([st,p])=>{NOTIF={state:st,prefs:(p&&p.prefs)||{}};if(location.hash==='#impostazioni')render()}).catch(()=>{NOTIF={state:'unsupported',prefs:{}};if(location.hash==='#impostazioni')render()})}
+function notifiche(){
+ if(!NOTIF){notifCarica();return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><small>Controllo le notifiche di questo telefono…</small></span></div></div>`}
+ const n=NOTIF,msg={install:'Per ricevere le notifiche apri App Staff dall’icona nella schermata Home (Condividi → Aggiungi alla schermata Home), poi torna qui.',unsupported:'Questo browser non riceve notifiche. Usa App Staff installata sulla schermata Home.',denied:'Le notifiche sono bloccate. Riattivale da Impostazioni del telefono → Notifiche → App Staff, poi torna qui.'}[n.state];
+ const l=ADM()?NOTIF_ALL.filter(x=>x[0]!=='resoconto_mese').concat(NOTIF_ADM):NOTIF_ALL;
+ if(msg)return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><small style="font-size:14px">${msg}</small></span></div></div>`;
+ if(n.state!=='on')return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><b>Notifiche su questo telefono</b><small>Avvisi, ruoli ed eventi, con il numero sull’icona</small></span></div><button type="button" class="set-r set-b add-r" data-act="nt-on"><span class="set-i">${ic('bell',20,2)}</span><span class="set-x"><b>Attiva notifiche</b></span></button></div>`;
+ return `<h2 class="sec">Notifiche</h2><div class="card set-c">${l.map(([k,t,d])=>`<div class="set-r"><span class="set-x"><b>${esc(t)}</b><small>${esc(d)}</small></span>${tgl('nt-k',n.prefs[k]!==false,t).replace('data-act="nt-k"',`data-act="nt-k" data-id="${k}"`)}</div>`).join('')}
+ <button type="button" class="set-r set-b" data-act="nt-test"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><b>Manda una notifica di prova</b></span></button>
+ <button type="button" class="set-r set-b" data-act="nt-off"><span class="set-i">${ic('x',18,2)}</span><span class="set-x"><b>Disattiva su questo telefono</b></span></button></div>`}
 function impostazioni(){
  if(OWN())return impOwner();
  return `<div class="app"><h1>Impostazioni</h1>
+ ${notifiche()}
  ${aspetto()}
  <h2 class="sec">Il mio account</h2><div class="card set-c">
  <div class="set-r"><span class="set-i">${ic('user',20,1.8)}</span><span class="set-x"><b>${esc(S.me.n+' '+S.me.c)}</b><small>${esc(S.me.id||'')}</small></span></div>
@@ -1031,6 +1048,7 @@ function impOwner(){
  <div class="nf-b">${S.notice?'<button type="button" class="btn2" data-act="o-notice-off">Togli avviso</button>':''}<button class="btn2 r" type="submit">${ic('mega',18,1.9)}${S.notice?'Aggiorna':'Pubblica'}</button></div></form></div>
  <h2 class="sec">Dati</h2>
  <div class="card set-c"><button type="button" class="set-r set-b" data-act="o-backup"><span class="set-i">${ic('dl',20,1.9)}</span><span class="set-x"><b>Copia di sicurezza</b><small>Scarica un file con tutti i dati di App Staff</small></span></button></div>
+ ${notifiche()}
  ${aspetto()}
  <h2 class="sec">App</h2>${versione()}
  <div class="card set-c"><button type="button" class="set-r set-b" data-act="pw"><span class="set-i">${ic('lock',20,1.8)}</span><span class="set-x"><b>Cambia la tua password</b></span>${ic('chev2',18,2)}</button>
@@ -1068,6 +1086,7 @@ function addSheet(){sheet('Nuovo account',`<div class="two-f">${inp('Nome','fn',
 async function scaricaCopia(){try{const j=await rpc('staff_owner_backup');const b=new Blob([JSON.stringify(j,null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`app-staff-copia-${iso(today())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);avviso('Copia scaricata')}catch(x){errore(x)}}
 async function dopoIngresso(){if(!API_URL||!sb)return;
+ if(window.PUSH&&!dopoIngresso.p){dopoIngresso.p=1;PUSH.init({app:'staff',client:sb})}
  try{const j=await rpc('staff_ping');const prima=S.notice;S.notice=j.notice||'';S.noticeId=j.noticeId||0;if(S.notice!==prima)render()}catch(e){}
  if(OWN()&&!OACC)caricaOwner()}
 
@@ -1392,6 +1411,10 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='pw')return pwSheet();
  if(act==='scheda')return schedaSheet();
  if(act==='staffp')return staffSheet(id);
+ if(act==='nt-on'){try{await PUSH.enable();avviso('Notifiche attivate');NOTIF=null;notifCarica()}catch(x){avviso(x.message)}return}
+ if(act==='nt-off'){try{await PUSH.disable();avviso('Notifiche disattivate su questo telefono');NOTIF=null;notifCarica()}catch(x){avviso(x.message)}return}
+ if(act==='nt-test'){try{await PUSH.test();avviso('Inviata: arriva tra pochi secondi')}catch(x){avviso(x.message)}return}
+ if(act==='nt-k'){if(!NOTIF)return;const p={...NOTIF.prefs};p[id]=p[id]===false;NOTIF.prefs=p;render();try{await PUSH.setPrefs(p)}catch(x){avviso(x.message)}return}
  if(act==='th-dark'||act==='th-auto'){const t=tema();let n;if(act==='th-auto')n=t==='auto'?(document.documentElement.classList.contains('night')?'dark':'light'):'auto';else n=t==='dark'?'light':'dark';
   try{localStorage.setItem('staff-theme',n)}catch(x){}applicaTema();render();return}
  if(act==='notice-x'){try{localStorage.setItem('staff-notice-off',String(S.noticeId))}catch(x){}render();return}
