@@ -39,7 +39,8 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const id = String((body && body.id) || '').slice(0, 80);
   if (!id) { res.status(400).json({ error: 'Resoconto mancante.' }); return; }
-  if (!process.env.GROQ_API_KEY) { res.status(503).json({ error: 'La trascrizione non è ancora attiva.', off: true }); return; }
+  const GROQ = String(process.env.GROQ_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  if (!GROQ) { res.status(503).json({ error: 'La trascrizione non è ancora attiva.', off: true }); return; }
   try {
     const job = await rpc('staff_audio_job', { rid: id }, jwt);
     if (job.done && !(body && body.force)) { res.status(200).json({ ok: true, already: true, trans: job.trans || '' }); return; }
@@ -56,12 +57,12 @@ module.exports = async (req, res) => {
     fd.append('language', 'it');
     fd.append('temperature', '0');
     fd.append('response_format', 'json');
-    const g = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` }, body: fd });
+    const g = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${GROQ}` }, body: fd });
     const gj = await g.json().catch(() => ({}));
     if (!g.ok) {
       const busy = g.status === 429;
       const why = String((gj && gj.error && gj.error.message) || '').replace(/gsk_[A-Za-z0-9]+/g, '').slice(0, 200);
-      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.', detail: `${g.status} ${why}`.trim() });
+      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.', detail: `${g.status} ${why}`.trim(), keyShape: /^gsk_[A-Za-z0-9]{40,}$/.test(GROQ) ? 'ok' : `formato inatteso (${GROQ.length} caratteri, inizia con ${GROQ.slice(0, 4).replace(/[^a-z_]/gi, '?')})` });
       return;
     }
     const saved = await rpc('staff_set_transcript', { rid: id, txt: String(gj.text || '') }, jwt);
