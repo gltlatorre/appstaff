@@ -56,13 +56,15 @@ module.exports = async (req, res) => {
     fd.append('model', 'whisper-large-v3');
     fd.append('language', 'it');
     fd.append('temperature', '0');
+    // parole che Whisper deve riconoscere (nomi del gruppo)
+    fd.append('prompt', 'Resoconto dello staff di PDG Young sui Grace Lab, i leader e i ragazzi. Winter Camp, Summer Camp, PDG Young Conf.');
     fd.append('response_format', 'json');
     const g = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${GROQ}` }, body: fd });
     const gj = await g.json().catch(() => ({}));
     if (!g.ok) {
       const busy = g.status === 429;
       const why = String((gj && gj.error && gj.error.message) || '').replace(/gsk_[A-Za-z0-9]+/g, '').slice(0, 200);
-      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.', detail: `${g.status} ${why}`.trim(), keyShape: /^gsk_[A-Za-z0-9]{40,}$/.test(GROQ) ? 'ok' : `formato inatteso (${GROQ.length} caratteri, inizia con ${GROQ.slice(0, 4).replace(/[^a-z_]/gi, '?')})` });
+      res.status(busy ? 429 : 502).json({ error: busy ? 'Troppe trascrizioni in poco tempo: riprovo più tardi.' : 'Il servizio di trascrizione non ha risposto.', detail: `${g.status} ${why}`.trim() });
       return;
     }
     const saved = await rpc('staff_set_transcript', { rid: id, txt: String(gj.text || '') }, jwt);
