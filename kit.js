@@ -37,8 +37,8 @@ main .kit-field,#app .kit-field{background:var(--kit-card);box-shadow:var(--kit-
 dialog .kit-field,.sheet .kit-field,.sh .kit-field{background:var(--kit-soft);box-shadow:none}
 .kit-field.kit-compact{width:auto;min-height:38px;border-radius:999px;padding:0 12px;font-size:14px;background:var(--kit-card);box-shadow:var(--kit-shadow)}
 dialog.kit-sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:560px;margin-inline:auto;max-height:86vh;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--kit-card);color:var(--kit-ink);box-shadow:0 -10px 40px rgba(0,0,0,.18);overflow:hidden;font:inherit}
-dialog.kit-sheet::backdrop{background:rgba(10,10,14,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-dialog.kit-sheet[open]{animation:kitUp .42s cubic-bezier(.22,1.2,.36,1) both}
+dialog.kit-sheet::backdrop{background:rgba(10,10,14,.4)}
+dialog.kit-sheet[open]{animation:kitUp .34s cubic-bezier(.2,1,.3,1) both;will-change:transform}
 dialog.kit-sheet[open]::backdrop{animation:kitFade .3s ease both}
 dialog.kit-sheet.closing{animation:kitDown .24s cubic-bezier(.4,0,1,1) both}
 dialog.kit-sheet.closing::backdrop{animation:kitFade .24s ease reverse both}
@@ -88,14 +88,13 @@ dialog.kit-sheet.closing::backdrop{animation:kitFade .24s ease reverse both}
 input.kit-padded{caret-color:var(--kit-acc)}
 input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
 /* pressione dei tasti */
-.kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled){transition:scale .22s cubic-bezier(.3,1.7,.5,1),filter .2s;-webkit-tap-highlight-color:transparent}
-.kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled):active{scale:.965;filter:brightness(.97)}
-html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brightness(1.15)}
+.kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled){transition:scale .18s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
+.kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled):active{scale:.97;transition-duration:.06s}
 .kit-press :is(nav,#nav) a:active,.kit-press .kit-pad .kit-k:active{scale:.92}
 /* passaggio tra sezioni */
-@keyframes kitIn{from{opacity:0;transform:translateX(var(--kit-dx,0)) translateY(var(--kit-dy,0))}to{opacity:1;transform:none}}
-.kit-in{animation:kitIn .36s cubic-bezier(.2,.9,.3,1) both}
-.kit-cascade>*{animation:kitIn .42s cubic-bezier(.2,.9,.3,1) both;--kit-dy:14px;animation-delay:calc(var(--kit-i,0) * 35ms)}
+@keyframes kitIn{from{opacity:0;transform:translate3d(var(--kit-dx,0),var(--kit-dy,0),0)}to{opacity:1;transform:none}}
+.kit-in{animation:kitIn .26s cubic-bezier(.2,.8,.25,1) both;will-change:transform,opacity}
+.kit-cascade>.kit-c{animation:kitIn .3s cubic-bezier(.2,.8,.25,1) both;--kit-dy:10px;animation-delay:calc(var(--kit-i,0) * 28ms);will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){.kit-in,.kit-cascade>*,dialog.kit-sheet[open],.kit-pad{animation:none!important}}
 `;
   function injectCss() {
@@ -413,28 +412,29 @@ html.night.kit-press :is(button,a,[data-act]):not(:disabled):active{filter:brigh
     if (RM() || !el) return;
     if (p.dir === 'fwd' && p.rect && el.animate) {
       const pr = el.getBoundingClientRect();
-      const t = Math.max(0, p.rect.top - pr.top), l = Math.max(0, p.rect.left - pr.left), r = Math.max(0, pr.right - p.rect.right);
-      const bt = Math.max(0, pr.height - (p.rect.bottom - pr.top));
-      el.animate([
-        { clipPath: `inset(${t}px ${r}px ${bt}px ${l}px round ${p.rect.rad})`, opacity: .35 },
-        { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-      ], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' });
-      cascade(el, 140);
+      const ox = (p.rect.left + p.rect.right) / 2 - pr.left, oy = Math.max(0, (p.rect.top + p.rect.bottom) / 2 - pr.top);
+      el.style.transformOrigin = `${ox}px ${oy}px`;
+      const a = el.animate([{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.85,.25,1)' });
+      a.onfinish = a.oncancel = () => { el.style.transformOrigin = ''; };
       return;
     }
-    if (p.dir === 'fwd') { el.style.setProperty('--kit-dx', '34px'); }
-    else if (p.dir === 'back') { el.style.setProperty('--kit-dx', '-34px'); }
+    if (p.dir === 'fwd') { el.style.setProperty('--kit-dx', '26px'); }
+    else if (p.dir === 'back') { el.style.setProperty('--kit-dx', '-26px'); }
     else { el.style.setProperty('--kit-dx', '0px'); cascade(el, 0); return; }
-    el.classList.remove('kit-in'); void el.offsetWidth; el.classList.add('kit-in');
-    setTimeout(() => el.classList.remove('kit-in'), 420);
+    if (el.classList.contains('kit-in')) { el.classList.remove('kit-in'); void el.offsetWidth; }
+    el.classList.add('kit-in');
+    setTimeout(() => el.classList.remove('kit-in'), 300);
   }
   function cascade(el, delay) {
     if (RM()) return;
-    const kids = [...el.children].filter((c) => !c.matches('nav,#nav,.tab,script,style,dialog'));
-    kids.slice(0, 14).forEach((c, i) => c.style.setProperty('--kit-i', i + delay / 35));
-    el.classList.remove('kit-cascade'); void el.offsetWidth; el.classList.add('kit-cascade');
-    setTimeout(() => { el.classList.remove('kit-cascade'); kids.forEach((c) => c.style.removeProperty('--kit-i')); }, 900);
+    const kids = [];
+    for (const c of el.children) { if (kids.length >= 6) break; if (!/^(NAV|SCRIPT|STYLE|DIALOG)$/.test(c.tagName)) kids.push(c); }
+    kids.forEach((c, i) => { c.classList.add('kit-c'); if (i) c.style.setProperty('--kit-i', i + delay / 28); });
+    if (el.classList.contains('kit-cascade')) { el.classList.remove('kit-cascade'); void el.offsetWidth; }
+    el.classList.add('kit-cascade');
+    setTimeout(() => { el.classList.remove('kit-cascade'); kids.forEach((c) => { c.classList.remove('kit-c'); c.style.removeProperty('--kit-i'); }); }, 520);
   }
+
 
   /* ---------- Osservatore ---------- */
   let queued = false;

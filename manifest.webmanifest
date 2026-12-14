@@ -3,8 +3,8 @@
   "short_name": "Staff PDG Young",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#EEEEF1",
+  "theme_color": "#EEEEF1",
   "icons": [
     {
       "src": "/icon-192.png",

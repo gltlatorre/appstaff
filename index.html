@@ -478,9 +478,28 @@ html.night body .set-x em.pending{color:#E3B341}
 html.night body .limits-note{color:#E3B341}
 
 </style>
+<style>
+#splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html.night #splash{background:#0C0C0E}
+#splash .sp-logo{width:108px;height:108px;border-radius:28px;box-shadow:0 22px 44px -16px rgba(16,16,24,.45);animation:spIn .7s cubic-bezier(.2,1.25,.4,1) both;transition:transform .38s ease}
+#splash .sp-name{font-size:24px;font-weight:800;letter-spacing:-.6px;color:#111113;animation:spUp .6s .08s cubic-bezier(.2,.9,.3,1) both}
+html.night #splash .sp-name{color:#F4F4F5}
+#splash .sp-bar{position:relative;width:132px;height:4px;border-radius:2px;background:rgba(17,17,19,.08);overflow:hidden;animation:spUp .6s .16s cubic-bezier(.2,.9,.3,1) both}
+html.night #splash .sp-bar{background:rgba(255,255,255,.12)}
+#splash .sp-bar::after{content:'';position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:2px;background:#E0001B;animation:spBar 1.05s cubic-bezier(.45,0,.55,1) infinite}
+#splash.out{opacity:0;pointer-events:none}#splash.out .sp-logo{transform:scale(1.12)}
+@keyframes spIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fpvmvkjsvhanmoeagaxk.supabase.co" crossorigin>
+<link rel="preload" as="image" href="/icon-192.png">
 </head>
 <body data-g="b">
 <script>(function(){try{var t=localStorage.getItem('staff-theme')||'light';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('night')}catch(e){}})()</script>
+<div id="splash" role="status" aria-label="Caricamento di Staff PDG Young"><img class="sp-logo" src="/icon-192.png" alt=""><span class="sp-name">Staff PDG Young</span><span class="sp-bar"></span></div>
 <script src="/kit.js"></script>
 <script src="/push.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -992,7 +1011,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id
  ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.3',APP_D='2026-12-14';
+const APP_V='2.4',APP_D='2026-12-14';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1359,15 +1378,18 @@ function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.fi
 
 const app=document.getElementById('app');
 if(window.KIT)KIT.init({page:'#app>.app',accent:'#E0001B'});
+setTimeout(()=>{if(document.getElementById('splash'))nascondiSplash()},12000);
 function route(){const h=location.hash.slice(1);
  for(const e of S.events){const b='evento-'+e.id;if(h===b)return [e,''];if(h.startsWith(b+'-'))return [e,h.slice(b.length+1)]}
  return [null,h]}
+/* Schermata di avvio: resta finché la prima pagina vera è pronta */
+function nascondiSplash(){const s=document.getElementById('splash');if(!s||s.classList.contains('out'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add('out');setTimeout(()=>s.remove(),420)}))}
 function render(){
- if(!S){navPrev=null;lastPage='';app.innerHTML=pend?pendingView():token?'<div class="login"><p class="m">Caricamento…</p></div>':login();return}
+ if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
  else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):profilo();
- animaNav();if(!window.KIT)animaPagina()}
+ animaNav();if(!window.KIT)animaPagina();nascondiSplash()}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));render();dopoIngresso();if(!quiet)scrollTo(0,0)}
 
