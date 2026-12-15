@@ -593,6 +593,23 @@ html body .app .card.ag-done b{text-decoration:line-through;color:var(--mute)}
 .k-{--k:var(--ink)}
 html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
 .pt-page .top{flex-wrap:wrap;row-gap:10px}.pt-page .top>div:first-child{flex:1 1 230px;min-width:0}.pt-page .top h1{overflow-wrap:break-word}
+.mat-l{gap:0!important;padding-block:4px!important}
+.mat-r{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--line)}.mat-r:first-child{border-top:0}
+.mat-s{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}.mat-s.on{color:#FFC21A}.mat-s.on svg{fill:#FFC21A}.mat-s:disabled{cursor:default}
+.mat-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;border:0;background:none;padding:8px 0;text-align:left;color:inherit;cursor:pointer;font:inherit}.mat-x:disabled{cursor:default;color:inherit}
+.mat-x b{font-size:16px;font-weight:700;line-height:1.25}.mat-x small{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat-q{flex:none;display:flex;align-items:center;gap:6px}
+.mat-b{width:34px;height:34px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:20px;font-weight:600;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.mat-n{min-width:34px;height:30px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.mat-n.y{background:#FFC21A;color:#0A0A0A}.mat-n.r{background:var(--red);color:#fff}
+.mat-buy .lab{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;font-weight:700;text-align:left}.mat-buy .lab .bdg{margin-left:auto}.mat-buy p{color:var(--ink);font-size:15px}
+.mat-f{display:flex;gap:6px;flex-wrap:wrap}.mat-f button{border:0;border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}.mat-f button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.req-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.req-st{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--line);color:var(--ink);align-self:flex-start}
+.req-st.presa{background:#2B5FD9;color:#fff}.req-st.fatta{background:#1E9E52;color:#fff}.req-st.hot:not(.fatta){background:var(--red);color:#fff}
+.req-n{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.req-d{display:flex;flex-direction:column;gap:8px}.req-h{margin:8px 0 0;font-size:15px}
+.req-cl{display:flex;flex-direction:column;gap:10px}.req-k p{margin:2px 0 0;white-space:pre-line}.req-k b{font-size:14px}.req-k .m{font-size:12.5px}
 .lk-n{display:flex;align-items:center;gap:6px;margin:-4px 2px 2px;font-size:13px;font-weight:600}
 </style>
 <style>
@@ -633,7 +650,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAd8AAADICAYAAACppOvPAA
 const IC={
 out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
 back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',send:'<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
 pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
 badge:'<circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1"/>',
@@ -893,11 +910,11 @@ async function ricarica(){try{entra(await api('data'),true)}catch(x){errore(x)}}
 async function patch(e,keys){render();const p={};keys.forEach(k=>p[k]=e[k]);try{await api('evPatch',{evento:e.id,patch:p})}catch(x){errore(x);ricarica()}}
 
 /* ===== Scheda dal basso per modificare ===== */
-function sheet(title,body,onSave,extra=[]){const noSave=!onSave;
+function sheet(title,body,onSave,extra=[],saveL){const noSave=!onSave;
  let d=document.getElementById('dlg');if(!d){d=document.createElement('dialog');d.id='dlg';document.body.appendChild(d)}
  d.innerHTML=`<form class="sh" novalidate><div class="sh-h"><span>${esc(title)}</span><button type="button" class="icon-btn" data-close aria-label="Chiudi">${ic('x',18,2)}</button></div>
  <div class="sh-b">${body}</div><p class="err" id="sherr" role="alert"></p>
- <div class="sh-f">${extra.map((x,i)=>`<button type="button" class="ghost ${x.danger?'danger':''}" data-i="${i}">${esc(x.l)}</button>`).join('')}${noSave?'':'<button class="cta" type="submit">Salva</button>'}</div></form>`;
+ <div class="sh-f">${extra.map((x,i)=>`<button type="button" class="ghost ${x.danger?'danger':''}" data-i="${i}">${esc(x.l)}</button>`).join('')}${noSave?'':`<button class="cta" type="submit">${esc(saveL||'Salva')}</button>`}</div></form>`;
  const f=d.querySelector('form'),er=d.querySelector('#sherr');
  f.onsubmit=async ev=>{ev.preventDefault();try{const r=await onSave(new FormData(f));if(typeof r==='string'){er.textContent=r;return}d.close()}catch(x){er.textContent=x.message||'Errore'}};
  d.querySelector('[data-close]').onclick=()=>d.close();
@@ -1133,7 +1150,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.7.1',APP_D='2026-12-15';
+const APP_V='2.8.0',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1514,10 +1531,12 @@ const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app: incoll
  contatti:{t:'Elenco di persone',d:'Persone con telefono e per cosa contattarle',ic:'phone'},
  cartella:{t:'Cartella',d:'Raccoglie altri strumenti',ic:'folder'},
  collegamento:{t:'Collegamento',d:'Apre in sola lettura uno strumento di un altro ruolo (es. il calendario dei social per i Graphic)',ic:'arrow'},
+ materiali:{t:'Materiali',d:'Inventario: quantità, note e cosa comprare. Con la stella e un minimo, il numero diventa giallo quando sta finendo e rosso quando è finito',ic:'box'},
+ richieste:{t:'Richieste a un team',d:'Questo ruolo manda richieste a un altro team (es. Social → Graphic), con scadenza, stato, commenti e promemoria',ic:'send'},
  inserimenti:{t:'Nuovi inserimenti',d:'Pagina inserimenti con approvazione',ic:'team'},
  task:{t:'Cose da fare',d:'',ic:'check2'},elenco:{t:'Elenco servizi',d:'',ic:'phone'},idee:{t:'Idee',d:'',ic:'wand'},
  calendario:{t:'Calendario social',d:'',ic:'cal'},comunicazioni:{t:'Comunicazioni',d:'',ic:'doc'},grafiche:{t:'Grafiche',d:'',ic:'folder'}};
-const NEW_KINDS=['pagina','lista','agenda','contatti','cartella','collegamento'];
+const NEW_KINDS=['pagina','lista','agenda','contatti','materiali','richieste','cartella','collegamento'];
 const KIND=()=>(ptCard(PTT)||{}).kind;
 const ACC_L={nessuno:'Non vede',vedi:'Vede',modifica:'Vede e modifica'};
 let PTT='';
@@ -1526,9 +1545,15 @@ const ptCard=id=>PT().cards[id];
 const roleName=rid=>(GR().find(r=>r.id===rid)||{}).name||'';
 const MANAGE=()=>!!PT().manage;
 const viaLink=t=>!MANAGE()&&t.access==='vedi'&&PT().tools.some(l=>l.kind==='collegamento'&&l.url===t.id)&&!svc(S.me.staffId).some(x=>x.roleId===t.roleId);
-const toolsOf=rid=>PT().tools.filter(t=>t.roleId===rid&&!t.parent&&!viaLink(t));
+const toolsOf=rid=>PT().tools.filter(t=>((t.roleId===rid&&!t.parent)||(t.kind==='richieste'&&t.url===rid))&&!viaLink(t));
+const inRole=rid=>!!rid&&svc(S.me.staffId).some(x=>x.roleId===rid);
+/* Richieste: chi è nel team destinatario riceve; gli altri che lo vedono inviano. Gian e i responsabili fanno entrambe le cose */
+const reqRecv=c=>MANAGE()||inRole(c.url),reqSend=c=>MANAGE()||!inRole(c.url)||inRole(c.roleId);
+const reqOpen=id=>ptItems(id,'req').filter(x=>x.data.stato!=='fatta');
+const matBuy=x=>{const d=x.data,q=+d.q||0;return isStar(d)?q<=+d.min:!!d.buy&&q===0};
+const isStar=d=>d.min!==''&&d.min!=null;
 const childrenOf=fid=>PT().tools.filter(t=>t.parent===fid);
-const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
+const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);if(c.kind==='richieste'&&inRole(c.url))return reqOpen(id).length;if(c.kind==='materiali')return ptItems(id,'mat').filter(matBuy).length;return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
 const roleN=rid=>toolsOf(rid).reduce((n,t)=>n+ptN(t.id),0);
 const ptRoles=()=>{const me=S.me.staffId,mine=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)).map(r=>r.id);
  return GR().filter(r=>MANAGE()||mine.includes(r.id)||toolsOf(r.id).length).sort((a,b)=>(mine.includes(b.id)-mine.includes(a.id)))};
@@ -1601,30 +1626,31 @@ function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();c
   <div class="rp-team">${team.length?team.map(p=>`<button type="button" class="rp-p" data-act="staffp" data-id="${esc(p)}">${av(p,40,isLead(p,rid)?'b':'')}<span class="x"><b>${esc(nome(p))}</b>${isLead(p,rid)?'<span class="ref">Referente</span>':''}</span></button>`).join(''):'<p class="m" style="margin:0">Nessuno nel team.</p>'}</div></div>
  ${teamAlerts(rid).map(alertCard).join('')}
  <h2 class="sec">${star(20,1.8)}Strumenti</h2>
- ${toolGrid(t,'Nessuno strumento per questo ruolo.')}
+ ${toolGrid(t,'Nessuno strumento per questo ruolo.',rid)}
  ${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(rid)}">${ic('plus',20,2)}<span>Aggiungi uno strumento</span></button>`:''}
  ${note}</div>${nav('t')}`}
 
-const toolGrid=(t,vuoto)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
+const toolGrid=(t,vuoto,rid)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='richieste'?(x.url===rid?'Richieste da '+roleName(x.roleId):'Richieste a '+roleName(x.url)):x.kind==='materiali'?(n?n+' da comprare':ptItems(x.id,'mat').length+' materiali'):x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}${x.kind==='richieste'&&x.url===rid?'~'+esc(rid):''}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
 /* Cartella: altri strumenti dentro */
-function ptCartella(c){const man=MANAGE();return `${toolGrid(childrenOf(c.id),'Cartella vuota.')}${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(c.roleId)}" data-day="${esc(c.id)}">${ic('plus',20,2)}<span>Aggiungi uno strumento qui</span></button>`:''}`}
+function ptCartella(c){const man=MANAGE();return `${toolGrid(childrenOf(c.id),'Cartella vuota.',c.roleId)}${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(c.roleId)}" data-day="${esc(c.id)}">${ic('plus',20,2)}<span>Aggiungi uno strumento qui</span></button>`:''}`}
 /* Gestione strumenti (Gian e responsabili) */
 function toolSheet(id,rid,parent){const x=id&&ptCard(id),nuovo=!x;
  const tipi=Object.fromEntries(NEW_KINDS.map(k=>[k,KINDS[k].t]));
  sheet(nuovo?'Nuovo strumento':'Strumento',`${nuovo?fld('Tipo',`<select name="kind">${opts(tipi,'pagina')}</select>`)+'<p class="m tl-kd" style="margin:-4px 0 0;font-size:13px">'+esc(KINDS.pagina.d)+'</p>':`<p class="m" style="margin:0">${esc((KINDS[x.kind]||{}).t||'')}</p>`}
   ${inp('Nome','title',x?x.title:'','text','maxlength="80" placeholder="Es. Stanze Summer Camp, Scadenze camp, Fornitori"')}
   <div class="tl-lk" ${x&&x.kind==='collegamento'?'':'hidden'}>${fld('Strumento da collegare',`<select name="lk">${opts({'':'Scegli lo strumento',...Object.fromEntries(PT().tools.filter(t=>!['collegamento','cartella'].includes(t.kind)).sort((a,b)=>roleName(a.roleId).localeCompare(roleName(b.roleId),'it')).map(t=>[t.id,roleName(t.roleId)+' · '+t.title]))},x&&x.kind==='collegamento'?x.url:'')}</select>`)}<p class="m" style="margin:4px 0 0;font-size:13px">Chi vede il collegamento vede lo strumento così com'è, senza poterlo modificare.</p></div>
+  <div class="tl-rq" ${x&&x.kind==='richieste'?'':'hidden'}>${fld('Team che riceve le richieste',`<select name="rq">${opts({'':'Scegli il team',...Object.fromEntries(GR().filter(r=>r.id!==(x?x.roleId:rid)).map(r=>[r.id,r.name]))},x&&x.kind==='richieste'?x.url:'')}</select>`)}<p class="m" style="margin:4px 0 0;font-size:13px">Lo strumento compare anche nella pagina del team che riceve. Notifica a ogni richiesta e promemoria 3 giorni e 1 giorno prima della scadenza.</p></div>
   <div class="tl-url" ${nuovo||['pagina','inserimenti'].includes(x.kind)?'':'hidden'}>${inp('Link (con la chiave, se serve)','url',x?x.url:'','url','placeholder="https://…"')}<p class="m" style="margin:4px 0 0;font-size:13px">Il link lo vede solo chi può aprire lo strumento.</p></div>
   ${fld('Evento collegato (facoltativo)',`<select name="ev">${evOpts(x?x.ev:'')}</select>`)}`,
   async f=>{const v=k=>String(f.get(k)||'').trim();const kind=x?x.kind:v('kind');if(!v('title'))return 'Scrivi il nome.';
-   const url=kind==='collegamento'?v('lk'):['pagina','inserimenti'].includes(kind)?v('url'):'';if(kind==='pagina'&&!url)return 'Incolla il link della pagina.';if(kind==='collegamento'&&!url)return 'Scegli lo strumento da collegare.';
+   const url=kind==='collegamento'?v('lk'):kind==='richieste'?v('rq'):['pagina','inserimenti'].includes(kind)?v('url'):'';if(kind==='richieste'&&!url)return 'Scegli il team che riceve le richieste.';if(kind==='pagina'&&!url)return 'Incolla il link della pagina.';if(kind==='collegamento'&&!url)return 'Scegli lo strumento da collegare.';
    const r=await rpc('staff_tool_save',{tool_id:x?x.id:'',role_id:x?x.roleId:rid,kind,title:v('title'),url,ev:v('ev'),parent:x?(x.parent||''):(parent||'')});await ptCarica(true);
    if(nuovo&&r&&r.id){location.hash='perte-'+r.id}else render();avviso(nuovo?'Strumento aggiunto':'Salvato')},
   x?[{l:'Elimina strumento',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare lo strumento?',`«${x.title}» e tutto quello che contiene${x.kind==='cartella'?', compresi gli strumenti nella cartella,':''} spariscono per tutti.`,async()=>{try{await rpc('staff_tool_del',{tool_id:x.id});await ptCarica(true);location.hash=x.parent?'perte-'+x.parent:'perte-r-'+x.roleId}catch(e){errore(e)}}),0)}]:[]);
- const d=document.getElementById('dlg'),k=d.querySelector('[name=kind]');if(k)k.addEventListener('change',()=>{d.querySelector('.tl-kd').textContent=KINDS[k.value].d;d.querySelector('.tl-url').hidden=k.value!=='pagina';d.querySelector('.tl-lk').hidden=k.value!=='collegamento'})}
+ const d=document.getElementById('dlg'),k=d.querySelector('[name=kind]');if(k)k.addEventListener('change',()=>{d.querySelector('.tl-kd').textContent=KINDS[k.value].d;d.querySelector('.tl-url').hidden=k.value!=='pagina';d.querySelector('.tl-lk').hidden=k.value!=='collegamento';d.querySelector('.tl-rq').hidden=k.value!=='richieste'})}
 
 function accDefault(card,sid){const c=ptCard(card)||{};const inR=rid=>!!rid&&svc(sid).some(x=>x.roleId===rid);
- if(inR(c.roleId))return 'modifica';const g=GR().find(r=>/^graphic/i.test(norm(r.name)));if(c.kind==='calendario'&&g&&inR(g.id))return 'vedi';return 'nessuno'}
+ if(inR(c.roleId)||(c.kind==='richieste'&&inR(c.url)))return 'modifica';const g=GR().find(r=>/^graphic/i.test(norm(r.name)));if(c.kind==='calendario'&&g&&inR(g.id))return 'vedi';return 'nessuno'}
 function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S.staff.slice().sort((a,b)=>(accDefault(card,b.id)!=='nessuno')-(accDefault(card,a.id)!=='nessuno')||nome(a.id).localeCompare(nome(b.id),'it'));
  const L3={vedi:'Visualizza',modifica:'Modifica',nessuno:'No'};
  const row=x=>{const d=accDefault(card,x.id),cur=p[x.id]||'',auto=!cur;return `<div class="cfg-r"><span class="x">${esc(nome(x.id))}${d!=='nessuno'?`<small>${esc(roleName(c.roleId)||'Ruolo')}</small>`:''}</span>
@@ -1636,21 +1662,21 @@ function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S
  d.querySelectorAll('[data-auto]').forEach(k=>k.onchange=()=>{const w=k.closest('.cfg-c').querySelector('.cfg-s'),sl=w.querySelector('select');w.classList.toggle('off',k.checked);if(k.checked){sl.value=sl.dataset.def;sl.dispatchEvent(new Event('change',{bubbles:true}))}})}
 
 /* Pagina di uno strumento */
-function perteCard(id){const c0=ptCard(id);if(!c0)return perte();
+function perteCard(id0){const [id,via]=String(id0).split('~'),c0=ptCard(id);if(!c0)return perte();
  if(c0.kind==='collegamento'){const t=ptCard(c0.url),pf=c0.parent&&ptCard(c0.parent);
   if(t){PTT=t.id;ptVisto(t.id)}
-  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx}[t&&t.kind];
+  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq}[t&&t.kind];
   return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c0.roleId,roleName(c0.roleId)||'Per te')}
   <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(roleName(c0.roleId))}</div><h1>${esc(c0.title)}</h1></div>${MANAGE()?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica il collegamento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:''}</div>
   ${t?`<p class="m lk-n">${ic('arrow',15,2)}Da ${esc(roleName(t.roleId))} · ${esc(t.title)} · sola lettura</p>${tb?tb(t,false):''}`:'<div class="card"><p class="m" style="margin:0">Lo strumento collegato non esiste più.</p></div>'}
   ${note}</div>${nav('t')}`}
  const c=c0;PTT=id;
- const man=MANAGE(),ed=c.access==='modifica',rn=roleName(c.roleId);
+ const man=MANAGE(),ed=c.access==='modifica',rq=c.kind==='richieste'&&(via===c.url||(!via&&inRole(c.url)&&!inRole(c.roleId))),rr=rq?c.url:c.roleId,rn=rq?roleName(c.url):roleName(c.roleId);sel.reqV=rq;
  ptVisto(id);
- const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella}[c.kind];
+ const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq}[c.kind];
  const pf=c.parent&&ptCard(c.parent);
- return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c.roleId,rn||'Per te')}
- <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1></div>${man?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
+ return `<div class="app pt-page">${pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
+ <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
  ${body?body(c,ed):''}
  ${note}</div>${nav('t')}`}
 
@@ -1803,6 +1829,67 @@ function gfxSheet(id,folder){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.d
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi la grafica da fare.';sel.gfo=d.folder;await ptSalva(PTT,x&&x.id,'gfx',{folder:d.folder,title:v('title'),note:v('note'),done:!!d.done})},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
 
+/* Materiali: inventario con quantità e note. Con la stella c'è un minimo: il numero diventa giallo al minimo e rosso a zero */
+function ptMat(c,ed){const all=ptItems(PTT,'mat').slice().sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'it')),f=sel.matF||'all',
+  buy=all.filter(matBuy),l=all.filter(x=>f==='all'||(f==='buy'&&matBuy(x))||(f==='ess'&&isStar(x.data)));
+ const qc=d=>{if(!isStar(d))return '';const q=+d.q||0;return q===0?'r':q<=+d.min?'y':''};
+ const row=x=>{const d=x.data;return `<div class="mat-r ${x.new?'is-new':''}"><button type="button" class="mat-s ${isStar(d)?'on':''}" data-act="mat-s" data-id="${esc(x.id)}" ${ed?'':'disabled'} aria-label="${isStar(d)?'Essenziale: togli la stella':'Segna come essenziale'}" aria-pressed="${isStar(d)}">${star(20,1.9)}</button>
+  <button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[isStar(d)?'Minimo '+d.min:'',d.buy&&!(+d.q)&&!isStar(d)?'Da comprare':'',d.used?'Usato '+dataBreve(d.used):'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button>
+  <div class="mat-q">${ed?`<button type="button" class="mat-b" data-act="mat-d" data-id="${esc(x.id)}" aria-label="Meno">−</button>`:''}<span class="mat-n ${qc(d)}">${+d.q||0}</span>${ed?`<button type="button" class="mat-b" data-act="mat-u" data-id="${esc(x.id)}" aria-label="Più">+</button>`:''}</div></div>`};
+ return `${ed?`<button class="card add-c" data-act="mat-ed">${ic('plus',20,2)}<span>Aggiungi un materiale</span></button>`:''}
+ ${buy.length?`<div class="card mat-buy"><div class="lab">${ic('box',18,1.9)}Da comprare <span class="bdg">${buy.length}</span></div><p style="margin:0">${buy.map(x=>esc(x.data.name)).join(', ')}</p></div>`:''}
+ ${all.length?`<div class="mat-f" role="tablist">${[['all','Tutti'],['buy','Da comprare'],['ess','Essenziali']].map(([k,t])=>`<button type="button" role="tab" data-act="mat-f" data-id="${k}" aria-selected="${f===k}">${t}</button>`).join('')}</div>`:''}
+ ${l.length?`<div class="card mat-l">${l.map(row).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${all.length?'Niente qui.':'Nessun materiale ancora.'}</p></div>`}`}
+const dataBreve=s=>{const d=pd(s);return d.getDate()+' '+MESI[d.getMonth()].slice(0,3)};
+function matSheet(id){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{q:1,min:''};
+ sheet(x?'Materiale':'Nuovo materiale',`${inp('Nome','name',d.name,'text','maxlength="80" placeholder="Es. Prolunghe, nastro americano"')}
+  ${inp('Quantità','q',+d.q||0,'number','min="0" step="1" inputmode="numeric"')}
+  <label class="chk"><input type="checkbox" name="st" ${isStar(d)?'checked':''}> Essenziale (da avere sempre)</label>
+  <div class="mat-min" ${isStar(d)?'':'hidden'}>${inp('Minimo','min',isStar(d)?d.min:1,'number','min="0" step="1" inputmode="numeric"')}<p class="m" style="margin:4px 0 0;font-size:13px">Il numero diventa giallo quando arriva al minimo e rosso quando è finito.</p></div>
+  ${x?'':'<label class="chk mat-bc"><input type="checkbox" name="buy"> Non lo abbiamo ancora: da comprare</label>'}
+  <div class="two-f">${inp('Ultimo utilizzo','used',d.used||'','date')}<button type="button" class="btn2 mat-oggi" style="align-self:flex-end">Oggi</button></div>
+  ${fld('Note','<textarea name="note" rows="3" maxlength="500" placeholder="Dove si trova, in che stato è…">'+esc(d.note||'')+'</textarea>')}`,
+  async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('name'))return 'Scrivi il nome del materiale.';const q=Math.max(0,Math.round(+v('q')||0)),st=!!f.get('st'),mn=Math.max(0,Math.round(+v('min')||0));
+   const buy=x?(!!d.buy&&q===0):(!!f.get('buy'));
+   await ptSalva(PTT,x&&x.id,'mat',{name:v('name'),q:buy&&!x?0:q,min:st?mn:'',buy,used:v('used'),note:v('note')});avviso(x?'Salvato':'Aggiunto')},
+  x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare il materiale?',`«${d.name}» sparisce dall’elenco.`,()=>ptElimina(x.id)),0)}]:[]);
+ const g=document.getElementById('dlg'),st=g.querySelector('[name=st]');st.onchange=()=>g.querySelector('.mat-min').hidden=!st.checked;
+ g.querySelector('.mat-oggi').onclick=()=>{g.querySelector('[name=used]').value=iso(today())};
+ const b=g.querySelector('[name=buy]');if(b)b.onchange=()=>{const qi=g.querySelector('[name=q]');if(b.checked)qi.value=0}}
+
+/* Richieste da un ruolo a un team: chi invia scrive cosa serve e la scadenza; chi riceve la prende in carico e la segna fatta.
+   Tutto passa da staff_req, che manda le notifiche; i promemoria 3 giorni e 1 giorno prima partono dal server ogni mattina. */
+const REQ_ST={inviata:'Inviata',presa:'Presa in carico',fatta:'Fatta'};
+const reqDue=d=>{if(!d.due)return '';const g=Math.round((pd(d.due)-today())/864e5);return g<0?'Scaduta il '+dataBreve(d.due):g===0?'Entro oggi':g===1?'Entro domani':'Entro '+dayLbl(d.due).toLowerCase()};
+const reqHot=d=>d.due&&d.stato!=='fatta'&&Math.round((pd(d.due)-today())/864e5)<=1;
+function ptReq(c,ed){const recv=ed&&reqRecv(c),send=ed&&reqSend(c),vR=sel.reqV,l=ptItems(PTT,'req'),
+  open=l.filter(x=>x.data.stato!=='fatta').sort((a,b)=>String(a.data.due||'9').localeCompare(String(b.data.due||'9'))),done=l.filter(x=>x.data.stato==='fatta').sort((a,b)=>String(b.data.fattaIl||'').localeCompare(String(a.data.fattaIl||'')));
+ const row=x=>{const d=x.data,nc=(d.comments||[]).length;return `<div class="card req-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="req-o" data-id="${esc(x.id)}"><span class="x"><b>${esc(d.title)}</b><small>${[d.due?reqDue(d):'',x.by?'Da '+x.by:''].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}${arr}</button>
+  <div class="req-m"><span class="req-st ${d.stato||'inviata'} ${reqHot(d)?'hot':''}">${esc(d.stato==='presa'&&d.presaDa?'Presa da '+d.presaDa:REQ_ST[d.stato]||'Inviata')}</span>${nc?`<span class="m req-n">${nc} ${nc===1?'commento':'commenti'}</span>`:''}</div>
+  ${recv&&d.stato!=='fatta'?`<div class="ins-a">${d.stato==='inviata'?`<button class="btn2" data-act="req-st" data-id="${esc(x.id)}" data-day="presa">Prendo io</button>`:''}<button class="btn2 r" data-act="req-st" data-id="${esc(x.id)}" data-day="fatta">${ic('check2',16,2)}Fatta</button></div>`:''}</div>`};
+ return `${send&&!vR?`<button class="card add-c" data-act="req-new">${ic('plus',20,2)}<span>Nuova richiesta a ${esc(roleName(c.url))}</span></button>`:''}
+ <h2 class="sec">Aperte${open.length?` <span class="m" style="font-weight:600">${open.length}</span>`:''}</h2>
+ ${open.length?open.map(row).join(''):`<div class="card"><p class="m" style="margin:0">${vR?'Nessuna richiesta da fare.':'Nessuna richiesta aperta.'}</p></div>`}
+ ${done.length?`<h2 class="sec">Fatte</h2>${done.slice(0,20).map(row).join('')}`:''}`}
+async function reqDo(action,item_id,payload){await rpc('staff_req',{card:PTT,item_id:item_id||'',action,payload:payload||{}});await ptCarica(true);render()}
+function reqSheet(id){const c=ptCard(PTT),x=id&&ptItems(PTT,'req').find(i=>i.id===id),d=x?x.data:{};
+ sheet(x?'Modifica richiesta':'Nuova richiesta a '+roleName(c.url),`${inp('Cosa serve','title',d.title,'text','maxlength="200" placeholder="Es. Locandina per il Grace Party del 20"')}${inp('Entro quando (facoltativo)','due',d.due||'','date')}${fld('Dettagli','<textarea name="note" rows="4" maxlength="2000" placeholder="Testi, formato, riferimenti…">'+esc(d.note||'')+'</textarea>')}
+  ${x?'':`<p class="m" style="margin:0;font-size:13px">Arriva al team ${esc(roleName(c.url))} con una notifica. Se c'è una scadenza, ricevono un promemoria 3 giorni e 1 giorno prima.</p>`}`,
+  async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi cosa serve.';await reqDo(x?'edit':'new',x&&x.id,{title:v('title'),due:v('due'),note:v('note')});avviso(x?'Salvato':'Richiesta inviata')},[],x?'Salva':'Invia')}
+function reqApri(id){const c=ptCard(PTT),x=ptItems(PTT,'req').find(i=>i.id===id);if(!x)return;const d=x.data,ed=c.access==='modifica',recv=ed&&reqRecv(c),mine=x.mine||MANAGE();
+ const ex=[];
+ if(recv&&d.stato==='inviata')ex.push({l:'Prendo io',fn:()=>reqDo('stato',x.id,{stato:'presa'}).then(()=>avviso('Presa in carico')).catch(errore)});
+ if(recv&&d.stato!=='fatta')ex.push({l:'Fatta',fn:()=>reqDo('stato',x.id,{stato:'fatta'}).then(()=>avviso('Segnata come fatta')).catch(errore)});
+ if(recv&&d.stato==='fatta')ex.push({l:'Riapri',fn:()=>reqDo('stato',x.id,{stato:'inviata'}).catch(errore)});
+ if(ed&&mine)ex.push({l:'Modifica',fn:()=>setTimeout(()=>reqSheet(x.id),0)});
+ if(ed&&mine)ex.push({l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare la richiesta?',`«${d.title}» sparisce anche per il team ${roleName(c.url)}.`,()=>ptElimina(x.id)),0)});
+ sheet(d.title,`<div class="req-d"><span class="req-st ${d.stato||'inviata'} ${reqHot(d)?'hot':''}">${esc(d.stato==='presa'&&d.presaDa?'Presa da '+d.presaDa:d.stato==='fatta'?'Fatta'+(d.fattaIl?' il '+dataBreve(d.fattaIl):''):'Inviata')}</span>
+  <p class="m" style="margin:0">${[x.by?'Chiesta da '+x.by:'',d.due?reqDue(d):'Senza scadenza'].filter(Boolean).map(esc).join(' · ')}</p>
+  ${d.note?`<p style="margin:0;white-space:pre-line">${esc(d.note)}</p>`:''}</div>
+  <h3 class="req-h">Commenti</h3>${(d.comments||[]).length?`<div class="req-cl">${d.comments.map(k=>`<div class="req-k"><b>${esc(k.by)}</b><span class="m"> · ${esc(quandoA(k.at))}</span><p>${esc(k.text)}</p></div>`).join('')}</div>`:'<p class="m" style="margin:0">Ancora nessun commento.</p>'}
+  ${ed?fld('Scrivi un commento','<textarea name="txt" rows="2" maxlength="1000" placeholder="Domande, file pronti, cambi…"></textarea>'):''}`,
+  ed?async f=>{const t=String(f.get('txt')||'').trim();if(!t)return 'Scrivi il commento.';await reqDo('comment',x.id,{text:t});avviso('Commento inviato')}:null,ex,'Commenta')}
+
 async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap(c=>c.items||[]).find(x=>x.id===id);
  const flip=async(card,kind,f)=>{if(!it)return;const d={...it.data};f(d);it.data=d;render();try{await ptSalva(card,it.id,kind,d)}catch(x){errore(x);ptCarica()}};
  if(act==='pt-cfg')return cfgSheet(id);
@@ -1829,8 +1916,16 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='fold-ed')return foldSheet(id);
  if(act==='fold-o'){sel.gfo=sel.gfo===id?'':id;render();return}
  if(act==='gfx-ed')return gfxSheet(id,b.dataset.day);
- if(act==='gfx-t')return flip(PTT,'gfx',d=>d.done=!d.done)}
-const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t']);
+ if(act==='gfx-t')return flip(PTT,'gfx',d=>d.done=!d.done);
+ if(act==='mat-ed')return matSheet(id);
+ if(act==='mat-f'){sel.matF=id;render();return}
+ if(act==='mat-u')return flip(PTT,'mat',d=>{d.q=(+d.q||0)+1;if(d.q>0)d.buy=false});
+ if(act==='mat-d')return flip(PTT,'mat',d=>{d.q=Math.max(0,(+d.q||0)-1)});
+ if(act==='mat-s')return flip(PTT,'mat',d=>{d.min=isStar(d)?'':1});
+ if(act==='req-new')return reqSheet('');
+ if(act==='req-o')return reqApri(id);
+ if(act==='req-st'){if(b.disabled)return;b.disabled=true;try{await reqDo('stato',id,{stato:b.dataset.day});avviso(b.dataset.day==='fatta'?'Segnata come fatta':'Presa in carico')}catch(x){errore(x);b.disabled=false}return}}
+const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
