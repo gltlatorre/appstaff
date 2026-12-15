@@ -574,6 +574,9 @@ html.night body .res-q{background:#161618;color:#F4F4F5}
 .app [hidden]{display:none!important}
 .acc-seg{margin:2px 0 4px}.acc-seg .bdg{margin-left:4px}
 .res-tree{display:flex;flex-direction:column;gap:14px}
+.cfg-c{display:flex;align-items:center;gap:12px}.cfg-a{flex:none;font-size:14px;font-weight:600}.cfg-a input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.cfg-s{flex:1;min-width:0;transition:opacity .2s}.cfg-s.off{opacity:.4;pointer-events:none}
+dialog:focus,dialog:focus-visible,.sh:focus,.sh:focus-visible{outline:none!important}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1554,12 +1557,14 @@ function accDefault(card,sid){const c=ptCard(card)||{};const inR=rid=>!!rid&&svc
 function accOf(card,sid){const p=((ptCard(card)||{}).cfg||{}).people||{};return p[sid]||accDefault(card,sid)}
 function chiVedeTxt(card){const l=S.staff.filter(p=>accOf(card,p.id)!=='nessuno');return l.length?`${l.length} ${l.length===1?'persona':'persone'}`:'Solo tu'}
 function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S.staff.slice().sort((a,b)=>(accDefault(card,b.id)!=='nessuno')-(accDefault(card,a.id)!=='nessuno')||nome(a.id).localeCompare(nome(b.id),'it'));
- const row=x=>{const d=accDefault(card,x.id);return `<div class="cfg-r"><span class="x">${esc(nome(x.id))}${d!=='nessuno'?`<small>${esc(roleName(c.roleId)||'Ruolo')}</small>`:''}</span><select name="p:${esc(x.id)}" aria-label="${esc(nome(x.id))}">${opts({'':'Automatico · '+ACC_L[d],nessuno:'Non vede',vedi:'Vede',modifica:'Vede e modifica'},p[x.id]||'')}</select></div>`};
- sheet('Chi vede · '+CARDS[card].t,`${card==='hr'?inp('Link del pannello stanze','url',c.url||'','url','placeholder="https://…"'):''}<p class="m" style="margin:0 0 4px;font-size:13px">«Automatico» segue il ruolo: chi è nel team ${esc(roleName(c.roleId)||'')} vede e modifica.</p><label class="f"><span>Cerca</span><input class="cfg-q" placeholder="Nome o cognome" autocomplete="off"></label><div class="cfg-l">${l.map(row).join('')}</div>`,
-  async f=>{const people={};for(const [k,v] of f.entries())if(k.startsWith('p:')&&v)people[k.slice(2)]=String(v);
+ const L3={vedi:'Visualizza',modifica:'Modifica',nessuno:'No'};
+ const row=x=>{const d=accDefault(card,x.id),cur=p[x.id]||'',auto=!cur;return `<div class="cfg-r"><span class="x">${esc(nome(x.id))}${d!=='nessuno'?`<small>${esc(roleName(c.roleId)||'Ruolo')}</small>`:''}</span>
+  <div class="cfg-c"><label class="chk cfg-a"><input type="checkbox" data-auto="${esc(x.id)}" ${auto?'checked':''}> Automatico</label><div class="cfg-s ${auto?'off':''}"><select name="p:${esc(x.id)}" data-def="${d}" aria-label="${esc(nome(x.id))}">${opts(L3,cur||d)}</select></div></div></div>`};
+ sheet('Chi vede · '+CARDS[card].t,`${card==='hr'?inp('Link del pannello stanze','url',c.url||'','url','placeholder="https://…"'):''}<p class="m" style="margin:0 0 4px;font-size:13px">Con «Automatico» decide il ruolo: chi è nel team ${esc(roleName(c.roleId)||'')} può modificare, gli altri no. Togli la spunta per scegliere tu.</p><label class="f"><span>Cerca</span><input class="cfg-q" placeholder="Nome o cognome" autocomplete="off"></label><div class="cfg-l">${l.map(row).join('')}</div>`,
+  async f=>{const people={};document.querySelectorAll('#dlg [data-auto]').forEach(k=>{if(!k.checked){const v=String(f.get('p:'+k.dataset.auto)||'');if(v)people[k.dataset.auto]=v}});
    await rpc('staff_owner_card_cfg',{card,people,url:card==='hr'?String(f.get('url')||'').trim():null});await ptCarica(true);render();avviso('Salvato')});
- const d=document.getElementById('dlg'),q=d.querySelector('.cfg-q');q.oninput=()=>{const t=norm(q.value);d.querySelectorAll('.cfg-r').forEach(r=>r.hidden=!!t&&!norm(r.textContent).includes(t))}}
-
+ const d=document.getElementById('dlg'),q=d.querySelector('.cfg-q');q.oninput=()=>{const t=norm(q.value);d.querySelectorAll('.cfg-r').forEach(r=>r.hidden=!!t&&!norm(r.querySelector('.x').textContent).includes(t))};
+ d.querySelectorAll('[data-auto]').forEach(k=>k.onchange=()=>{const w=k.closest('.cfg-c').querySelector('.cfg-s'),sl=w.querySelector('select');w.classList.toggle('off',k.checked);if(k.checked){sl.value=sl.dataset.def;sl.dispatchEvent(new Event('change',{bubbles:true}))}})}
 function perteCard(id){const k=CARDS[id],c=ptCard(id);if(!k||!c||c.access==='nessuno')return perte();
  const own=OWN(),ed=c.access==='modifica',al=PT().alerts.filter(a=>a.target&&((a.target.type==='role'&&(a.target.ids||[]).includes(c.roleId))||(a.target.type==='mix'&&(a.target.roles||[]).includes(c.roleId)))&&(own||!alertOff().includes(a.id)));
  ptVisto(id);
