@@ -90,7 +90,8 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
 /* pressione dei tasti */
 .kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled){transition:scale .18s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
 .kit-press :is(button,a,label.big-btn,[data-act],[role=button],summary,.kit-field):not(:disabled):active{scale:.97;transition-duration:.06s}
-.kit-press :is(nav,#nav) a:active,.kit-press .kit-pad .kit-k:active{scale:.92}
+.kit-press :is(nav,#nav) a:active{scale:.92}
+.kit-pad .kit-k{transition:scale .14s cubic-bezier(.3,1.6,.5,1),background .12s}.kit-pad .kit-k.kit-down{scale:.92;background:var(--kit-line)}
 /* passaggio tra sezioni */
 @keyframes kitIn{from{opacity:0;transform:translate3d(var(--kit-dx,0),var(--kit-dy,0),0)}to{opacity:1;transform:none}}
 .kit-in{animation:kitIn .26s cubic-bezier(.2,.8,.25,1) both;will-change:transform,opacity}
@@ -290,9 +291,10 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     const p = document.createElement('div');
     p.className = 'kit-pad'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Tastierino numerico');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', dec ? sepCh : (inp.dataset.kitNeg ? '−' : ''), '0', '⌫'];
-    p.innerHTML = keys.map((k) => k ? `<button type="button" class="kit-k ${k === '⌫' ? 'fn' : ''}" data-k="${k}" aria-label="${k === '⌫' ? 'Cancella' : k}">${k}</button>` : '<span></span>').join('') + '<button type="button" class="kit-k ok" data-k="ok">Fatto</button>';
+    p.innerHTML = keys.map((k) => k ? `<button type="button" tabindex="-1" class="kit-k ${k === '⌫' ? 'fn' : ''}" data-k="${k}" aria-label="${k === '⌫' ? 'Cancella' : k}">${k}</button>` : '<span></span>').join('') + '<button type="button" tabindex="-1" class="kit-k ok" data-k="ok">Fatto</button>';
     const host = inp.closest('dialog') || document.body;
     host.appendChild(p);
+    if (host.tagName === 'DIALOG') host.addEventListener('close', () => { if (pad_ === p) closePad(); else p.remove(); }, { once: true });
     pad_ = p; padInp = inp; inp.classList.add('kit-on');
     const ph = p.offsetHeight || 300;
     const sc = inp.closest('dialog form, dialog .sh-b, dialog') || document.scrollingElement;
@@ -305,10 +307,11 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
         if (scroller) scroller.scrollTop += by; else scrollBy({ top: by, behavior: 'smooth' });
       }
     }, 30);
-    p.addEventListener('pointerdown', (ev) => ev.preventDefault());
-    p.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-k]'); if (!b) return;
+    /* I tasti reagiscono al tocco stesso e non spostano mai il cursore: su iPhone un tocco
+       normale toglieva il campo dal fuoco e il tastierino si chiudeva a ogni cifra. */
+    const press = (b) => {
       const k = b.dataset.k;
+      b.classList.add('kit-down'); setTimeout(() => b.classList.remove('kit-down'), 120);
       if (k === 'ok') { closePad(); inp.dispatchEvent(new Event('change', { bubbles: true })); return; }
       let v = inp.value;
       if (k === '⌫') v = v.slice(0, -1);
@@ -318,7 +321,11 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
       inp.value = v;
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       if (navigator.vibrate) try { navigator.vibrate(5); } catch (e) { /* niente */ }
-    });
+    };
+    let touched = 0;
+    p.addEventListener('touchstart', (ev) => { ev.preventDefault(); touched = Date.now(); const b = ev.target.closest('[data-k]'); if (b) press(b); }, { passive: false });
+    p.addEventListener('mousedown', (ev) => { ev.preventDefault(); if (Date.now() - touched < 600) return; const b = ev.target.closest('[data-k]'); if (b) press(b); });
+    p.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
   }
   document.addEventListener('pointerdown', (ev) => {
     if (!pad_) return;
@@ -327,7 +334,12 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     if (t && t.classList.contains('kit-padded')) return;
     closePad();
   }, true);
-  document.addEventListener('focusin', (ev) => { const t = ev.target; if (t && t.classList && t.classList.contains('kit-padded')) openPad(t); else if (pad_ && !(t && t.closest && t.closest('.kit-pad'))) closePad(); });
+  document.addEventListener('focusin', (ev) => {
+    const t = ev.target;
+    if (t && t.classList && t.classList.contains('kit-padded')) { openPad(t); return; }
+    /* si chiude solo se passi a un altro campo in cui scrivere */
+    if (pad_ && t && t.matches && t.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]') && !t.closest('.kit-pad')) closePad();
+  });
   document.addEventListener('click', (ev) => { const t = ev.target; if (t && t.classList && t.classList.contains('kit-padded')) openPad(t); });
   addEventListener('hashchange', closePad);
 
@@ -446,6 +458,7 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
       queued = false;
       enhance(document);
       syncAll();
+      if (pad_ && padInp && !padInp.isConnected) closePad();
       if (pending) {
         const el = document.querySelector(CFG.page);
         if (el) { const p = pending; pending = null; animatePage(el, p); }
