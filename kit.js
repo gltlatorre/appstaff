@@ -27,6 +27,8 @@
 :root{--kit-bg:#EEEEF1;--kit-card:#FFFFFF;--kit-ink:#111113;--kit-mute:#6E6E73;--kit-soft:#F2F2F5;--kit-line:#E4E4E9;--kit-acc:${CFG.accent};--kit-shadow:0 1px 2px rgba(16,16,24,.05),0 10px 26px -8px rgba(16,16,24,.14)}
 html.night{--kit-bg:#0C0C0E;--kit-card:#1B1B1F;--kit-ink:#F4F4F5;--kit-mute:#A1A1A8;--kit-soft:#26262B;--kit-line:#303036;--kit-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 28px -10px rgba(0,0,0,.7)}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.kit-native:focus,.kit-native:focus-visible{outline:none!important}
+@media (hover:none){:focus-visible,:focus{outline:none!important}}
 .kit-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
 .kit-field{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--kit-soft);color:var(--kit-ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kit-field .kit-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
