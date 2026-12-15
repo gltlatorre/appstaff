@@ -1133,7 +1133,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.7.0',APP_D='2026-12-15';
+const APP_V='2.7.1',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1142,8 +1142,13 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
 const tgl=(act,on,lab,dis)=>`<button type="button" class="tgl" role="switch" aria-checked="${!!on}" aria-label="${esc(lab)}" data-act="${act}" ${dis?'disabled':''}><span></span></button>`;
 const quandoVisto=t=>{if(!t)return 'mai';const d=new Date(t),o=today(),g=Math.round((new Date(o.getFullYear(),o.getMonth(),o.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
  const h=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;return g<=0?'oggi alle '+h:g===1?'ieri alle '+h:g<7?`${g} giorni fa`:`${d.getDate()} ${MESI[d.getMonth()].slice(0,3)} ${d.getFullYear()}`};
+let UPD='idle',UPD_V='';
+async function cercaAgg(){UPD='checking';render();try{const t=await (await fetch('/?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_V='([^']+)'/);UPD=!m?'error':m[1]!==APP_V?'new':'ok';UPD_V=m?m[1]:''}catch(e){UPD='error'}render()}
 function versione(){if(!VER&&API_URL){VER={};fetch('/api/version').then(r=>r.ok?r.json():{}).then(j=>{VER=j||{};if(location.hash==='#impostazioni')render()}).catch(()=>{})}
- const d=pd(APP_D);return `<div class="card set-c"><div class="set-r"><span class="set-i">${ic('info',20,1.8)}</span><span class="set-x"><b>Versione ${APP_V}</b><small>Aggiornata il ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}${VER&&VER.sha?` · build ${esc(VER.sha)}`:''}</small></span></div></div>`}
+ const d=pd(APP_D),msg={checking:'Controllo…',ok:'Hai già l’ultima versione.',error:'Non riesco a controllare. Riprova.',new:`C’è la versione ${esc(UPD_V)}.`}[UPD]||'';
+ return `<div class="card set-c"><div class="set-r"><span class="set-i">${ic('info',20,1.8)}</span><span class="set-x"><b>Versione ${APP_V}</b><small>Aggiornata il ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}${VER&&VER.sha?` · build ${esc(VER.sha)}`:''}</small></span></div>
+ ${UPD==='new'?`<button type="button" class="set-r set-b add-r" data-act="upd-go"><span class="set-i">${ic('arrow',20,2)}</span><span class="set-x"><b>Aggiorna ora</b><small>${msg} Si ricarica l’app.</small></span></button>`
+ :`<button type="button" class="set-r set-b" data-act="upd-check" ${UPD==='checking'?'disabled':''}><span class="set-i">${ic('arrow',20,1.8)}</span><span class="set-x"><b>Cerca aggiornamenti</b>${msg?`<small>${msg}</small>`:''}</span></button>`}</div>`}
 function aspetto(){const t=tema();
  return `<h2 class="sec">Aspetto</h2><div class="card set-c">
  <div class="set-r"><span class="set-i">${ic('moon',20,1.8)}</span><span class="set-x"><b>Modalità notte</b><small>${t==='auto'?'Segue il telefono':'Colori scuri per la sera'}</small></span>${tgl('th-dark',t==='dark'||(t==='auto'&&document.documentElement.classList.contains('night')),'Modalità notte',t==='auto')}</div>
@@ -1901,6 +1906,8 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
  if(act==='out')return esci();
  if(act==='pw')return pwSheet();
+ if(act==='upd-check')return cercaAgg();
+ if(act==='upd-go'){location.reload();return}
  if(act==='scheda')return schedaSheet();
  if(act==='staffp')return staffSheet(id);
  if(act==='nt-on'){try{await PUSH.enable();avviso('Notifiche attivate');NOTIF=null;notifCarica()}catch(x){avviso(x.message)}return}
