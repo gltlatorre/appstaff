@@ -29,6 +29,7 @@ html.night{--kit-bg:#0C0C0E;--kit-card:#1B1B1F;--kit-ink:#F4F4F5;--kit-mute:#A1A
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .kit-native:focus,.kit-native:focus-visible{outline:none!important}
 @media (hover:none){:focus-visible,:focus{outline:none!important}}
+dialog:focus,dialog:focus-visible{outline:none!important}
 .kit-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
 .kit-field{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--kit-soft);color:var(--kit-ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kit-field .kit-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
