@@ -315,15 +315,16 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
        normale toglieva il campo dal fuoco e il tastierino si chiudeva a ogni cifra. */
     const press = (b) => {
       const k = b.dataset.k;
+      const cur = padInp || inp;
       b.classList.add('kit-down'); setTimeout(() => b.classList.remove('kit-down'), 120);
-      if (k === 'ok') { closePad(); inp.dispatchEvent(new Event('change', { bubbles: true })); return; }
-      let v = inp.value;
+      if (k === 'ok') { closePad(); cur.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      let v = cur.value;
       if (k === '⌫') v = v.slice(0, -1);
       else if (k === sepCh) { if (!v.includes(sepCh)) v = (v || '0') + sepCh; }
       else if (k === '−') v = v.startsWith('-') ? v.slice(1) : '-' + v;
-      else { const ml = +inp.maxLength; if (ml > 0 && v.length >= ml) return; v = v === '0' ? k : v + k; }
-      inp.value = v;
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      else { const ml = +cur.maxLength; if (ml > 0 && v.length >= ml) return; v = v === '0' ? k : v + k; }
+      cur.value = v;
+      cur.dispatchEvent(new Event('input', { bubbles: true }));
       if (navigator.vibrate) try { navigator.vibrate(5); } catch (e) { /* niente */ }
     };
     let touched = 0;
@@ -331,13 +332,25 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     p.addEventListener('mousedown', (ev) => { ev.preventDefault(); if (Date.now() - touched < 600) return; const b = ev.target.closest('[data-k]'); if (b) press(b); });
     p.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
   }
+  /* Si chiude toccando fuori, ma solo con un tocco vero: trascinare il dito per scorrere il foglio
+     non lo chiude, e nemmeno toccare il campo stesso o il suo pulsante calcolatrice. */
+  let downAt = null;
   document.addEventListener('pointerdown', (ev) => {
+    downAt = null;
     if (!pad_) return;
     if (ev.target.closest('.kit-pad') || ev.target === padInp) return;
+    if (padInp && ev.target.closest('label, .field, .money-field, .input-wrap') && ev.target.closest('label, .field, .money-field, .input-wrap').contains(padInp)) return;
     const t = ev.target.closest('input');
     if (t && t.classList.contains('kit-padded')) return;
-    closePad();
+    downAt = { x: ev.clientX, y: ev.clientY, t: Date.now() };
   }, true);
+  document.addEventListener('pointerup', (ev) => {
+    if (!pad_ || !downAt) return;
+    const moved = Math.abs(ev.clientX - downAt.x) + Math.abs(ev.clientY - downAt.y);
+    downAt = null;
+    if (moved < 12) closePad();
+  }, true);
+  document.addEventListener('pointercancel', () => { downAt = null; }, true);
   document.addEventListener('focusin', (ev) => {
     const t = ev.target;
     if (t && t.classList && t.classList.contains('kit-padded')) { openPad(t); return; }
@@ -462,7 +475,11 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
       queued = false;
       enhance(document);
       syncAll();
-      if (pad_ && padInp && !padInp.isConnected) closePad();
+      if (pad_ && padInp && !padInp.isConnected) {
+        const nm = padInp.name, id = padInp.id;
+        const twin = (id && document.getElementById(id)) || (nm && document.querySelector(`dialog[open] input[name="${CSS.escape(nm)}"]`));
+        if (twin && twin.classList.contains('kit-padded')) { twin.classList.add('kit-on'); padInp = twin; } else closePad();
+      }
       if (pending) {
         const el = document.querySelector(CFG.page);
         if (el) { const p = pending; pending = null; animatePage(el, p); }
