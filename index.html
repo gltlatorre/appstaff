@@ -508,7 +508,7 @@ html body .app .card.add-c{flex-direction:row!important;align-items:center;gap:1
 .ins-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ins-h:disabled{cursor:default;color:inherit;opacity:1}
 .ins-lab{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px;background:var(--soft);align-self:flex-start}
-.ins-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}.ins-a .btn2{align-self:auto}
+.ins-a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}.ins-a .btn2{padding:0 14px}.ins-a .btn2{align-self:auto}
 .btn2.r{background:var(--ink)!important;color:var(--card)!important}
 html body .app .card.is-new{box-shadow:0 0 0 2px #FFC21A,0 10px 26px -8px rgba(16,16,24,.14)!important}
 .todo.is-new .tx{font-weight:700}
@@ -555,6 +555,22 @@ html.night body .add-c svg{background:#F4F4F5;color:#0C0C0E}
 .ms-l{margin-top:6px;max-height:260px;overflow:auto;border-radius:16px;background:var(--soft);padding:4px 0}
 .ms-i{display:flex;align-items:center;gap:12px;padding:11px 16px;font-weight:600;cursor:pointer}.ms-i input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0!important;border:0;flex:none;accent-color:var(--ink)}
 .al-all{padding:6px 0}.al-pick{display:flex;flex-direction:column;gap:12px;transition:opacity .2s}.al-pick.off{opacity:.35;pointer-events:none}
+.sch{gap:6px!important;padding-bottom:10px!important}
+.sch-n{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.sch-s{font-size:14px;color:var(--mute);font-weight:600}
+.sch-h{margin:18px 0 6px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.sch-l{list-style:none;margin:0;padding:0}
+.sch-l li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:19px;font-weight:700;letter-spacing:-.2px}
+.sch-l li:first-child{border-top:0}
+.sch-ev{margin-top:8px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.sch-et{display:flex;flex-direction:column;font-size:14px;font-weight:700;color:var(--mute)}.sch-et small{font-size:12px;font-weight:500}
+.sch-ev .sch-l li{padding:8px 0;border-color:rgba(0,0,0,.06)}
+.sch-er{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}.sch-er:first-child{border-top:0}
+.sch-er .ck{flex:1;font-size:18px;font-weight:700;min-height:50px}
+.res-s{position:relative;margin:4px 0 2px}.res-si{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute);display:flex}
+.res-q{width:100%;height:50px;border:0;border-radius:16px;background:#fff;padding:0 16px 0 44px;font:inherit;font-size:16px;box-shadow:0 1px 2px rgba(16,16,24,.05),0 8px 20px -8px rgba(16,16,24,.16)}
+html.night body .res-q{background:#161618;color:#F4F4F5}
+.svc-tel-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.svc-num{font-size:17px;font-weight:700;letter-spacing:.2px;user-select:all}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -602,7 +618,7 @@ team:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.7-3.8 3-5.5 6-5.5s5.3 1.7 6
 cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
 next:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 tbd:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
-chev2:'<path d="M9 6l6 6-6 6"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',mega:'<path d="M4 10v4l11 5V5z"/><path d="M15 9a3 3 0 0 1 0 6M7 15.2 8.5 20h3l-1.3-4"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
+chev2:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',mega:'<path d="M4 10v4l11 5V5z"/><path d="M15 9a3 3 0 0 1 0 6M7 15.2 8.5 20h3l-1.3-4"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const arr=`<span class="arr">${ic('ne',16,2)}</span>`;
 const TODO_KINDS={compra:'Da comprare',porta:'Da portare'};
@@ -1083,11 +1099,15 @@ function staffTab(){const l=S.staff.slice().sort((a,b)=>(a.n+' '+a.c).localeComp
  <div class="card st-grid">${l.map(p=>`<button type="button" class="st-p" data-act="staffp" data-id="${esc(p.id)}">${av(p.id,64,'st-av')}<span class="st-n">${esc(p.n)}</span><span class="st-c">${esc(p.c)}</span></button>`).join('')||'<p class="m" style="margin:0">Nessuna persona nello staff.</p>'}</div>
  <p class="m" style="font-size:13px;margin:0 4px">${l.length} ${l.length===1?'persona':'persone'} nello staff. Tocca un nome per vedere i suoi ruoli.</p>
  ${note}</div>${nav('r')}`}
-function staffSheet(id){const p=P(id);if(!p)return;const r=GR().filter(x=>svc(id).some(y=>y.roleId===x.id));
- const ev=sorted().filter(e=>e.start&&days(endOf(e))>=0).map(e=>[e,pairs(e).filter(x=>x[0]===id).map(x=>x[1].name)]).filter(x=>x[1].length);
- sheet(nome(id),`<div class="sch">${av(id,88,'st-av')}<div class="t" style="font-size:24px">${esc(nome(id))}</div></div>
- <div class="set-t">Ruoli</div>${r.length?r.map(x=>`<div class="sch-r"><span>${esc(x.name)}</span><b>${isLead(id,x.id)?'<span class="ref">Referente</span>':''}</b></div>`).join(''):'<p class="m" style="margin:0">Nessun ruolo generale.</p>'}
- ${ev.length?`<div class="set-t">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-r"><span>${esc(e.name)}</span><b>${esc(l.join(', '))}</b></div>`).join('')}`:''}`,null)}
+function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter(x=>svc(id).some(y=>y.roleId===x.id));
+ const ev=sorted().filter(e=>e.start&&days(endOf(e))>=0).map(e=>[e,pairs(e).filter(x=>x[0]===id).map(x=>x[1])]).filter(x=>x[1].length);
+ const ruoli=adm?`<div class="sch-ed">${GR().map(g=>{const m=svc(id).find(y=>y.roleId===g.id);return `<div class="sch-er"><label class="ck"><input type="checkbox" name="w_${esc(g.id)}" ${m?'checked':''}><span>${esc(g.name)}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(g.id)}" ${m&&m.lead?'checked':''}>Referente</label></div>`}).join('')}</div>`
+  :r.length?`<ul class="sch-l">${r.map(x=>`<li><span>${esc(x.name)}</span>${isLead(id,x.id)?'<span class="ref">Referente</span>':''}</li>`).join('')}</ul>`:'<p class="m" style="margin:0">Nessun ruolo.</p>';
+ sheet('Scheda',`<div class="sch">${av(id,76,'st-av')}<div class="sch-n">${esc(nome(id))}</div>${r.length?`<div class="sch-s">${esc(r.map(x=>x.name).join(' · '))}</div>`:''}</div>
+ <div class="sch-h">Ruoli</div>${ruoli}
+ ${ev.length?`<div class="sch-h">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-ev"><div class="sch-et">${esc(e.name)}<small>${esc(range(e))}</small></div><ul class="sch-l">${l.map(x=>`<li><span>${esc(x.name)}</span>${refOf(e,x)===id?'<span class="ref">Referente</span>':''}</li>`).join('')}</ul></div>`).join('')}`:''}`,
+ adm?f=>{const keep=(p.services||[]).filter(x=>!GR().some(g=>g.id===x.roleId));p.services=keep.concat(GR().filter(g=>f.get('w_'+g.id)==='on'||f.get('l_'+g.id)==='on').map(g=>({roleId:g.id,lead:f.get('l_'+g.id)==='on'})));genSave(['services']);avviso('Ruoli salvati')}:null);
+ const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
 const APP_V='2.5.0',APP_D='2026-12-15';
@@ -1321,7 +1341,7 @@ function resAssegnati(){const l=S.res.assigned;
 
 function resLeader(id){const a=leaderOf(id);if(!a)return ADM()?resAdmin():resAssegnati();const adm=ADM(),nuovi=adm?new Set(nonLetti(a.key)):null;if(adm)setTimeout(()=>segnaLetti(a.key),0);
  const owner=adm&&a.owner&&a.owner!=='top'?nome(a.owner):adm&&a.owner==='top'?'voi':'';
- return `<div class="app">${back(adm?'resoconti':'res-assegnati',adm?'Resoconti':'Assegnati')}<div class="top" style="align-items:flex-start"><h1>${esc(a.name)}</h1>${adm?stIco(statoDi(a)):''}</div>${a.lab?`<p class="m" style="margin:0 2px">Grace Lab · ${esc(labInfo(a.lab))}${owner?' · seguito da '+esc(owner):''}</p>`:''}${a.lab&&a.lab.tel?`<a class="btn2 svc-tel" style="margin-top:10px" href="tel:${esc(a.lab.tel.replace(/[^\d+]/g,''))}">${ic('phone',16,1.9)}Chiama ${esc(a.name.split(' ')[0])} · ${esc(a.lab.tel)}</a>`:''}
+ return `<div class="app">${back(adm?'resoconti':'res-assegnati',adm?'Resoconti':'Assegnati')}<div class="top" style="align-items:flex-start"><h1>${esc(a.name)}</h1>${adm?stIco(statoDi(a)):''}</div>${a.lab?`<p class="m" style="margin:0 2px">Grace Lab · ${esc(labInfo(a.lab))}${owner?' · seguito da '+esc(owner):''}</p>`:''}${a.lab&&a.lab.tel?`<div class="svc-tel-w" style="margin:10px 2px 0"><span class="m" style="font-weight:600">Telefono</span><span class="svc-num">${esc(a.lab.tel)}</span><a class="btn2 svc-tel" href="tel:${esc(a.lab.tel.replace(/[^\d+]/g,''))}">${ic('phone',16,1.9)}Chiama</a></div>`:''}
  <h2 class="sec">${ic('doc',22,1.6)}Resoconti</h2><button class="btn2 r" data-act="resNew" data-id="${esc(a.key)}">${ic('plus',18,2)}Nuovo resoconto</button>${adm?repListN(a.key,a.reports,nuovi):repList(a.key,a.reports)}
  ${a.lab?`<h2 class="sec">${ic('team',22,1.6)}Membri del Grace Lab</h2>${membriLab(a.key,a.lab,nuovi)}`:''}
  ${note}</div>${nav('s')}`}
@@ -1352,9 +1372,13 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
+ ${(()=>{const all=Object.keys(R.leaders).sort((a,b)=>L(a).name.localeCompare(L(b).name,'it'));
+  const chi=k=>{const o=L(k).owner;return o==='top'?'Seguito da voi':o?'Assegnato a '+nome(o):'Non assegnato'};
+  return `<div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div>
+  <div class="card res-hits" hidden style="gap:0;padding-block:8px">${all.map(k=>`<div class="res-hit" data-n="${esc(norm(L(k).name))}">${prow(esc(rottaDi(k)),avIni(L(k).name,34),k,L(k).name,chi(k)+(L(k).lab?' · '+L(k).lab.members.length+' membri':''))}</div>`).join('')}<p class="m res-none" hidden style="margin:8px 0">Nessun responsabile con questo nome.</p></div><div class="res-tree">`})()}
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
  ${R.direct.length?`<h2 class="sec">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
- <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}
+ <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}</div>
  ${note}</div>${nav('s')}`}
 function segnaLetti(key){const ids=nonLetti(key);if(!ids.length)return;ids.forEach(i=>S.res.read.add(i));api('resRead',{ids}).catch(()=>{})}
 function resPerson(id){const key='s:'+id,t=targetOf(key);if(!t)return resAdmin();const nuovi=new Set(nonLetti(key));setTimeout(()=>segnaLetti(key),0);
@@ -1552,7 +1576,7 @@ function ptHR(c){if(!c.url)return '<div class="card"><p class="m" style="margin:
 
 /* Accoglienza: lista «Da inserire» del team contatti → Jonathan/Cristiana scelgono il Grace Lab → Gian o un responsabile approvano.
    Solo all'approvazione la persona entra nel censimento (api/acc.js, con la chiave sul server). */
-const SESSO={'':'—',F:'Femmina',M:'Maschio'},STATO={attesa:'In attesa',invio:'In invio',ok:'Approvato',no:'Non approvato'};
+const SESSO={'':'—',F:'Femmina',M:'Maschio'},STATO={attesa:'Da approvare',sospeso:'Messo in attesa',invio:'In invio',ok:'Approvato'};
 const APPR=()=>OWN()||ADM();
 let ACCD=null,accBusy=false;
 async function accCarica(force){if(accBusy||(!force&&ACCD&&Date.now()-ACCD.t<60000))return;accBusy=true;
@@ -1563,25 +1587,25 @@ async function accPost(body){const {data:{session}}=await sb.auth.getSession();c
  const j=await r.json().catch(()=>({ok:false}));if(!j.ok)throw new Error(j.err||'Non riuscito');if(j.labs)ACCD={t:Date.now(),labs:j.labs,queue:j.queue||[]};return j}
 const labNome=id=>((ACCD&&ACCD.labs.find(l=>l.id===id))||{}).name||'';
 function ptAcc(c,ed){const appr=APPR();accCarica();
- const usati=new Set(ptItems('accoglienza','ins').filter(x=>x.data.queueId&&x.data.stato!=='no').map(x=>x.data.queueId));
+ const usati=new Set(ptItems('accoglienza','ins').filter(x=>x.data.queueId).map(x=>x.data.queueId));
  const q=ACCD?ACCD.queue.filter(x=>!usati.has(x.id)):null;
  const eta=d=>d?Math.floor((today()-pd(d))/315576e5)+' anni':'';
  const qRow=x=>`<div class="card ins-c"><div class="ins-h"><span class="x"><b>${esc(x.nome+' '+x.cognome)}</b><small>${[eta(x.nascita),x.giorno,x.tel?'Telefono ok':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span></div>
   ${x.note?`<p class="m" style="margin:0">${esc(x.note)}</p>`:''}<span class="m" style="font-size:12px">Segnalato${x.da?' da '+esc(x.da):''}${x.il?' il '+esc(dayLbl(x.il)):''}</span>
   ${ed?`<div class="ins-a"><button class="btn2" data-act="q-x" data-id="${esc(x.id)}">${ic('x',15,2)}Togli</button><button class="btn2 r" data-act="q-ins" data-id="${esc(x.id)}">Scegli il Grace Lab</button></div>`:''}</div>`;
- const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="ins-ed" data-id="${esc(x.id)}" ${ed&&(st==='attesa'||st==='no')?'':'disabled'}><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</button>
+ const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="ins-ed" data-id="${esc(x.id)}" ${ed&&(st==='attesa'||st==='sospeso')?'':'disabled'}><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</button>
   <div class="ins-lab">${ic('team',16,1.8)}<span>${esc(d.labName||labNome(d.labId)||'Grace Lab da scegliere')}</span></div>
   ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}<span class="m" style="font-size:12px">Mandato da ${esc(x.by||'—')}${st==='ok'&&d.approvatoDa?' · approvato da '+esc(d.approvatoDa):''}</span>
   ${d.errore?`<p class="err" style="margin:0">Non inserito: ${esc(d.errore)}</p>`:''}
-  ${appr&&st==='attesa'?`<div class="ins-a"><button class="btn2" data-act="ins-no" data-id="${esc(x.id)}">Non approvare</button><button class="btn2 r" data-act="ins-ok" data-id="${esc(x.id)}">${ic('check2',16,2)}Approva e inserisci</button></div>`:''}</div>`};
- const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),no=ptIns('no');
+  ${appr&&(st==='attesa'||st==='sospeso')?`<div class="ins-a"><button class="btn2" data-act="ins-del" data-id="${esc(x.id)}" aria-label="Elimina la richiesta">${ic('trash',16,1.9)}</button><button class="btn2" data-act="ins-hold" data-id="${esc(x.id)}">${st==='sospeso'?'Riprendi':'Metti in attesa'}</button><button class="btn2" data-act="ins-ed" data-id="${esc(x.id)}">${ic('pen',15,1.8)}Cambia</button><button class="btn2 r" data-act="ins-ok" data-id="${esc(x.id)}">${ic('check2',16,2)}Approva</button></div>`:''}</div>`};
+ const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),no=ptIns('sospeso');
  return `${ACCD&&ACCD.err?`<div class="card"><p class="m" style="margin:0">${esc(ACCD.err)}</p></div>`:''}
  <h2 class="sec">Da inserire${q&&q.length?` <span class="m" style="font-weight:600">${q.length}</span>`:''}</h2>
  ${q===null?'<div class="card"><p class="m" style="margin:0">Carico la lista…</p></div>':q.length?q.map(qRow).join(''):'<div class="card"><p class="m" style="margin:0">Nessuna persona nuova da inserire.</p></div>'}
  ${ed?`<button class="card add-c" data-act="ins-ed">${ic('plus',20,2)}<span>Aggiungi una persona</span></button>`:''}
  <h2 class="sec">In attesa di approvazione${att.length?` <span class="m" style="font-weight:600">${att.length}</span>`:''}</h2>
  ${att.length?att.slice().reverse().map(row).join(''):'<div class="card"><p class="m" style="margin:0">Niente in attesa.</p></div>'}
- ${no.length?`<h2 class="sec">Non approvati</h2>${no.slice().reverse().map(row).join('')}`:''}
+ ${no.length?`<h2 class="sec">Messi in attesa</h2>${no.slice().reverse().map(row).join('')}`:''}
  ${ok.length?`<h2 class="sec">Inseriti</h2>${ok.slice().reverse().slice(0,30).map(row).join('')}`:''}`}
 function insSheet(id,qid){const x=id&&ptItems('accoglienza').find(i=>i.id===id),qq=qid&&ACCD&&ACCD.queue.find(y=>y.id===qid);
  const d=x?x.data:qq?{nome:qq.nome,cognome:qq.cognome,sesso:qq.sesso,nascita:qq.nascita,giorno:qq.giorno,note:qq.note,queueId:qq.id,neofita:true}:{neofita:true};
@@ -1595,7 +1619,7 @@ function insSheet(id,qid){const x=id&&ptItems('accoglienza').find(i=>i.id===id),
   ${inp('Giorno preferito','giorno',d.giorno,'text','placeholder="Es. giovedì"')}${fld('Note','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>')}
   <p class="m" style="margin:0;font-size:13px">Va in approvazione a Gian o Alessandra: nel Grace Lab entra solo dopo l’approvazione.</p>`,
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('lab'))return 'Scegli il Grace Lab.';if(!v('nome')||!v('cognome'))return 'Scrivi nome e cognome.';
-   const n={...d,labId:v('lab'),labName:labNome(v('lab')),nome:v('nome'),cognome:v('cognome'),sesso:v('sesso'),nascita:v('nascita'),tel:d.queueId?'':v('tel'),neofita:v('neo')!=='no',freq:v('neo')==='no'?v('freq'):'',giorno:v('giorno'),note:v('note'),stato:'attesa',errore:''};
+   const n={...d,labId:v('lab'),labName:labNome(v('lab')),nome:v('nome'),cognome:v('cognome'),sesso:v('sesso'),nascita:v('nascita'),tel:d.queueId?'':v('tel'),neofita:v('neo')!=='no',freq:v('neo')==='no'?v('freq'):'',giorno:v('giorno'),note:v('note'),stato:d.stato==='sospeso'?'sospeso':'attesa',errore:''};
    await ptSalva('accoglienza',x&&x.id,'ins',n);avviso(x?'Salvato':'Mandato in approvazione')},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare l’inserimento?','Lo togli dalla lista.',()=>ptElimina(x.id)),0)}]:[])}
 
@@ -1614,7 +1638,7 @@ function opSheet(id){const x=id&&ptItems('operativita').find(i=>i.id===id),d=x?x
 function ptSvc(c,ed){const l=ptItems('servizi','svc');
  return `${ed?`<button class="card add-c" data-act="svc-ed">${ic('plus',20,2)}<span>Aggiungi un servizio</span></button>`:''}
  ${l.length?l.map(x=>{const d=x.data;return `<div class="card svc-c ${x.new?'is-new':''}"><div class="svc-h"><span class="x"><b>${esc(d.title)}</b>${d.ref?`<small>${esc(d.ref)}</small>`:''}</span>${nuovoTag(x)}${ed?`<button class="icon-btn" data-act="svc-ed" data-id="${esc(x.id)}" aria-label="Modifica">${ic('pen',16,1.8)}</button>`:''}</div>
-  ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}${d.tel?`<a class="btn2 svc-tel" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">${ic('phone',16,1.9)}${esc(d.tel)}</a>`:''}</div>`}).join(''):'<div class="card"><p class="m" style="margin:0">Nessun servizio ancora.</p></div>'}`}
+  ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}${d.tel?`<div class="svc-tel-w"><span class="svc-num">${esc(d.tel)}</span><a class="btn2 svc-tel" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">${ic('phone',16,1.9)}Chiama</a></div>`:''}</div>`}).join(''):'<div class="card"><p class="m" style="margin:0">Nessun servizio ancora.</p></div>'}`}
 function svcSheet(id){const x=id&&ptItems('servizi').find(i=>i.id===id),d=x?x.data:{};
  sheet(x?'Modifica servizio':'Nuovo servizio',inp('Servizio','title',d.title,'text','placeholder="Es. Service audio, Pullman, Catering"')+inp('Riferimento da contattare','ref',d.ref)+inp('Telefono','tel',d.tel,'tel')+fld('Note','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>'),
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi il nome del servizio.';await ptSalva('servizi',x&&x.id,'svc',{title:v('title'),ref:v('ref'),tel:v('tel'),note:v('note')})},
@@ -1690,7 +1714,8 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='al-del')return conferma('Eliminare l’avviso?','Sparisce per tutti quelli che lo hanno ricevuto.',async()=>{try{await rpc('staff_owner_alert_del',{alert_id:+id});await ptCarica()}catch(x){errore(x)}});
  if(act==='al-x'){const l=alertOff();l.push(+id);try{localStorage.setItem('staff-alerts-off',JSON.stringify(l.slice(-200)))}catch(e){}render();return}
  if(act==='ins-ed')return insSheet(id);
- if(act==='ins-no')return flip('accoglienza','ins',d=>d.stato='no').then(()=>avviso('Segnato come non approvato'));
+ if(act==='ins-hold')return flip('accoglienza','ins',d=>d.stato=d.stato==='sospeso'?'attesa':'sospeso').then(()=>avviso('Fatto'));
+ if(act==='ins-del')return conferma('Eliminare la richiesta?',`La richiesta per ${it?it.data.nome+' '+it.data.cognome:'questa persona'} sparisce e la persona non entra nel Grace Lab.`,()=>ptElimina(id));
  if(act==='ins-ok'){if(b.disabled)return;b.disabled=true;b.textContent='Inserisco…';try{await accPost({action:'approve',id});await ptCarica(true);accCarica(true);render();avviso('Approvato: ora è nel Grace Lab')}catch(x){avviso(x.message);await ptCarica()}return}
  if(act==='q-ins')return insSheet('',id);
  if(act==='q-x')return conferma('Togliere dalla lista?','La persona esce dalla lista «Da inserire» per tutti.',async()=>{try{await accPost({action:'dismiss',id});render();avviso('Tolta dalla lista')}catch(x){errore(x)}},'Togli');
@@ -1707,7 +1732,7 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='fold-o'){sel.gfo=sel.gfo===id?'':id;render();return}
  if(act==='gfx-ed')return gfxSheet(id,b.dataset.day);
  if(act==='gfx-t')return flip('graphic','gfx',d=>d.done=!d.done)}
-const PT_ACTS=new Set(['q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t']);
+const PT_ACTS=new Set(['ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),up=upcoming().filter(e=>!e.excluded[me]).slice(0,6),adm=ADM();
@@ -1725,6 +1750,8 @@ function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.rol
  ${note}</div>${nav('p')}`}
 
 const app=document.getElementById('app');
+app.addEventListener('input',ev=>{const q=ev.target.closest&&ev.target.closest('.res-q');if(!q)return;const t=norm(q.value),h=app.querySelector('.res-hits'),tr=app.querySelector('.res-tree');
+ h.hidden=!t;tr.hidden=!!t;let n=0;h.querySelectorAll('.res-hit').forEach(r=>{const ok=!!t&&r.dataset.n.includes(t);r.hidden=!ok;if(ok)n++});h.querySelector('.res-none').hidden=!t||n>0});
 if(window.KIT)KIT.init({page:'#app>.app',accent:'#E0001B'});
 setTimeout(()=>{if(document.getElementById('splash'))nascondiSplash()},12000);
 function route(){const h=location.hash.slice(1);
