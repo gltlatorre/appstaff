@@ -571,6 +571,8 @@ html.night body .add-c svg{background:#F4F4F5;color:#0C0C0E}
 .res-q{width:100%;height:50px;border:0;border-radius:16px;background:#fff;padding:0 16px 0 44px;font:inherit;font-size:16px;box-shadow:0 1px 2px rgba(16,16,24,.05),0 8px 20px -8px rgba(16,16,24,.16)}
 html.night body .res-q{background:#161618;color:#F4F4F5}
 .svc-tel-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.svc-num{font-size:17px;font-weight:700;letter-spacing:.2px;user-select:all}
+.app [hidden]{display:none!important}
+.acc-seg{margin:2px 0 4px}.acc-seg .bdg{margin-left:4px}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1366,18 +1368,15 @@ async function avviaTrascrizione(b){if(b.classList.contains('busy'))return;b.cla
   const agg=r=>{const x=m.get(r.id);if(x){r.long=x.long;r.short=x.short}};S.res.staff.forEach(n=>n.reports.forEach(agg));Object.values(S.res.leaders).forEach(a=>a.reports.forEach(agg));
   render();avviso(`${j.fatti.length} ${j.fatti.length===1?'resoconto elaborato':'resoconti elaborati'}`)}catch(x){errore(x);render()}}
 function resAdmin(){const R=S.res,L=k=>R.leaders[k];
- const leaderRow=k=>{const l=L(k);return prow(esc(rottaDi(k)),avIni(l.name,34),k,l.name,l.lab?`Grace Lab · ${l.lab.members.length} membri`:'Senza Grace Lab')};
- const staffBlock=n=>`<div class="card" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
+ const leaderRow=k=>{const l=L(k);return `<div class="res-l" data-n="${esc(norm(l.name))}">`+prow(esc(rottaDi(k)),avIni(l.name,34),k,l.name,l.lab?`Grace Lab · ${l.lab.members.length} membri`:'Senza Grace Lab')+'</div>'};
+ const staffBlock=n=>`<div class="card res-b" data-n="${esc(norm(nome(n.id)))}" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
   ${n.leaders.length?`<div class="sub">${n.leaders.map(leaderRow).join('')}</div>`:''}</div></div>`;
  return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
- ${(()=>{const all=Object.keys(R.leaders).sort((a,b)=>L(a).name.localeCompare(L(b).name,'it'));
-  const chi=k=>{const o=L(k).owner;return o==='top'?'Seguito da voi':o?'Assegnato a '+nome(o):'Non assegnato'};
-  return `<div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div>
-  <div class="card res-hits" hidden style="gap:0;padding-block:8px">${all.map(k=>`<div class="res-hit" data-n="${esc(norm(L(k).name))}">${prow(esc(rottaDi(k)),avIni(L(k).name,34),k,L(k).name,chi(k)+(L(k).lab?' · '+L(k).lab.members.length+' membri':''))}</div>`).join('')}<p class="m res-none" hidden style="margin:8px 0">Nessun responsabile con questo nome.</p></div><div class="res-tree">`})()}
+ <div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div><p class="m res-none" hidden style="margin:4px 4px 0">Nessun responsabile con questo nome.</p><div class="res-tree">
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
- ${R.direct.length?`<h2 class="sec">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
+ ${R.direct.length?`<h2 class="sec res-dh">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card res-b" data-n="" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
  <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}</div>
  ${note}</div>${nav('s')}`}
 function segnaLetti(key){const ids=nonLetti(key);if(!ids.length)return;ids.forEach(i=>S.res.read.add(i));api('resRead',{ids}).catch(()=>{})}
@@ -1586,27 +1585,36 @@ async function accCarica(force){if(accBusy||(!force&&ACCD&&Date.now()-ACCD.t<600
 async function accPost(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch('/api/acc',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({ok:false}));if(!j.ok)throw new Error(j.err||'Non riuscito');if(j.labs)ACCD={t:Date.now(),labs:j.labs,queue:j.queue||[]};return j}
 const labNome=id=>((ACCD&&ACCD.labs.find(l=>l.id===id))||{}).name||'';
-function ptAcc(c,ed){const appr=APPR();accCarica();
- const usati=new Set(ptItems('accoglienza','ins').filter(x=>x.data.queueId).map(x=>x.data.queueId));
- const q=ACCD?ACCD.queue.filter(x=>!usati.has(x.id)):null;
+/* La pagina degli inserimenti (gracelab, con la chiave) vive dentro la sezione: lì Jonathan e Cristiana scelgono il Grace Lab
+   e premono «Manda in approvazione»; la pagina manda la proposta qui (postMessage) e l'app la salva in attesa. */
+const GL_ORIGIN='https://gltlatorre.github.io';
+const accPend=()=>ptItems('accoglienza','ins').filter(x=>x.data.queueId&&x.data.stato!=='ok').map(x=>x.data.queueId);
+function glFrame(){return document.querySelector('iframe.gl-frame')}
+addEventListener('message',async ev=>{const f=glFrame();if(ev.origin!==GL_ORIGIN||!f||ev.source!==f.contentWindow||!ev.data)return;const m=ev.data;
+ if(m.type==='gl-ready')f.contentWindow.postMessage({type:'gl-pending',ids:accPend()},GL_ORIGIN);
+ if(m.type==='gl-propose'){const x=m.member||{},t=(v,n)=>String(v==null?'':v).trim().slice(0,n||80);
+  const d={nome:t(x.firstName),cognome:t(x.lastName),sesso:['F','M'].includes(x.sex)?x.sex:'',nascita:t(x.birth,10),tel:t(x.phone,30),giorno:t(x.day,40),neofita:!!x.neofita,freq:x.neofita?'':t(x.freq,20),
+   labId:t(x.labId,200),labName:t(m.labName),queueId:t(x.queueId,40),note:t(x.note,300),stato:'attesa'};
+  try{if(!d.nome||!d.cognome||!d.labId)throw new Error('Mancano nome, cognome o Grace Lab.');
+   await rpc('staff_item_save',{card:'accoglienza',item_id:'',kind:'ins',data:d});await ptCarica(true);
+   f.contentWindow.postMessage({type:'gl-propose-res',ok:true},GL_ORIGIN);f.contentWindow.postMessage({type:'gl-pending',ids:accPend()},GL_ORIGIN);
+   const n=document.querySelector('[data-act=ins-tab][data-id=app] .bdg');avviso('Mandato in approvazione')}
+  catch(e){f.contentWindow.postMessage({type:'gl-propose-res',ok:false,err:e.message||'Invio non riuscito'},GL_ORIGIN)}}});
+function ptAcc(c,ed){const appr=APPR(),tab=sel.accTab||'gl';
  const eta=d=>d?Math.floor((today()-pd(d))/315576e5)+' anni':'';
- const qRow=x=>`<div class="card ins-c"><div class="ins-h"><span class="x"><b>${esc(x.nome+' '+x.cognome)}</b><small>${[eta(x.nascita),x.giorno,x.tel?'Telefono ok':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span></div>
-  ${x.note?`<p class="m" style="margin:0">${esc(x.note)}</p>`:''}<span class="m" style="font-size:12px">Segnalato${x.da?' da '+esc(x.da):''}${x.il?' il '+esc(dayLbl(x.il)):''}</span>
-  ${ed?`<div class="ins-a"><button class="btn2" data-act="q-x" data-id="${esc(x.id)}">${ic('x',15,2)}Togli</button><button class="btn2 r" data-act="q-ins" data-id="${esc(x.id)}">Scegli il Grace Lab</button></div>`:''}</div>`;
- const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="ins-ed" data-id="${esc(x.id)}" ${ed&&(st==='attesa'||st==='sospeso')?'':'disabled'}><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</button>
+ const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><div class="ins-h"><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</div>
   <div class="ins-lab">${ic('team',16,1.8)}<span>${esc(d.labName||labNome(d.labId)||'Grace Lab da scegliere')}</span></div>
   ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}<span class="m" style="font-size:12px">Mandato da ${esc(x.by||'—')}${st==='ok'&&d.approvatoDa?' · approvato da '+esc(d.approvatoDa):''}</span>
   ${d.errore?`<p class="err" style="margin:0">Non inserito: ${esc(d.errore)}</p>`:''}
   ${appr&&(st==='attesa'||st==='sospeso')?`<div class="ins-a"><button class="btn2" data-act="ins-del" data-id="${esc(x.id)}" aria-label="Elimina la richiesta">${ic('trash',16,1.9)}</button><button class="btn2" data-act="ins-hold" data-id="${esc(x.id)}">${st==='sospeso'?'Riprendi':'Metti in attesa'}</button><button class="btn2" data-act="ins-ed" data-id="${esc(x.id)}">${ic('pen',15,1.8)}Cambia</button><button class="btn2 r" data-act="ins-ok" data-id="${esc(x.id)}">${ic('check2',16,2)}Approva</button></div>`:''}</div>`};
- const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),no=ptIns('sospeso');
- return `${ACCD&&ACCD.err?`<div class="card"><p class="m" style="margin:0">${esc(ACCD.err)}</p></div>`:''}
- <h2 class="sec">Da inserire${q&&q.length?` <span class="m" style="font-weight:600">${q.length}</span>`:''}</h2>
- ${q===null?'<div class="card"><p class="m" style="margin:0">Carico la lista…</p></div>':q.length?q.map(qRow).join(''):'<div class="card"><p class="m" style="margin:0">Nessuna persona nuova da inserire.</p></div>'}
- ${ed?`<button class="card add-c" data-act="ins-ed">${ic('plus',20,2)}<span>Aggiungi una persona</span></button>`:''}
- <h2 class="sec">In attesa di approvazione${att.length?` <span class="m" style="font-weight:600">${att.length}</span>`:''}</h2>
- ${att.length?att.slice().reverse().map(row).join(''):'<div class="card"><p class="m" style="margin:0">Niente in attesa.</p></div>'}
- ${no.length?`<h2 class="sec">Messi in attesa</h2>${no.slice().reverse().map(row).join('')}`:''}
- ${ok.length?`<h2 class="sec">Inseriti</h2>${ok.slice().reverse().slice(0,30).map(row).join('')}`:''}`}
+ const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),sos=ptIns('sospeso');
+ if(tab==='app'&&appr)accCarica();
+ return `<div class="seg acc-seg" role="tablist"><button type="button" role="tab" data-act="ins-tab" data-id="gl" aria-selected="${tab==='gl'}">Grace Lab e inserimenti</button><button type="button" role="tab" data-act="ins-tab" data-id="app" aria-selected="${tab==='app'}">Approvazioni${att.length?` <span class="bdg">${att.length}</span>`:''}</button></div>
+ ${tab==='gl'?(c.url?`<div class="pt-frame-w"><iframe class="pt-frame gl-frame" src="${esc(c.url)}" title="Grace Lab e inserimenti"></iframe></div>`:'<div class="card"><p class="m" style="margin:0">La pagina degli inserimenti non è collegata.</p></div>')
+ :`<h2 class="sec">In attesa di approvazione${att.length?` <span class="m" style="font-weight:600">${att.length}</span>`:''}</h2>
+ ${att.length?att.slice().reverse().map(row).join(''):`<div class="card"><p class="m" style="margin:0">${appr?'Niente da approvare.':'Niente in attesa.'}</p></div>`}
+ ${sos.length?`<h2 class="sec">Messi in attesa</h2>${sos.slice().reverse().map(row).join('')}`:''}
+ ${ok.length?`<h2 class="sec">Inseriti</h2>${ok.slice().reverse().slice(0,30).map(row).join('')}`:''}`}`}
 function insSheet(id,qid){const x=id&&ptItems('accoglienza').find(i=>i.id===id),qq=qid&&ACCD&&ACCD.queue.find(y=>y.id===qid);
  const d=x?x.data:qq?{nome:qq.nome,cognome:qq.cognome,sesso:qq.sesso,nascita:qq.nascita,giorno:qq.giorno,note:qq.note,queueId:qq.id,neofita:true}:{neofita:true};
  if(!ACCD||!ACCD.labs.length){avviso(ACCD&&ACCD.err?ACCD.err:'Carico i Grace Lab, riprova tra un attimo');accCarica(true);return}
@@ -1717,7 +1725,7 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='ins-hold')return flip('accoglienza','ins',d=>d.stato=d.stato==='sospeso'?'attesa':'sospeso').then(()=>avviso('Fatto'));
  if(act==='ins-del')return conferma('Eliminare la richiesta?',`La richiesta per ${it?it.data.nome+' '+it.data.cognome:'questa persona'} sparisce e la persona non entra nel Grace Lab.`,()=>ptElimina(id));
  if(act==='ins-ok'){if(b.disabled)return;b.disabled=true;b.textContent='Inserisco…';try{await accPost({action:'approve',id});await ptCarica(true);accCarica(true);render();avviso('Approvato: ora è nel Grace Lab')}catch(x){avviso(x.message);await ptCarica()}return}
- if(act==='q-ins')return insSheet('',id);
+ if(act==='ins-tab'){sel.accTab=id;render();return}
  if(act==='q-x')return conferma('Togliere dalla lista?','La persona esce dalla lista «Da inserire» per tutti.',async()=>{try{await accPost({action:'dismiss',id});render();avviso('Tolta dalla lista')}catch(x){errore(x)}},'Togli');
  if(act==='op-ed')return opSheet(id);
  if(act==='op-t')return flip('operativita','task',d=>d.done=!d.done);
@@ -1732,10 +1740,10 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='fold-o'){sel.gfo=sel.gfo===id?'':id;render();return}
  if(act==='gfx-ed')return gfxSheet(id,b.dataset.day);
  if(act==='gfx-t')return flip('graphic','gfx',d=>d.done=!d.done)}
-const PT_ACTS=new Set(['ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t']);
+const PT_ACTS=new Set(['ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
-function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),up=upcoming().filter(e=>!e.excluded[me]).slice(0,6),adm=ADM();
+function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  const evRow=e=>{const a=pd(e.start),miei=pairs(e).filter(x=>x[0]===me).map(x=>x[1]);
   return `<a class="card hev" href="#evento-${esc(e.id)}"><div class="ev"><span class="d"><b>${a.getDate()}</b><span>${MESI[a.getMonth()].slice(0,3)}</span></span><span class="x"><span class="t">${esc(e.name)}</span><span class="m">${esc([quando(e),e.place].filter(Boolean).join(' · '))}</span></span>${arr}</div>
   ${miei.length?`<div class="hev-r">${miei.map(r=>{const d=infoOf(e,r).d;return `<div><b>${esc(r.name)}${refOf(e,r)===me?' <span class="ref">Referente</span>':''}</b>${d?`<span>${esc(d)}</span>`:''}</div>`}).join('')}</div>`:e.gp?'<div class="hev-r"><div><span>Grace Party alternativo</span></div></div>':''}</a>`};
@@ -1750,8 +1758,10 @@ function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.rol
  ${note}</div>${nav('p')}`}
 
 const app=document.getElementById('app');
-app.addEventListener('input',ev=>{const q=ev.target.closest&&ev.target.closest('.res-q');if(!q)return;const t=norm(q.value),h=app.querySelector('.res-hits'),tr=app.querySelector('.res-tree');
- h.hidden=!t;tr.hidden=!!t;let n=0;h.querySelectorAll('.res-hit').forEach(r=>{const ok=!!t&&r.dataset.n.includes(t);r.hidden=!ok;if(ok)n++});h.querySelector('.res-none').hidden=!t||n>0});
+app.addEventListener('input',ev=>{const q=ev.target.closest&&ev.target.closest('.res-q');if(!q)return;const t=norm(q.value);let tot=0;
+ app.querySelectorAll('.res-b').forEach(b=>{const own=!!t&&b.dataset.n.includes(t);let n=0;b.querySelectorAll('.res-l').forEach(l=>{const ok=!t||own||l.dataset.n.includes(t);l.hidden=!ok;if(ok&&l.dataset.n.includes(t))n++});
+  const show=!t||own||n>0;b.hidden=!show;if(t&&show)tot++});
+ app.querySelectorAll('.res-tree h2.sec,.res-tree .top-lv').forEach(h=>h.hidden=!!t);app.querySelector('.res-none').hidden=!t||tot>0});
 if(window.KIT)KIT.init({page:'#app>.app',accent:'#E0001B'});
 setTimeout(()=>{if(document.getElementById('splash'))nascondiSplash()},12000);
 function route(){const h=location.hash.slice(1);
