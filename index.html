@@ -1127,7 +1127,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.6.0',APP_D='2026-12-15';
+const APP_V='2.6.1',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1527,6 +1527,14 @@ const nuovoTag=x=>x.new?'<span class="pt-new">Nuovo</span>':'';
 function ptApplica(j){const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
   const gp=(j.gpEvents||[]).map(e=>({...e,roles:[],sroles:{},excluded:{},edit:false,program:e.program||[],todo:e.todo||[]}));
   S.events=S.events.filter(e=>!e.gp).concat(gp)}
+/* Per te si aggiorna da solo: entrando nelle pagine, tornando nell'app e ogni 30 secondi mentre sei lì */
+let ptLast=0,ptBusy=false;
+async function ptAggiorna(force){if(ptBusy||!S||!sb||(!force&&Date.now()-ptLast<4000))return;ptBusy=true;
+ try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[]);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
+  const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts);
+  if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame'))render()}catch(e){}ptBusy=false}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptAggiorna(true)});
+setInterval(()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#perte'))ptAggiorna(true)},30000);
 async function ptCarica(quiet){if(!sb)return;try{ptApplica(await rpc('staff_perte2'));if(!quiet)render()}catch(x){if(!quiet)errore(x)}}
 async function ptSalva(card,id,kind,data){await rpc('staff_item_save',{card,item_id:id||'',kind,data});await ptCarica(true);render()}
 async function ptElimina(id){await rpc('staff_item_del',{item_id:id});await ptCarica(true);render()}
@@ -1824,7 +1832,7 @@ function render(){
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
  else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
- animaNav();if(!window.KIT)animaPagina();nascondiSplash()}
+ animaNav();if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
 
