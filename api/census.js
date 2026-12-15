@@ -1,7 +1,8 @@
 /* Grace Lab del censimento per i Resoconti dello staff.
    Il sito non ha la chiave del censimento: la tiene Vercel (variabile CENSUS_KEY, chiave «inserimenti»).
    Chi chiede deve essere un utente attivo dell'App Staff; i componenti dello staff ricevono solo
-   il proprio Grace Lab e quelli dei responsabili assegnati a loro. Mai telefoni, email o date di nascita. */
+   il proprio Grace Lab e quelli dei responsabili assegnati a loro. Dei responsabili arriva il telefono (per contattarli
+   dai Resoconti); mai telefoni dei membri, email o date di nascita. */
 const SUPA_URL = 'https://fpvmvkjsvhanmoeagaxk.supabase.co';
 const SUPA_KEY = 'sb_publishable_3R7JBwGRitmXQGly8OUFkQ_d2iq_iqA';
 const CENSUS_API = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
@@ -16,11 +17,11 @@ async function allLabs() {
   if (cache.labs && Date.now() - cache.at < 10 * 60 * 1000) return cache.labs;
   const key = process.env.CENSUS_KEY;
   if (!key) throw new Error('Manca la chiave del censimento sul server.');
-  const r = await fetch(CENSUS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'census', key }), redirect: 'follow' });
+  const r = await fetch(CENSUS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'census', key, leaderPhones: true }), redirect: 'follow' });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Censimento non disponibile.');
   const labs = (j.data.labs || []).map((l) => ({
-    id: String(l.id), leader: { n: clean(l.leader && l.leader.firstName), c: clean(l.leader && l.leader.lastName) }, day: clean(l.day), place: clean(l.place),
+    id: String(l.id), leader: { n: clean(l.leader && l.leader.firstName), c: clean(l.leader && l.leader.lastName), tel: clean(l.leader && l.leader.phone).slice(0, 30) }, day: clean(l.day), place: clean(l.place),
     members: (l.members || []).map((m) => ({ id: String(m.id || (l.id + '-' + nk(m.firstName + m.lastName))), n: clean(m.firstName), c: clean(m.lastName),
       age: m.age || age(m.birth), freq: m.neofita ? '' : (FREQ[norm(m.freq)] || '') })),
   }));
