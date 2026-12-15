@@ -80,7 +80,7 @@ dialog.kit-sheet.closing::backdrop{animation:kitFade .24s ease reverse both}
 .kit-btn.pri{background:var(--kit-ink);color:var(--kit-card)}
 .kit-btn.danger{background:#E0001B;color:#fff}
 .kit-msg{margin:0;padding:0 20px 4px;color:var(--kit-mute);font-size:16px;line-height:1.5;white-space:pre-line}
-.kit-pad{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;max-width:560px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--kit-card);border-radius:26px 26px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.16);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:kitUp .36s cubic-bezier(.22,1.2,.36,1) both}
+.kit-pad{position:fixed;inset:auto 0 0 0;width:auto;height:auto;border:0;overflow:visible;color:inherit;z-index:2147483000;max-width:560px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--kit-card);border-radius:26px 26px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.16);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:kitUp .36s cubic-bezier(.22,1.2,.36,1) both}
 .kit-pad.closing{animation:kitDown .2s ease-in both}
 .kit-pad .kit-k{height:54px;border:0;border-radius:16px;background:var(--kit-soft);color:var(--kit-ink);font:inherit;font-size:24px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 .kit-pad .kit-k.ok{grid-column:span 3;height:50px;border-radius:999px;background:var(--kit-ink);color:var(--kit-card);font-size:16px}
@@ -292,9 +292,13 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     p.className = 'kit-pad'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Tastierino numerico');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', dec ? sepCh : (inp.dataset.kitNeg ? '−' : ''), '0', '⌫'];
     p.innerHTML = keys.map((k) => k ? `<button type="button" tabindex="-1" class="kit-k ${k === '⌫' ? 'fn' : ''}" data-k="${k}" aria-label="${k === '⌫' ? 'Cancella' : k}">${k}</button>` : '<span></span>').join('') + '<button type="button" tabindex="-1" class="kit-k ok" data-k="ok">Fatto</button>';
-    const host = inp.closest('dialog') || document.body;
-    host.appendChild(p);
-    if (host.tagName === 'DIALOG') host.addEventListener('close', () => { if (pad_ === p) closePad(); else p.remove(); }, { once: true });
+    /* Il tastierino va nello strato più in alto della pagina (popover), sopra anche ai fogli:
+       dentro un foglio veniva ristretto e tagliato ai lati dal foglio stesso. */
+    const dlg = inp.closest('dialog');
+    const top = typeof p.showPopover === 'function';
+    (dlg || document.body).appendChild(p);
+    if (top) { p.setAttribute('popover', 'manual'); try { p.showPopover(); } catch (e) { /* resta nel foglio */ } }
+    if (dlg) dlg.addEventListener('close', () => { if (pad_ === p) closePad(); else p.remove(); }, { once: true });
     pad_ = p; padInp = inp; inp.classList.add('kit-on');
     const ph = p.offsetHeight || 300;
     const sc = inp.closest('dialog form, dialog .sh-b, dialog') || document.scrollingElement;
