@@ -588,6 +588,11 @@ html body .app a.card.tl-c{gap:6px;text-decoration:none;color:var(--ink);min-hei
 .tl-c b{font-size:17px;line-height:1.2;margin-top:auto}.tl-c small{font-size:12.5px;color:var(--mute)}
 .tl-n{position:absolute;top:14px;right:14px}
 .tl-b{display:flex;gap:8px;align-items:center;flex:none}
+.ag-dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.ag-dot.ok{background:#1E9E52;border-color:#1E9E52}
+html body .app .card.ag-done b{text-decoration:line-through;color:var(--mute)}
+.k-{--k:var(--ink)}
+html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
+.pt-page .top>div:first-child{flex:1;min-width:0}.pt-page .top h1{overflow-wrap:anywhere}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1127,7 +1132,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.6.1',APP_D='2026-12-15';
+const APP_V='2.7.0',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1497,22 +1502,25 @@ function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.fi
    Per te mostra i ruoli. Il ruolo apre una panoramica (descrizione e team), gli avvisi per quel team e gli strumenti.
    Gli strumenti (st_tools) li aggiungono solo Gian e i responsabili; ognuno ha il suo «Chi vede» (automatico = team del ruolo).
    Dati degli strumenti in st_items (card = id dello strumento), novità per utente in st_card_seen. */
-const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app (es. stanze del camp)',ic:'ne'},
- inserimenti:{t:'Nuovi inserimenti',d:'Pagina inserimenti con approvazione di Gian e Alessandra',ic:'team'},
- task:{t:'Cose da fare',d:'Lista di cose da realizzare, con scadenza ed evento',ic:'check2'},
- elenco:{t:'Elenco con contatti',d:'Voci con riferimento e telefono (es. servizi)',ic:'phone'},
- idee:{t:'Idee',d:'Idee collegabili a un evento, con cosa serve',ic:'wand'},
- calendario:{t:'Calendario',d:'Post, reel, storie e comunicazioni per giorno',ic:'cal'},
- comunicazioni:{t:'Comunicazioni',d:'Testi scritti e salvati',ic:'doc'},
- grafiche:{t:'Grafiche',d:'Cartelle per evento con le grafiche da fare',ic:'folder'}};
+const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app: incolli il link (es. stanze del camp)',ic:'ne'},
+ lista:{t:'Elenco',d:'Voci da spuntare: cose da fare, da portare, da raggiungere',ic:'check2'},
+ agenda:{t:'Calendario',d:'Scadenze e cose da fare, giorno per giorno',ic:'cal'},
+ contatti:{t:'Elenco di persone',d:'Persone con telefono e per cosa contattarle',ic:'phone'},
+ cartella:{t:'Cartella',d:'Raccoglie altri strumenti',ic:'folder'},
+ inserimenti:{t:'Nuovi inserimenti',d:'Pagina inserimenti con approvazione',ic:'team'},
+ task:{t:'Cose da fare',d:'',ic:'check2'},elenco:{t:'Elenco servizi',d:'',ic:'phone'},idee:{t:'Idee',d:'',ic:'wand'},
+ calendario:{t:'Calendario social',d:'',ic:'cal'},comunicazioni:{t:'Comunicazioni',d:'',ic:'doc'},grafiche:{t:'Grafiche',d:'',ic:'folder'}};
+const NEW_KINDS=['pagina','lista','agenda','contatti','cartella'];
+const KIND=()=>(ptCard(PTT)||{}).kind;
 const ACC_L={nessuno:'Non vede',vedi:'Vede',modifica:'Vede e modifica'};
 let PTT='';
 const PT=()=>S.pt||{tools:[],cards:{},alerts:[],manage:false};
 const ptCard=id=>PT().cards[id];
 const roleName=rid=>(GR().find(r=>r.id===rid)||{}).name||'';
 const MANAGE=()=>!!PT().manage;
-const toolsOf=rid=>PT().tools.filter(t=>t.roleId===rid);
-const ptN=id=>{const c=ptCard(id);if(!c)return 0;return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
+const toolsOf=rid=>PT().tools.filter(t=>t.roleId===rid&&!t.parent);
+const childrenOf=fid=>PT().tools.filter(t=>t.parent===fid);
+const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
 const roleN=rid=>toolsOf(rid).reduce((n,t)=>n+ptN(t.id),0);
 const ptRoles=()=>{const me=S.me.staffId,mine=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)).map(r=>r.id);
  return GR().filter(r=>MANAGE()||mine.includes(r.id)||toolsOf(r.id).length).sort((a,b)=>(mine.includes(b.id)-mine.includes(a.id)))};
@@ -1585,23 +1593,26 @@ function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();c
   <div class="rp-team">${team.length?team.map(p=>`<button type="button" class="rp-p" data-act="staffp" data-id="${esc(p)}">${av(p,40,isLead(p,rid)?'b':'')}<span class="x"><b>${esc(nome(p))}</b>${isLead(p,rid)?'<span class="ref">Referente</span>':''}</span></button>`).join(''):'<p class="m" style="margin:0">Nessuno nel team.</p>'}</div></div>
  ${teamAlerts(rid).map(alertCard).join('')}
  <h2 class="sec">${star(20,1.8)}Strumenti</h2>
- ${t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id);return `<a class="card tl-c" href="#perte-${esc(x.id)}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc([norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · '))}</small></a>`}).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Nessuno strumento per questo ruolo.</p></div>'}
+ ${toolGrid(t,'Nessuno strumento per questo ruolo.')}
  ${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(rid)}">${ic('plus',20,2)}<span>Aggiungi uno strumento</span></button>`:''}
  ${note}</div>${nav('t')}`}
 
+const toolGrid=(t,vuoto)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
+/* Cartella: altri strumenti dentro */
+function ptCartella(c){const man=MANAGE();return `${toolGrid(childrenOf(c.id),'Cartella vuota.')}${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(c.roleId)}" data-day="${esc(c.id)}">${ic('plus',20,2)}<span>Aggiungi uno strumento qui</span></button>`:''}`}
 /* Gestione strumenti (Gian e responsabili) */
-function toolSheet(id,rid){const x=id&&ptCard(id),nuovo=!x;
- const tipi=Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.t]));
+function toolSheet(id,rid,parent){const x=id&&ptCard(id),nuovo=!x;
+ const tipi=Object.fromEntries(NEW_KINDS.map(k=>[k,KINDS[k].t]));
  sheet(nuovo?'Nuovo strumento':'Strumento',`${nuovo?fld('Tipo',`<select name="kind">${opts(tipi,'pagina')}</select>`)+'<p class="m tl-kd" style="margin:-4px 0 0;font-size:13px">'+esc(KINDS.pagina.d)+'</p>':`<p class="m" style="margin:0">${esc((KINDS[x.kind]||{}).t||'')}</p>`}
-  ${inp('Nome','title',x?x.title:'','text','maxlength="80" placeholder="Es. Stanze Summer Camp"')}
+  ${inp('Nome','title',x?x.title:'','text','maxlength="80" placeholder="Es. Stanze Summer Camp, Scadenze camp, Fornitori"')}
   <div class="tl-url" ${nuovo||['pagina','inserimenti'].includes(x.kind)?'':'hidden'}>${inp('Link (con la chiave, se serve)','url',x?x.url:'','url','placeholder="https://…"')}<p class="m" style="margin:4px 0 0;font-size:13px">Il link lo vede solo chi può aprire lo strumento.</p></div>
   ${fld('Evento collegato (facoltativo)',`<select name="ev">${evOpts(x?x.ev:'')}</select>`)}`,
   async f=>{const v=k=>String(f.get(k)||'').trim();const kind=x?x.kind:v('kind');if(!v('title'))return 'Scrivi il nome.';
    const url=['pagina','inserimenti'].includes(kind)?v('url'):'';if(kind==='pagina'&&!url)return 'Incolla il link della pagina.';
-   const r=await rpc('staff_tool_save',{tool_id:x?x.id:'',role_id:x?x.roleId:rid,kind,title:v('title'),url,ev:v('ev')});await ptCarica(true);
+   const r=await rpc('staff_tool_save',{tool_id:x?x.id:'',role_id:x?x.roleId:rid,kind,title:v('title'),url,ev:v('ev'),parent:x?(x.parent||''):(parent||'')});await ptCarica(true);
    if(nuovo&&r&&r.id){location.hash='perte-'+r.id}else render();avviso(nuovo?'Strumento aggiunto':'Salvato')},
-  x?[{l:'Elimina strumento',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare lo strumento?',`«${x.title}» e tutto quello che contiene spariscono per tutti.`,async()=>{try{await rpc('staff_tool_del',{tool_id:x.id});await ptCarica(true);location.hash='perte-r-'+x.roleId}catch(e){errore(e)}}),0)}]:[]);
- const d=document.getElementById('dlg'),k=d.querySelector('[name=kind]');if(k)k.addEventListener('change',()=>{d.querySelector('.tl-kd').textContent=KINDS[k.value].d;d.querySelector('.tl-url').hidden=!['pagina','inserimenti'].includes(k.value)})}
+  x?[{l:'Elimina strumento',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare lo strumento?',`«${x.title}» e tutto quello che contiene${x.kind==='cartella'?', compresi gli strumenti nella cartella,':''} spariscono per tutti.`,async()=>{try{await rpc('staff_tool_del',{tool_id:x.id});await ptCarica(true);location.hash=x.parent?'perte-'+x.parent:'perte-r-'+x.roleId}catch(e){errore(e)}}),0)}]:[]);
+ const d=document.getElementById('dlg'),k=d.querySelector('[name=kind]');if(k)k.addEventListener('change',()=>{d.querySelector('.tl-kd').textContent=KINDS[k.value].d;d.querySelector('.tl-url').hidden=k.value!=='pagina'})}
 
 function accDefault(card,sid){const c=ptCard(card)||{};const inR=rid=>!!rid&&svc(sid).some(x=>x.roleId===rid);
  if(inR(c.roleId))return 'modifica';const g=GR().find(r=>/^graphic/i.test(norm(r.name)));if(c.kind==='calendario'&&g&&inR(g.id))return 'vedi';return 'nessuno'}
@@ -1619,8 +1630,9 @@ function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S
 function perteCard(id){const c=ptCard(id);if(!c)return perte();PTT=id;
  const man=MANAGE(),ed=c.access==='modifica',rn=roleName(c.roleId);
  ptVisto(id);
- const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,elenco:ptSvc,idee:ptCuore,calendario:ptSocial,comunicazioni:ptRed,grafiche:ptGfx}[c.kind];
- return `<div class="app pt-page">${back('perte-r-'+c.roleId,rn||'Per te')}
+ const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella}[c.kind];
+ const pf=c.parent&&ptCard(c.parent);
+ return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c.roleId,rn||'Per te')}
  <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1></div>${man?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
  ${body?body(c,ed):''}
  ${note}</div>${nav('t')}`}
@@ -1690,20 +1702,23 @@ function insSheet(id,qid){const x=id&&ptItems(PTT).find(i=>i.id===id),qq=qid&&AC
 /* Operatività: cose da realizzare */
 function ptOp(c,ed){const l=ptItems(PTT,'task'),open=l.filter(x=>!x.data.done).sort((a,b)=>String(a.data.due||'9').localeCompare(String(b.data.due||'9'))),done=l.filter(x=>x.data.done);
  const row=x=>{const d=x.data;return `<div class="todo ${d.done?'done':''} ${x.new?'is-new':''}"><label><input type="checkbox" data-act="op-t" data-id="${esc(x.id)}" ${d.done?'checked':''} ${ed?'':'disabled'}><span class="tx">${esc(d.title)}${d.due||d.ev?`<small class="m pt-sub">${[d.due?dayLbl(d.due):'',evName(d.ev)].filter(Boolean).map(esc).join(' · ')}</small>`:''}</span></label>${nuovoTag(x)}${ed?`<button class="icon-btn" data-act="op-ed" data-id="${esc(x.id)}" aria-label="Modifica">${ic('pen',16,1.8)}</button>`:''}</div>`};
- return `${ed?`<button class="card add-c" data-act="op-ed">${ic('plus',20,2)}<span>Aggiungi una cosa da fare</span></button>`:''}
+ return `${ed?`<button class="card add-c" data-act="op-ed">${ic('plus',20,2)}<span>${c.kind==='lista'?'Aggiungi una voce':'Aggiungi una cosa da fare'}</span></button>`:''}
  <div class="card" style="gap:0;padding-block:6px">${open.length?open.map(row).join(''):'<p class="m">Niente da fare in sospeso.</p>'}</div>
  ${done.length?`<h2 class="sec">Fatte <span class="m" style="font-weight:600">${done.length}</span></h2><div class="card" style="gap:0;padding-block:6px">${done.map(row).join('')}</div>`:''}`}
 function opSheet(id){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{};
- sheet(x?'Modifica':'Nuova cosa da fare',inp('Cosa','title',d.title,'text','maxlength="160"')+fld('Dettagli','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>')+inp('Entro il','due',d.due,'date')+fld('Evento',`<select name="ev">${evOpts(d.ev||'')}</select>`),
+ sheet(x?'Modifica':KIND()==='lista'?'Nuova voce':'Nuova cosa da fare',inp(KIND()==='lista'?'Voce':'Cosa','title',d.title,'text','maxlength="160"')+fld('Dettagli','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>')+inp('Entro il','due',d.due,'date')+fld('Evento',`<select name="ev">${evOpts(d.ev||'')}</select>`),
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi cosa c’è da fare.';await ptSalva(PTT,x&&x.id,'task',{...d,title:v('title'),note:v('note'),due:v('due'),ev:v('ev'),done:!!d.done})},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
 
 /* Servizi: elenco con riferimento da contattare */
 function ptSvc(c,ed){const l=ptItems(PTT,'svc');
- return `${ed?`<button class="card add-c" data-act="svc-ed">${ic('plus',20,2)}<span>Aggiungi un servizio</span></button>`:''}
+ return `${ed?`<button class="card add-c" data-act="svc-ed">${ic('plus',20,2)}<span>${c.kind==='contatti'?'Aggiungi una persona':'Aggiungi un servizio'}</span></button>`:''}
  ${l.length?l.map(x=>{const d=x.data;return `<div class="card svc-c ${x.new?'is-new':''}"><div class="svc-h"><span class="x"><b>${esc(d.title)}</b>${d.ref?`<small>${esc(d.ref)}</small>`:''}</span>${nuovoTag(x)}${ed?`<button class="icon-btn" data-act="svc-ed" data-id="${esc(x.id)}" aria-label="Modifica">${ic('pen',16,1.8)}</button>`:''}</div>
   ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}${d.tel?`<div class="svc-tel-w"><span class="svc-num">${esc(d.tel)}</span><a class="btn2 svc-tel" href="tel:${esc(d.tel.replace(/[^\d+]/g,''))}">${ic('phone',16,1.9)}Chiama</a></div>`:''}</div>`}).join(''):'<div class="card"><p class="m" style="margin:0">Nessun servizio ancora.</p></div>'}`}
 function svcSheet(id){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{};
+ if(KIND()==='contatti'){sheet(x?'Modifica persona':'Nuova persona',inp('Nome e cognome','title',d.title)+inp('Telefono','tel',d.tel,'tel')+fld('Per cosa contattarlo','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>'),
+  async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi il nome.';await ptSalva(PTT,x&&x.id,'svc',{title:v('title'),tel:v('tel'),note:v('note'),ref:''})},
+  x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[]);return}
  sheet(x?'Modifica servizio':'Nuovo servizio',inp('Servizio','title',d.title,'text','placeholder="Es. Service audio, Pullman, Catering"')+inp('Riferimento da contattare','ref',d.ref)+inp('Telefono','tel',d.tel,'tel')+fld('Note','<textarea name="note" rows="3">'+esc(d.note||'')+'</textarea>'),
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi il nome del servizio.';await ptSalva(PTT,x&&x.id,'svc',{title:v('title'),ref:v('ref'),tel:v('tel'),note:v('note')})},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare il servizio?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
@@ -1729,19 +1744,19 @@ function ptSocial(c,ed){const l=ptItems(PTT,'soc'),t=today(),m=sel.ptm||iso(new 
   return `<button type="button" class="sc-d ${ds===iso(t)?'today':''} ${ds===dsel?'on':''}" data-act="soc-d" data-id="${ds}" aria-label="${i+1} ${MESI[mo]}${k.length?', '+k.length+' in programma':''}"><b>${i+1}</b>${k.length?`<i>${k.slice(0,3).map(x=>`<em class="k-${esc(x.data.type)}${x.data.done?' ok':''}"></em>`).join('')}</i>`:''}</button>`}));
  const day=(byD[dsel]||[]).sort((a,b)=>String(a.data.time).localeCompare(String(b.data.time)));
  const prossimi=l.filter(x=>x.data.date>=iso(t)&&!x.data.done).sort((a,b)=>(a.data.date+a.data.time).localeCompare(b.data.date+b.data.time)).slice(0,8);
- const row=x=>{const d=x.data;return `<button type="button" class="card soc-c ${x.new?'is-new':''}" data-act="soc-ed" data-id="${esc(x.id)}" data-day="${esc(d.date)}"><span class="soc-k k-${esc(d.type)}">${esc(SOC[d.type]||'Post')}</span><span class="x"><b>${esc(d.title)}</b><small>${esc([dayLbl(d.date),d.time,d.done?'Pubblicato':''].filter(Boolean).join(' · '))}</small></span>${nuovoTag(x)}</button>`};
+ const gen=c.kind==='agenda';const row=x=>{const d=x.data;return `<button type="button" class="card soc-c ${x.new?'is-new':''} ${gen&&d.done?'ag-done':''}" data-act="soc-ed" data-id="${esc(x.id)}" data-day="${esc(d.date)}">${gen?`<span class="ag-dot ${d.done?'ok':''}"></span>`:`<span class="soc-k k-${esc(d.type)}">${esc(SOC[d.type]||'Post')}</span>`}<span class="x"><b>${esc(d.title)}</b><small>${esc([dayLbl(d.date),d.time,d.done?(gen?'Fatto':'Pubblicato'):''].filter(Boolean).join(' · '))}</small></span>${nuovoTag(x)}</button>`};
  return `<div class="card sc"><div class="sc-h"><button class="icon-btn" data-act="soc-m" data-id="-1" aria-label="Mese prima">${ic('back',18,2)}</button><b>${cap(MESI[mo])} ${y}</b><button class="icon-btn" data-act="soc-m" data-id="1" aria-label="Mese dopo">${ic('chev2',18,2)}</button></div>
  <div class="sc-g"><small>L</small><small>M</small><small>M</small><small>G</small><small>V</small><small>S</small><small>D</small>${cells.join('')}</div>
- <div class="sc-leg">${Object.entries(SOC).map(([k,v])=>`<span><em class="k-${k}"></em>${v}</span>`).join('')}</div></div>
+ ${gen?'':`<div class="sc-leg">${Object.entries(SOC).map(([k,v])=>`<span><em class="k-${k}"></em>${v}</span>`).join('')}</div>`}</div>
  <h2 class="sec">${cap(GG[pd(dsel).getDay()])} ${pd(dsel).getDate()} ${MESI[pd(dsel).getMonth()]}</h2>
  ${day.length?day.map(row).join(''):'<div class="card"><p class="m" style="margin:0">Niente in programma.</p></div>'}
- ${ed?`<button class="card add-c" data-act="soc-ed" data-day="${dsel}">${ic('plus',20,2)}<span>Programma in questo giorno</span></button>`:''}
+ ${ed?`<button class="card add-c" data-act="soc-ed" data-day="${dsel}">${ic('plus',20,2)}<span>${gen?'Aggiungi in questo giorno':'Programma in questo giorno'}</span></button>`:''}
  ${prossimi.length?`<h2 class="sec">In arrivo</h2>${prossimi.map(row).join('')}`:''}`}
-function socSheet(id,day){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{date:day||iso(today()),type:'post'},ed=ptCard(PTT).access==='modifica';
- if(!ed){sheet(d.title||'Contenuto',`<p class="m" style="margin:0">${esc(SOC[d.type]||'')} · ${esc(dayLbl(d.date))}${d.time?' · '+esc(d.time):''}${d.done?' · Pubblicato':''}</p>${d.note?`<p style="margin:0;white-space:pre-line">${esc(d.note)}</p>`:''}`,null,[{l:'Chiudi',fn:()=>{}}]);return}
- sheet(x?'Modifica':'Nuovo contenuto',fld('Tipo',`<select name="type">${opts(SOC,d.type||'post')}</select>`)+inp('Titolo','title',d.title,'text','maxlength="120"')+`<div class="two-f">${inp('Giorno','date',d.date,'date')}${inp('Ora','time',d.time,'time')}</div>`+fld('Testo o note per la grafica','<textarea name="note" rows="4">'+esc(d.note||'')+'</textarea>')+`<label class="chk"><input type="checkbox" name="done" ${d.done?'checked':''}> Pubblicato</label>`,
+function socSheet(id,day){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{date:day||iso(today()),type:'post'},ed=ptCard(PTT).access==='modifica',gen=KIND()==='agenda';
+ if(!ed){sheet(d.title||'Contenuto',`<p class="m" style="margin:0">${gen?'':esc(SOC[d.type]||'')+' · '}${esc(dayLbl(d.date))}${d.time?' · '+esc(d.time):''}${d.done?' · Pubblicato':''}</p>${d.note?`<p style="margin:0;white-space:pre-line">${esc(d.note)}</p>`:''}`,null,[{l:'Chiudi',fn:()=>{}}]);return}
+ sheet(x?'Modifica':gen?'Nuova voce':'Nuovo contenuto',(gen?'':fld('Tipo',`<select name="type">${opts(SOC,d.type||'post')}</select>`))+inp(gen?'Cosa':'Titolo','title',d.title,'text','maxlength="120" placeholder="'+(gen?'Es. Scadenza iscrizioni, Chiamare il pullman':'')+'"')+`<div class="two-f">${inp('Giorno','date',d.date,'date')}${inp('Ora','time',d.time,'time')}</div>`+fld(gen?'Note':'Testo o note per la grafica','<textarea name="note" rows="4">'+esc(d.note||'')+'</textarea>')+`<label class="chk"><input type="checkbox" name="done" ${d.done?'checked':''}> ${gen?'Fatto':'Pubblicato'}</label>`,
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('title'))return 'Scrivi un titolo.';if(!v('date'))return 'Scegli il giorno.';sel.ptd=v('date');
-   await ptSalva(PTT,x&&x.id,'soc',{type:v('type'),title:v('title'),date:v('date'),time:v('time'),note:v('note'),done:!!f.get('done')})},
+   await ptSalva(PTT,x&&x.id,'soc',{type:gen?'':v('type'),title:v('title'),date:v('date'),time:v('time'),note:v('note'),done:!!f.get('done')})},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
 
 /* Redazione: comunicazioni scritte e salvate */
@@ -1774,7 +1789,7 @@ function gfxSheet(id,folder){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.d
 async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap(c=>c.items||[]).find(x=>x.id===id);
  const flip=async(card,kind,f)=>{if(!it)return;const d={...it.data};f(d);it.data=d;render();try{await ptSalva(card,it.id,kind,d)}catch(x){errore(x);ptCarica()}};
  if(act==='pt-cfg')return cfgSheet(id);
- if(act==='tool-new')return toolSheet('',id);
+ if(act==='tool-new')return toolSheet('',id,b.dataset.day||'');
  if(act==='tool-ed')return toolSheet(id);
  if(act==='al-new')return alertSheet();
  if(act==='al-del')return conferma('Eliminare l’avviso?','Sparisce per tutti quelli che lo hanno ricevuto.',async()=>{try{await rpc('staff_owner_alert_del',{alert_id:+id});await ptCarica()}catch(x){errore(x)}});
