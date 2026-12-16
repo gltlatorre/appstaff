@@ -650,6 +650,7 @@ html.night #splash .sp-bar{background:rgba(255,255,255,.12)}
 <script src="/kit.js"></script>
 <script src="/push.js"></script>
 <script src="/stanze.js"></script>
+<script src="/inserimenti.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <main id="app"></main>
 <script>
@@ -1167,7 +1168,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.10.0',APP_D='2026-12-15';
+const APP_V='2.11.0',APP_D='2026-12-16';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1594,7 +1595,7 @@ let ptLast=0,ptBusy=false;
 async function ptAggiorna(force){if(ptBusy||!S||!sb||(!force&&Date.now()-ptLast<4000))return;ptBusy=true;
  try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[])+((S.pt||{}).notifN||0);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
   const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts)+(S.pt.notifN||0);
-  if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame')&&!document.getElementById('stz-main'))render()}catch(e){}ptBusy=false}
+  if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame')&&!document.getElementById('stz-main')&&!document.getElementById('gl-host'))render()}catch(e){}ptBusy=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptAggiorna(true)});
 setInterval(()=>{const h=location.hash;if(document.visibilityState==='visible'&&(h.startsWith('#perte')||h===''||h==='#'||h==='#home'))ptAggiorna(true)},30000);
 async function ptCarica(quiet){if(!sb)return;try{ptApplica(await rpc('staff_perte2'));if(!quiet)render()}catch(x){if(!quiet)errore(x)}}
@@ -1725,21 +1726,20 @@ async function accCarica(force){if(accBusy||(!force&&ACCD&&Date.now()-ACCD.t<600
 async function accPost(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch('/api/acc',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({ok:false}));if(!j.ok)throw new Error(j.err||'Non riuscito');if(j.labs)ACCD={t:Date.now(),labs:j.labs,queue:j.queue||[]};return j}
 const labNome=id=>((ACCD&&ACCD.labs.find(l=>l.id===id))||{}).name||'';
-/* La pagina degli inserimenti (gracelab, con la chiave) vive dentro la sezione: lì Jonathan e Cristiana scelgono il Grace Lab
-   e premono «Manda in approvazione»; la pagina manda la proposta qui (postMessage) e l'app la salva in attesa. */
-const GL_ORIGIN='https://gltlatorre.github.io';
+/* Grace Lab e inserimenti: la pagina dei siti Grace Lab è una sezione dell'app (inserimenti.js, generato da tools/build_ins.py)
+   con la sua grafica. Jonathan e Cristiana scelgono il Grace Lab e premono «Manda in approvazione»: la proposta resta qui in attesa
+   finché Gian o Alessandra la approvano. La chiave del censimento sta nel link dello strumento (#k=…). */
 const accPend=()=>ptItems(PTT,'ins').filter(x=>x.data.queueId&&x.data.stato!=='ok').map(x=>x.data.queueId);
-function glFrame(){return document.querySelector('iframe.gl-frame')}
-addEventListener('message',async ev=>{const f=glFrame();if(ev.origin!==GL_ORIGIN||!f||ev.source!==f.contentWindow||!ev.data)return;const m=ev.data;
- if(m.type==='gl-ready')f.contentWindow.postMessage({type:'gl-pending',ids:accPend()},GL_ORIGIN);
- if(m.type==='gl-propose'){const x=m.member||{},t=(v,n)=>String(v==null?'':v).trim().slice(0,n||80);
-  const d={nome:t(x.firstName),cognome:t(x.lastName),sesso:['F','M'].includes(x.sex)?x.sex:'',nascita:t(x.birth,10),tel:t(x.phone,30),giorno:t(x.day,40),neofita:!!x.neofita,freq:x.neofita?'':t(x.freq,20),
-   labId:t(x.labId,200),labName:t(m.labName),queueId:t(x.queueId,40),note:t(x.note,300),stato:'attesa'};
-  try{if(!d.nome||!d.cognome||!d.labId)throw new Error('Mancano nome, cognome o Grace Lab.');
-   await rpc('staff_item_save',{card:PTT,item_id:'',kind:'ins',data:d});await ptCarica(true);
-   f.contentWindow.postMessage({type:'gl-propose-res',ok:true},GL_ORIGIN);f.contentWindow.postMessage({type:'gl-pending',ids:accPend()},GL_ORIGIN);
-   const n=document.querySelector('[data-act=ins-tab][data-id=app] .bdg');avviso('Mandato in approvazione')}
-  catch(e){f.contentWindow.postMessage({type:'gl-propose-res',ok:false,err:e.message||'Invio non riuscito'},GL_ORIGIN)}}});
+window.GLPropose=async(x,labName)=>{x=x||{};const t=(v,n)=>String(v==null?'':v).trim().slice(0,n||80);
+ const d={nome:t(x.firstName),cognome:t(x.lastName),sesso:['F','M'].includes(x.sex)?x.sex:'',nascita:t(x.birth,10),tel:t(x.phone,30),giorno:t(x.day,40),neofita:!!x.neofita,freq:x.neofita?'':t(x.freq,20),
+  labId:t(x.labId,200),labName:t(labName),queueId:t(x.queueId,40),note:t(x.note,300),stato:'attesa'};
+ if(!d.nome||!d.cognome||!d.labId)throw new Error('Mancano nome, cognome o Grace Lab.');
+ await rpc('staff_item_save',{card:PTT,item_id:'',kind:'ins',data:d});await ptCarica(true);
+ if(window.GLSetPending)GLSetPending(accPend());avviso('Mandato in approvazione')};
+function glMonta(c){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+ if(!k)return '<div class="card"><p class="m" style="margin:0">Manca il collegamento al censimento: aggiungi il link della pagina inserimenti con la matita in alto.</p></div>';
+ setTimeout(()=>{const h=document.getElementById('gl-host');if(h&&window.GLMount)GLMount(h,{key:decodeURIComponent(k),pending:accPend()})},0);
+ return '<div id="gl-host"></div>'}
 function ptAcc(c,ed){const appr=APPR(),tab=sel.accTab||'gl';
  const eta=d=>d?Math.floor((today()-pd(d))/315576e5)+' anni':'';
  const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><div class="ins-h"><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</div>
@@ -1750,7 +1750,7 @@ function ptAcc(c,ed){const appr=APPR(),tab=sel.accTab||'gl';
  const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),sos=ptIns('sospeso');
  if(tab==='app'&&appr)accCarica();
  return `<div class="seg acc-seg" role="tablist"><button type="button" role="tab" data-act="ins-tab" data-id="gl" aria-selected="${tab==='gl'}">Grace Lab e inserimenti</button><button type="button" role="tab" data-act="ins-tab" data-id="app" aria-selected="${tab==='app'}">Approvazioni${att.length?` <span class="bdg">${att.length}</span>`:''}</button></div>
- ${tab==='gl'?(c.url?`<div class="pt-frame-w"><iframe class="pt-frame gl-frame" src="${esc(c.url)}" title="Grace Lab e inserimenti"></iframe></div>`:'<div class="card"><p class="m" style="margin:0">La pagina degli inserimenti non è collegata.</p></div>')
+ ${tab==='gl'?glMonta(c)
  :`<h2 class="sec">In attesa di approvazione${att.length?` <span class="m" style="font-weight:600">${att.length}</span>`:''}</h2>
  ${att.length?att.slice().reverse().map(row).join(''):`<div class="card"><p class="m" style="margin:0">${appr?'Niente da approvare.':'Niente in attesa.'}</p></div>`}
  ${sos.length?`<h2 class="sec">Messi in attesa</h2>${sos.slice().reverse().map(row).join('')}`:''}
