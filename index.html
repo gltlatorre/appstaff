@@ -1364,7 +1364,7 @@ const ioDovuto=()=>!!S.res.mine.lab&&!fattoQuestoMese();
 const chiaveDa=id=>String(id).startsWith('man-')?'man:'+String(id).slice(4):'lab:'+id;
 const rottaDi=k=>'#res-lab-'+(k.startsWith('man:')?'man-'+k.slice(4):k.slice(4));
 const leaderOf=id=>S.res.admin?S.res.leaders[chiaveDa(id)]:S.res.assigned.find(a=>a.key===chiaveDa(id));
-const targetOf=key=>S.res.admin?(key.startsWith('s:')?(n=>n&&{name:nome(n.id),lab:n.lab,reports:n.reports})(S.res.staff.find(x=>'s:'+x.id===key)):S.res.leaders[key]):key==='me'?{name:nome(S.me.staffId),lab:S.res.mine.lab,reports:S.res.mine.reports}:S.res.assigned.find(a=>a.key===key);
+const targetOf=key=>S.res.admin?(key.startsWith('s:')?(n=>n&&{name:nome(n.id),lab:n.lab,reports:n.reports,staff:true})(S.res.staff.find(x=>'s:'+x.id===key)):S.res.leaders[key]):key==='me'?{name:nome(S.me.staffId),lab:S.res.mine.lab,reports:S.res.mine.reports}:S.res.assigned.find(a=>a.key===key);
 const sigOf=(key,mid)=>S.res.signals.filter(x=>x.key===key&&x.member===mid);
 const rdate=r=>{const d=pd(r.date);return `<span class="rdate"><b>${d.getDate()}</b><span>${MESI[d.getMonth()].slice(0,3)}</span></span>`};
 const repList=(key,l)=>l.length?`<div class="card" style="gap:0;padding-block:6px">${l.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).map(r=>`<button class="rrow" data-act="resOpen" data-id="${esc(key)}" data-r="${esc(r.id)}">${rdate(r)}<span class="x">${r.short?esc(r.short):r.audioUrl||r.audioId?(r.long?esc(r.long.slice(0,70)+'…'):'<i class="pend">Nota audio · da trascrivere</i>'):esc(r.long.slice(0,70)+(r.long.length>70?'…':''))}<small>${r.audioUrl||r.audioId?`${ic('mic',12,2)} nota audio${r.dur?' · '+durTxt(r.dur):''}`:esc(pd(r.date).getFullYear())}</small></span>${ic('chev2',16,2)}</button>`).join('')}</div>`:'<div class="card"><p class="m" style="margin:0">Ancora nessun resoconto.</p></div>';
@@ -1404,7 +1404,8 @@ function resLeader(id){const a=leaderOf(id);if(!a)return ADM()?resAdmin():resAss
  ${note}</div>${nav('s')}`}
 
 /* ===== Resoconti per Gian e Alessandra: la Struttura come in App Gian ===== */
-const statoDi=t=>{if(!t||!t.lab)return 'na';const d=today(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;return t.reports.some(r=>String(r.date).slice(0,7)===k)?'ok':S.pt&&S.pt.resMute===k?'muted':'due'};
+/* Con l'azzeramento (solo Gian) i responsabili fuori dallo staff senza resoconto del mese non mostrano icone; lo staff resta sempre rosso o verde */
+const statoDi=t=>{const d=today(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,mute=!!(t&&!t.staff&&S.pt&&S.pt.resMute===k);if(!t||!t.lab)return mute?'muted':'na';return t.reports.some(r=>String(r.date).slice(0,7)===k)?'ok':mute?'muted':'due'};
 const meseK=()=>{const d=today();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
 const resMuted=()=>!!(S.pt&&S.pt.resMute===meseK());
 const stIco=st=>st==='ok'?`<span class="st ok" title="Resoconto di ${meseDi(today())} fatto" aria-label="Resoconto del mese fatto">${ic('check2',13,3)}</span>`:st==='due'?`<span class="st due" title="Manca il resoconto di ${meseDi(today())}" aria-label="Manca il resoconto del mese">!</span>`:st==='muted'?'':'<span class="st na" title="Senza Grace Lab" aria-label="Senza Grace Lab"></span>';
@@ -1915,14 +1916,15 @@ function notifPagina(){if(NTF&&Date.now()-ntfT>8000)setTimeout(ntfCarica,0);if(!
  ${l.length?gruppi.map(g=>`<h2 class="sec">${esc(g.g)}</h2><div class="card ntf-l">${g.l.map(x=>`<button type="button" class="ntf-r ${x.read?'':'un'}" data-act="ntf-o" data-id="${esc(String(x.id))}"><span class="ntf-d" aria-hidden="true"></span><span class="ntf-x"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:''}<small class="m">${esc(ntfOra(x.at))}${x.read?'':' · da leggere'}</small></span>${x.url?arr:''}</button>`).join('')}</div>`).join('')
   :`<div class="card"><p style="margin:0;font-weight:700">Nessuna notifica</p><p class="m" style="margin:4px 0 0">Qui trovi avvisi, richieste, nuovi ruoli e tutto quello che ti riguarda.</p></div>`}
  <p class="m" style="font-size:13px;text-align:center;margin:4px 0 0">Le notifiche restano qui per 60 giorni.</p></div>`}
-const resMancanti=()=>{const R=S.res;return R.staff.map(n=>'s:'+n.id).concat(Object.keys(R.leaders)).filter(k=>{const t=targetOf(k);return t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===meseK())}).length};
-function btnAzzera(){if(!OWN())return '';const n=resMancanti(),m=resMuted();if(!n&&!m)return '';
+const resMancanti=()=>{const R=S.res;return Object.keys(R.leaders).filter(k=>{const t=targetOf(k);return t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===meseK())}).length};
+function btnAzzera(){if(!OWN())return '';const n=resMancanti(),m=resMuted();if(!n&&!m)return '';/* conta solo i responsabili: lo staff non si azzera */
  return `<button class="icon-btn az-b ${m?'on':''}" data-act="${m?'resmute-off':'resmute-on'}" aria-label="${m?'Segnali azzerati: tocca per ripristinarli':'Azzera i segnali dei resoconti mancanti'}" title="${m?'Ripristina i segnali':'Azzera i segnali'}">${ic('reset',20,2)}</button>`}
 /* Solo Gian: i resoconti mancanti del mese diventano grigi fino al 1 del mese dopo (la prossima scadenza), poi si torna al rosso */
 async function resMuteAz(act){const go=async mute=>{try{const j=await rpc('staff_owner_res_mute',{mute});S.pt.resMute=j.resMute||'';render();avviso(mute?'Segnali azzerati fino al 1 '+meseDi(prossimo1()):'Segnali ripristinati')}catch(x){errore(x)}};
- const n=resMancanti(),q=n===1?'Manca ancora 1 resoconto':`Mancano ancora ${n} resoconti`;
- if(act==='resmute-off')return conferma('Ripristinare i segnali?',`${q} di ${meseDi(today())}: tornano i punti esclamativi rossi.`,()=>go(false),'Ripristina');
- conferma('Azzerare i segnali?',`${q} di ${meseDi(today())}. I punti esclamativi rossi spariscono fino al 1 ${meseDi(prossimo1())}: da quel giorno torna il rosso o il verde per il nuovo mese.`,()=>go(true),'Azzera')}
+ const n=resMancanti(),ns=S.res.staff.filter(x=>x.lab&&!x.reports.some(r=>String(r.date).slice(0,7)===meseK())).length,tot=n+ns,mese=meseDi(today()),
+  q=`${tot===1?'Manca ancora 1 resoconto':`Mancano ancora ${tot} resoconti`} di ${mese}: ${n} ${n===1?'di un responsabile':'di responsabili'} e ${ns} dello staff.`;
+ if(act==='resmute-off')return conferma('Ripristinare i segnali?',`${q} Tornano i punti esclamativi rossi anche per i responsabili.`,()=>go(false),'Ripristina');
+ conferma('Azzerare i segnali?',`${q} Per i responsabili il punto esclamativo rosso sparisce fino al 1 ${meseDi(prossimo1())}; lo staff resta sempre rosso o verde. Dal 1 ${meseDi(prossimo1())} torna il rosso o il verde per tutti.`,()=>go(true),'Azzera')}
 
 async function ntfAzione(act,id){
  if(act==='ntf-all'){NTF&&NTF.forEach(x=>x.read=true);if(S.pt)S.pt.notifN=0;render();try{await rpc('staff_notifs_read',{nid:null})}catch(x){errore(x)}return}
