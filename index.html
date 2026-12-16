@@ -225,10 +225,12 @@ body[data-g] nav.tab{z-index:40}
    A = Griglia fedele (piatto, sezioni con riga nera, card evento a contorno)
    B = Contorni (ogni blocco con bordo nero sottile)
    C = Pieno (riquadri grigi, blocchi chiave neri) */
-body[data-g]{--bg:#FFFFFF;--card:#FFFFFF;--ink:#0A0A0A;--mute:#86868B;--line:#E8E8EA;--solid:#0A0A0A;--onsolid:#FFFFFF;--av:#EDEDF0;--trk:#F0F0F0;--seg:#C9C9CE;--soft:#F4F4F5;--r:18px;--ls:-2px;color-scheme:light;font-family:'Inter Tight','Inter','Helvetica Neue',Arial,sans-serif;letter-spacing:-.1px}
+body[data-g]{--bg:#FFFFFF;--card:#FFFFFF;--ink:#0A0A0A;--mute:#86868B;--line:#E8E8EA;--solid:#0A0A0A;--onsolid:#FFFFFF;--av:#EDEDF0;--trk:#F0F0F0;--seg:#C9C9CE;--soft:#F4F4F5;--r:18px;--ls:-2px;color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.1px}
 body[data-g] button,body[data-g] input,body[data-g] select,body[data-g] textarea{font-family:inherit}
 body[data-g] .logo,body[data-g] .logo-s{filter:none}
 body[data-g] .app{gap:16px;padding-bottom:130px}
+/* 2.13: testi col carattere di sistema (San Francisco su iPhone), titoli grandi in Inter Tight */
+body[data-g] h1,body[data-g] .big,body[data-g] .pt-t,body[data-g] .ev .d b,body[data-g] nav.tab a .nl,body[data-g] .login h1{font-family:'Inter Tight','Inter','Helvetica Neue',Arial,sans-serif}
 body[data-g] h1{font-size:46px;line-height:44px;font-weight:800;letter-spacing:-2.2px}
 body[data-g] h1::after{content:'';display:block;width:44px;height:5px;margin-top:12px;border-radius:3px;background:var(--red)}
 body[data-g] .login h1{font-size:42px;line-height:42px}
