@@ -491,7 +491,7 @@ html.night body .limits-note{color:#E3B341}
 html body .app a.card.pt-c{gap:4px;text-decoration:none;color:var(--ink)}
 .pt-c .lab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
 .pt-c .lab .arr{margin-left:auto}.pt-c .bdg{margin-left:2px}
-.pt-s{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFC21A;color:#0A0A0A}
+.pt-s{display:grid;place-items:center;width:auto;height:auto;background:none;color:#F2A900}
 .pt-t{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.15;margin-top:4px}
 .pt-c p{margin:0;font-size:15px}
 .pt-c.tbd{opacity:.6}
@@ -1171,7 +1171,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.12.1',APP_D='2026-12-16';
+const APP_V='2.12.2',APP_D='2026-12-16';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1650,7 +1650,7 @@ function perte(){const l=ptRoles(),me=S.me.staffId;
  return `<div class="app"><div class="top"><h1>Per te</h1></div>
  ${MANAGE()?'<p class="m" style="margin:-6px 2px 4px">Vedi tutti i ruoli. Dentro ogni ruolo aggiungi gli strumenti e decidi chi li vede.</p>':''}
  ${l.length?`<div class="pt-list">${l.map(r=>{const t=toolsOf(r.id),n=roleN(r.id),mio=svc(me).some(x=>x.roleId===r.id);
-  return `<a class="card pt-c" href="#perte-r-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(16,2)}</span>${mio?(isLead(me,r.id)?'Referente':'Il tuo ruolo'):'Ruolo'}${n?nb(n):''}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${t.length?esc(t.map(x=>x.title).join(' · ')):'Nessuno strumento ancora'}</p></a>`}).join('')}</div>`
+  return `<a class="card pt-c" href="#perte-r-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(20,2)}</span>${mio?(isLead(me,r.id)?'Referente':'Il tuo ruolo'):'Ruolo'}${n?nb(n):''}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${t.length?esc(t.map(x=>x.title).join(' · ')):'Nessuno strumento ancora'}</p></a>`}).join('')}</div>`
  :'<div class="card"><p class="m" style="margin:0">Per ora non hai ruoli con strumenti. Quando Gian te ne assegna uno, qui trovi tutto per svolgerlo.</p></div>'}
  ${note}</div>${nav('t')}`}
 
