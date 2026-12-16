@@ -89,8 +89,8 @@ a = js.index("function render(){"); b = js.index("$('#main').addEventListener('c
 js = js[:a] + r"""function render(){
   const r=document.getElementById('stz-main');if(!r)return;
   const tabs=`<div class="stz-top"><div class="stz-tabs" role="tablist">${[['iscritti','Iscritti','users',iscritti.length],['pref','Preferenze','heart',prefs.length],['stanze','Stanze','bed',stanze.length]].map(([k,l,i,n])=>`<button type="button" role="tab" aria-selected="${view===k}" data-v="${k}" class="${view===k?'on':''}" title="${l}" aria-label="${l}">${ic(i)}${loaded?`<span>${n}</span>`:''}</button>`).join('')}</div><span class="stz-sync" id="stz-sync"></span></div>`;
-  if(!loaded){r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
-  r.innerHTML=tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>';
+  if(!loaded){lastHTML='';r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
+  paint(r,tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>');
   r.querySelectorAll('select').forEach(s=>{s.classList.add('kit-skip');if(RO&&(s.matches('.rsel,.selroom')))s.disabled=true;});
   if(RO)r.querySelectorAll('input.selm').forEach(c=>c.disabled=true);
   status();
@@ -100,6 +100,7 @@ js = rep(js, "$('#main').addEventListener('click',e=>{\n  const t=e.target.close
          "document.addEventListener('click',e=>{\n  if(!e.target.closest('#stz-main'))return;\n  const t=e.target.closest('button,[data-open],[data-scheda]');if(!t)return;const d=t.dataset;\n  if(d.v){view=d.v;return render();}\n  if(RO&&!(d.pf!==undefined||d.open||d.sort||d.col||d.scheda||d.tog||d.fclear))return;")
 js = rep(js, "$('#main').addEventListener('change',e=>{\n  const t=e.target,d=t.dataset;",
          "document.addEventListener('change',e=>{\n  if(!e.target.closest('#stz-main'))return;\n  const t=e.target,d=t.dataset;\n  if(RO&&d.ass)return;")
+js = rep(js, "a.closest('#main')", "a.closest('#stz-main')")
 js = rep(js, "$('#main').addEventListener('input',e=>{", "document.addEventListener('input',e=>{if(!e.target.closest('#stz-main'))return;")
 a = js.index("render();refresh(true);")
 js = js[:a] + """/* lo strumento dell'app monta il pannello in #stz-main; i dati restano in memoria tra un'apertura e l'altra */

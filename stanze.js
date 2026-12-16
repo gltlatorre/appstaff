@@ -43,7 +43,13 @@ const ic=(k,title,cls='s')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none"
 const dot=(c,t)=>`<span class="dot d-${c}"${t?` title="${esc(t)}"`:''}></span>`;
 /* ---------- dati: arrivano dal foglio Google tramite lo script ---------- */
 const CAT={M:'Maschi',F:'Femmine',Famiglia:'Famiglie'};
-let ABB=[],iscritti=[],prefs=[],padiglioni=[],stanze=[],padid=0,loaded=false,loadError='',pending=0,lastSync=null;
+let ABB=[],iscritti=[],prefs=[],padiglioni=[],stanze=[],padid=0,loaded=false,loadError='',pending=0,lastSync=null,wseq=0,needRender=false;
+/* chiave di una persona, uguale a quella dello script */
+const pkey=(n,c)=>(String(n||'').trim()+'|'+String(c||'').trim()).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+/* ridisegna solo quando non stai scegliendo da un menu o scrivendo: altrimenti aspetta */
+function uiBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#stz-main')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName));}
+function softRender(){if(uiBusy()){needRender=true;return;}needRender=false;render();}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!uiBusy())softRender();},0));
 const ids={};let nextId=0;const idOf=k=>ids[k]||(ids[k]=++nextId); // id stabili tra un aggiornamento e l'altro
 const roomById=id=>stanze.find(s=>s.id===String(id));
 function applyData(d){
@@ -70,15 +76,16 @@ function badKey(err){if(String((err&&err.message)||err).indexOf('CHIAVE_NON_VALI
 const ACT={assign:a=>({list:a}),deletePref:a=>({uid:a}),saveStruttura:a=>({struttura:a})};
 /* La modifica è già visibile; poi arrivano dal foglio i dati aggiornati. */
 function server(fn,arg,okMsg){
-  pending++;status();
+  pending++;wseq++;status();
   api({action:fn,k:KEY,...ACT[fn](arg)})
-    .then(d=>{pending--;if(!pending){applyData(d);render();}status();if(okMsg)toast(okMsg);})
-    .catch(err=>{pending--;if(badKey(err))return;toast('Non salvato: '+((err&&err.message)||err));refresh(true);});
+    .then(d=>{pending--;if(!pending){applyData(d);softRender();}status();if(okMsg)toast(okMsg);})
+    .catch(err=>{pending--;status();if(badKey(err))return;toast('Non salvato: '+((err&&err.message)||err));refresh(true);});
 }
 function refresh(force){
   if(!KEY)return;
   if(!force&&(pending||editPad!==null||($('#stz-modal')&&$('#stz-modal').classList.contains('show'))||document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName||'')))return;
-  api().then(d=>{if(pending&&!force)return;applyData(d);render();status();})
+  const w=wseq;
+  api().then(d=>{if(pending||w!==wseq)return;applyData(d);softRender();status();})
     .catch(err=>{if(badKey(err))return;loadError=(err&&err.message)||String(err);if(!loaded)render();status();});
 }
 function status(){
@@ -227,7 +234,7 @@ function vStanze(){
     return `<section class="pav">
       <div class="pavh"><h2>${esc(pad.nome)}<span class="sx-dots">${pad.tipi.map(t=>dot(t,CAT[t])).join('')}</span></h2>
         <span class="sum ztab">${esc(toRanges(rs.map(s=>+s.id))||'—')} · ${oc}/${t}</span>
-        ${editing?'':`<button class="lnk w-only" data-edit="${pad.id}" title="Modifica padiglione" aria-label="Modifica padiglione">${ic('pen')}</button>`}</div>
+        ${editing?'':`<button type="button" class="sx-ib w-only" data-edit="${pad.id}" title="Modifica padiglione" aria-label="Modifica padiglione">${ic('pen')}</button>`}</div>
       ${editing?`<div class="zedit"><div class="zchips" style="margin-bottom:12px">${Object.keys(CAT).map(t=>`<button class="zchip${pad.tipi.includes(t)?' on':''}" data-pad="${pad.id}" data-t="${t}">${dot(t)}${CAT[t]}</button>`).join('')}</div><div class="row">
           <div class="fld"><label>Nome</label><input class="in" id="ep-nome" value="${esc(pad.nome)}" style="width:250px"></div>
           <div class="fld"><label>Stanze</label><input class="in" id="ep-stanze" value="${esc(toRanges(rs.map(s=>+s.id)))}" placeholder="es. 1-15 oppure 1-10, 12" style="width:220px"></div>
@@ -339,8 +346,9 @@ function schedaModal(p){
   if(!roOnly()){$('#sc-ed').onclick=()=>iscrittoModal(p);$('#sc-del').onclick=()=>eliminaIscritto(p);}
 }
 function eliminaIscritto(p){
+  if(inAttesa(p))return;
   if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;
-  salvaPassi([{action:'deleteIscritto',orig:{row:p.row,key:p.key}}],`${full(p)} eliminato`);
+  salvaPassi([{action:'deleteIscritto',orig:{row:p.row,key:p.key}}],`${full(p)} eliminato`,()=>{iscritti=iscritti.filter(x=>x!==p);});
 }
 
 /* ---------- render & eventi ---------- */
@@ -350,12 +358,17 @@ function chiudiModal(){if(!$('#stz-modal'))return;$('#stz-modal').classList.remo
 document.addEventListener('click',e=>{if(e.target.id==='stz-modal'||e.target.closest('#stz-modal [data-mclose]'))chiudiModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&($('#stz-modal')&&$('#stz-modal').classList.contains('show')))chiudiModal();});
 /* salva con il servizio dati; più passi uno dopo l'altro (es. aggiungi l'iscritto e poi abbinalo) */
-async function salvaPassi(passi,okMsg){
-  pending++;status();
-  try{let d;for(const p of passi)d=await api({k:KEY,...p});pending--;applyData(d);render();status();chiudiModal();toast(okMsg);}
-  catch(err){pending--;status();if(badKey(err))return chiudiModal();const e=$('#stz-mbox .zerr');if(e)e.textContent=(err&&err.message)||String(err);else toast('Non salvato: '+((err&&err.message)||err));
+async function salvaPassi(passi,okMsg,locale){
+  if(locale){locale();chiudiModal();render();}
+  pending++;wseq++;status();
+  try{let d;for(const p of passi)d=await api({k:KEY,...p});pending--;if(!pending){applyData(d);softRender();}status();if(!locale)chiudiModal();toast(okMsg);}
+  catch(err){pending--;status();if(badKey(err))return chiudiModal();
+    if(locale){toast('Non salvato: '+((err&&err.message)||err));return refresh(true);}
+    const e=$('#stz-mbox .zerr');if(e)e.textContent=(err&&err.message)||String(err);else toast('Non salvato: '+((err&&err.message)||err));
     const b=$('#stz-mbox [type=submit]');if(b)b.disabled=false;}
 }
+const abbLocale=(raw,nome,cognome)=>()=>{ABB=ABB.filter(a=>norm(a.scritto)!==norm(raw));if(nome||cognome)ABB.push({scritto:raw,key:pkey(nome,cognome)});};
+const inAttesa=p=>{if(p&&p.row==null){toast('Sto ancora salvando questo iscritto: riprova tra un attimo.');return true;}return false;};
 function abbinaModal(raw){
   const cur=ABB.find(a=>norm(a.scritto)===norm(raw)),q0=norm(raw);
   const lista=q=>{const n=norm(q);const L=iscritti.map(p=>({p,d:n?Math.min(lev(n,norm(full(p))),lev(n,norm(p.cognome+' '+p.nome)))-(norm(full(p)).includes(n)?50:0):0}))
@@ -368,11 +381,12 @@ function abbinaModal(raw){
     <div class="acts">${cur?'<button type="button" class="lnk red" id="abb-del">Togli abbinamento</button><span style="flex:1"></span>':''}<button type="button" class="lnk" id="abb-new">${ic('plus')} Non c’è: aggiungilo agli iscritti</button><button type="button" class="btn zghost" data-mclose>Annulla</button></div>`);
   $('#abb-q').oninput=e=>{$('#abb-l').innerHTML=lista(e.target.value);};
   $('#abb-l').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;const p=iscritti.find(x=>x.id===+b.dataset.pick);
-    salvaPassi([{action:'abbina',scritto:raw,nome:p.nome,cognome:p.cognome}],`«${raw}» abbinato a ${full(p)}`);};
-  if(cur)$('#abb-del').onclick=()=>salvaPassi([{action:'abbina',scritto:raw,nome:'',cognome:''}],'Abbinamento tolto');
+    salvaPassi([{action:'abbina',scritto:raw,nome:p.nome,cognome:p.cognome}],`«${raw}» abbinato a ${full(p)}`,abbLocale(raw,p.nome,p.cognome));};
+  if(cur)$('#abb-del').onclick=()=>salvaPassi([{action:'abbina',scritto:raw,nome:'',cognome:''}],'Abbinamento tolto',abbLocale(raw,'',''));
   $('#abb-new').onclick=()=>{const w=raw.trim().split(/\s+/);iscrittoModal(null,{nome:w[0]||'',cognome:w.slice(1).join(' ')},raw);};
 }
 function iscrittoModal(p,pre,abbinaA){
+  if(inAttesa(p))return;
   const v=p||{nome:'',cognome:'',sesso:'',eta:'',chiesa:'',citta:'',...(pre||{})};
   const opts=arr=>[...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it')).map(x=>`<option value="${esc(x)}">`).join('');
   modal(`<h2>${p?'Modifica iscritto':'Nuovo iscritto'}</h2>
@@ -395,17 +409,31 @@ function iscrittoModal(p,pre,abbinaA){
     const x={nome:g('nome'),cognome:g('cognome'),sesso:g('sesso'),eta:g('eta'),chiesa:g('chiesa'),citta:g('citta')};
     if(!x.nome||!x.cognome){err.textContent='Scrivi nome e cognome.';return;}
     if(!x.sesso){err.textContent='Scegli il sesso.';return;}
+    if(x.eta!==''&&!(+x.eta>=0&&+x.eta<=120)){err.textContent='Età non valida.';return;}
+    const k=pkey(x.nome,x.cognome);
+    if(iscritti.some(q=>q!==p&&q.key===k)){err.textContent='C\u2019è già un iscritto con questo nome e cognome.';return;}
     e.target.querySelector('[type=submit]').disabled=true;
     const passi=[{action:'saveIscritto',iscritto:x,orig:p?{row:p.row,key:p.key}:null}];
-    if(abbinaA&&norm(abbinaA)!==norm(x.nome+' '+x.cognome))passi.push({action:'abbina',scritto:abbinaA,nome:x.nome,cognome:x.cognome});
-    salvaPassi(passi,p?'Iscritto aggiornato':'Iscritto aggiunto');};
+    const abb=abbinaA&&norm(abbinaA)!==norm(x.nome+' '+x.cognome);
+    if(abb)passi.push({action:'abbina',scritto:abbinaA,nome:x.nome,cognome:x.cognome});
+    const y={...x,eta:x.eta===''?'':+x.eta,key:k};
+    salvaPassi(passi,p?'Iscritto aggiornato':'Iscritto aggiunto',()=>{
+      if(p)Object.assign(p,y);else iscritti.push({...y,row:null,stanza:null,id:idOf('P:'+k)});
+      if(abb)abbLocale(abbinaA,x.nome,x.cognome)();});};
 }
 
+let lastHTML='';
+function paint(el,html){
+  if(html===lastHTML&&el.childElementCount)return;
+  const tw=el.querySelector('.sx-tw'),sl=tw?tw.scrollLeft:0;
+  el.innerHTML=html;lastHTML=html;
+  const t2=el.querySelector('.sx-tw');if(t2&&sl)t2.scrollLeft=sl;
+}
 function render(){
   const r=document.getElementById('stz-main');if(!r)return;
   const tabs=`<div class="stz-top"><div class="stz-tabs" role="tablist">${[['iscritti','Iscritti','users',iscritti.length],['pref','Preferenze','heart',prefs.length],['stanze','Stanze','bed',stanze.length]].map(([k,l,i,n])=>`<button type="button" role="tab" aria-selected="${view===k}" data-v="${k}" class="${view===k?'on':''}" title="${l}" aria-label="${l}">${ic(i)}${loaded?`<span>${n}</span>`:''}</button>`).join('')}</div><span class="stz-sync" id="stz-sync"></span></div>`;
-  if(!loaded){r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
-  r.innerHTML=tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>';
+  if(!loaded){lastHTML='';r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
+  paint(r,tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>');
   r.querySelectorAll('select').forEach(s=>{s.classList.add('kit-skip');if(RO&&(s.matches('.rsel,.selroom')))s.disabled=true;});
   if(RO)r.querySelectorAll('input.selm').forEach(c=>c.disabled=true);
   status();
