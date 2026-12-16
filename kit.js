@@ -435,7 +435,15 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     }
     if (force) dir = force;
     if (nextHash === prevHash && !force) return;
-    pending = { dir, rect: dir === 'fwd' ? cardRect : null, old: document.querySelector(CFG.page), t: Date.now() };
+    /* cambio scheda dalla barra: la pagina scorre di lato nel verso della scheda toccata (opzione slideTabs) */
+    let sx = 0, old = document.querySelector(CFG.page), oldTop = 0;
+    if (dir === 'tab' && CFG.slideTabs && fromNav) {
+      const links = [...document.querySelectorAll('nav.tab a')], to = links.indexOf(lastEv.target.closest('a'));
+      const from = links.findIndex((l) => l.getAttribute('aria-current') === 'page' || l.classList.contains('on'));
+      if (to >= 0 && from >= 0 && to !== from) sx = to > from ? 1 : -1;
+      if (old) oldTop = old.getBoundingClientRect().top;
+    }
+    pending = { dir, sx, oldTop, rect: dir === 'fwd' ? cardRect : null, old, t: Date.now() };
     cardRect = null; prevHash = nextHash;
     if (navigator.vibrate && fromNav) try { navigator.vibrate(4); } catch (e) { /* niente */ }
   }
@@ -448,6 +456,20 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
       el.style.transformOrigin = `${ox}px ${oy}px`;
       const a = el.animate([{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.85,.25,1)' });
       a.onfinish = a.oncancel = () => { el.style.transformOrigin = ''; };
+      return;
+    }
+    if (p.dir === 'tab' && p.sx && el.animate) {
+      const E = 'cubic-bezier(.2,.8,.2,1)', D = 380;
+      if (p.old && !p.old.isConnected && el.parentNode) {
+        const o = p.old, r = el.getBoundingClientRect();
+        o.style.cssText += `;position:fixed;top:${p.oldTop}px;left:${r.left}px;width:${r.width}px;margin:0;pointer-events:none;z-index:0`;
+        el.parentNode.appendChild(o);
+        const ao = o.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-p.sx * 30}%)`, opacity: 0 }], { duration: D, easing: E, fill: 'forwards' });
+        ao.onfinish = ao.oncancel = () => o.remove();
+      }
+      el.style.position = 'relative'; el.style.zIndex = '1';
+      const a = el.animate([{ transform: `translateX(${p.sx * 100}%)` }, { transform: 'none' }], { duration: D, easing: E });
+      a.onfinish = a.oncancel = () => { el.style.position = ''; el.style.zIndex = ''; };
       return;
     }
     if (p.dir === 'fwd') { el.style.setProperty('--kit-dx', '26px'); }

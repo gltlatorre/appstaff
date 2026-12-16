@@ -23,7 +23,7 @@
    LAYOUT: colonna da telefono, griglia di card 2 colonne, barra in basso a pillola, schede dal basso per modificare */
 :root{--red:#E0001B;--bg:#09090A;--card:#161618;--ink:#F4F4F5;--mute:#8B8B92;--line:#242427;--solid:#F4F4F5;--onsolid:#09090A;--av:#2A2A2E;--trk:#2A2A2E;--seg:#4A4A50;--r:26px;--ls:-1.2px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 .app{max-width:560px;margin:0 auto;padding:20px 18px 120px;display:flex;flex-direction:column;gap:14px}
@@ -2089,7 +2089,7 @@ app.addEventListener('input',ev=>{const q=ev.target.closest&&ev.target.closest('
  app.querySelectorAll('.res-b').forEach(b=>{const own=!!t&&b.dataset.n.includes(t);let n=0;b.querySelectorAll('.res-l').forEach(l=>{const ok=!t||own||l.dataset.n.includes(t);l.hidden=!ok;if(ok&&l.dataset.n.includes(t))n++});
   const show=!t||own||n>0;b.hidden=!show;if(t&&show)tot++});
  app.querySelectorAll('.res-tree h2.sec,.res-tree .top-lv').forEach(h=>h.hidden=!!t);app.querySelector('.res-none').hidden=!t||tot>0});
-if(window.KIT)KIT.init({page:'#app>.app',accent:'#E0001B'});
+if(window.KIT)KIT.init({page:'#app>.app',accent:'#E0001B',slideTabs:true});
 setTimeout(()=>{if(document.getElementById('splash'))nascondiSplash()},12000);
 function route(){const h=location.hash.slice(1);
  for(const e of S.events){const b='evento-'+e.id;if(h===b)return [e,''];if(h.startsWith(b+'-'))return [e,h.slice(b.length+1)]}
