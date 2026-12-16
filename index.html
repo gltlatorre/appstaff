@@ -795,7 +795,10 @@ const RPC={todoSet:b=>['staff_todo_set',{ev:b.evento,todo_id:String(b.id),done:!
  info:b=>['staff_info',{ev_name:b.evento,items:b.items}],sigAdd:b=>['staff_sig_add',{key_:b.key,item:b.item}],resRead:b=>['staff_res_read',{ids:b.ids}]};
 function sbErr(e){const m=(e&&e.message)||'Errore';const x=new Error(/JWT|not authenticated|refresh token/i.test(m)?'Sessione scaduta. Accedi di nuovo.':m);
  if(/JWT|Accedi di nuovo|not authenticated|refresh token|Profilo non trovato/i.test(m))x.code='auth';if(/in attesa di approvazione/.test(m))x.code='pending';if(/sospeso|Non fai più parte/.test(m))x.code='blocked';return x}
-async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw sbErr(error);return data}
+/* Se la sessione è scaduta (anche perché si è usciti da un'altra scheda) le chiamate arrivano senza accesso: si torna al login invece di mostrare «permission denied» */
+let sessPersa=false;
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error){if(error.code==='42501'||/permission denied for function/i.test(error.message||'')){let ok=false;try{const {data:d}=await sb.auth.getSession();ok=!!(d&&d.session)}catch(e){}
+  if(!ok&&!sessPersa){sessPersa=true;setTimeout(()=>{esci();sessPersa=false;avviso('Sessione scaduta. Accedi di nuovo.')},0)}throw new Error('Sessione scaduta. Accedi di nuovo.')}throw sbErr(error)}return data}
 async function censusLabs(){try{const {data:{session}}=await sb.auth.getSession();if(!session)return [];
  const r=await fetch('/api/census',{headers:{Authorization:'Bearer '+session.access_token}});const j=await r.json();return j.ok?j.labs||[]:[]}catch(e){return []}}
 const nk=s=>norm(s).replace(/ /g,'');
