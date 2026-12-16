@@ -1,0 +1,126 @@
+"""Genera stanze.js (gestione stanze Winter Camp dentro l'app) dal pannello di Stanze-Camp.
+   Fonte unica: Stanze-Camp/pagine/gestione/index.html. Uso: python3 tools/build_stanze.py [percorso Stanze-Camp]"""
+import re, sys, pathlib
+here = pathlib.Path(__file__).resolve().parent.parent
+src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else here.parent / 'Stanze-Camp') / 'pagine/gestione/index.html'
+g = src.read_text()
+
+def rep(t, a, b, n=1):
+    c = t.count(a)
+    if c != n: sys.exit(f'build_stanze: atteso {n}× ma trovato {c}×: {a[:70]!r}')
+    return t.replace(a, b)
+
+# ---------- CSS: niente barra laterale né pagina; tutto dentro #stz-wrap (e la finestra #stz-modal) ----------
+css = g[g.index('<style>') + 7:g.index('</style>')]
+DROP = ('nav', '.brand', '.nav', '.demo', 'main', 'body', ':root', '*', '.app', '#login', '.toast', 'h1', 'button,input,select', '.m-only')
+def scope_sel(sel):
+    sel = sel.strip()
+    if sel.startswith('.modal'): return '#stz-modal' + sel[len('.modal'):]
+    if sel.startswith('.mbox') or sel.startswith('.plist'): return '#stz-modal ' + sel
+    return ':is(#stz-wrap,#stz-modal) ' + sel
+def scope(block):
+    out = []
+    i = 0
+    while i < len(block):
+        j = block.find('{', i)
+        if j < 0: break
+        head = block[i:j].strip()
+        if head.startswith('@media'):
+            depth, k = 1, j + 1
+            while depth:
+                if block[k] == '{': depth += 1
+                elif block[k] == '}': depth -= 1
+                k += 1
+            out.append(head + '{' + scope(block[j + 1:k - 1]) + '}')
+            i = k; continue
+        k = block.find('}', j)
+        body = block[j + 1:k]
+        head = re.sub(r'/\*.*?\*/', '', head, flags=re.S).strip()
+        sels = [s for s in head.split(',')]
+        if head and not any(s.strip().startswith(DROP) for s in sels):
+            out.append(','.join(scope_sel(s) for s in sels) + '{' + body + '}')
+        i = k + 1
+    return '\n'.join(out)
+css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+RENAME = [(r'\.chip(?![\w-])', '.zchip'), (r'\.bed\.x\b', '.bed.zx'), (r'\.pr\{', '.zpr{'), (r'\.btn\.ghost', '.btn.zghost'),
+          (r'\.sub\{', '.zsub{'), (r'\.err\{', '.zerr{'), (r'\.edit\b', '.zedit'), (r'\.head\b', '.zhead'), (r'\.tab\b', '.ztab')]
+for a, b in RENAME: css = re.sub(a, b, css)
+css = scope(css)
+css = css.replace('var(--', 'var(--z-')
+VARS = ('#stz-wrap,#stz-modal{--z-ink:#16181D;--z-muted:#8A8F98;--z-faint:#C4C8CE;--z-line:#EEEFF1;--z-soft:#F6F7F8;'
+        '--z-red:#E5484D;--z-redsoft:#FFF0F0;--z-green:#30A46C;--z-amber:#E39B0B;--z-m:#3B82F6;--z-f:#EC4899;--z-fam:#8B5CF6;'
+        'color:var(--z-ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}\n'
+        '#stz-wrap{background:#fff;border-radius:22px;padding:18px 18px 22px;display:flex;flex-direction:column;gap:20px;min-width:0}\n'
+        ':is(#stz-wrap,#stz-modal) :is(button,input,select){font:inherit;color:inherit}\n'
+        ':is(#stz-wrap,#stz-modal) *{box-sizing:border-box}\n'
+        '#stz-main{display:flex;flex-direction:column;gap:22px;min-width:0}\n'
+        '#stz-main .stz-v{display:flex;flex-direction:column;gap:22px;min-width:0}\n'
+        '#stz-wrap .zhead h1{display:none}\n#stz-wrap .zhead .stats{margin-top:0}\n'
+        '#stz-wrap .pavh h2{text-transform:none;color:var(--z-ink);letter-spacing:-.01em;font-size:19px;font-weight:800;margin:0}\n#stz-wrap .pavh h2::after,#stz-wrap .zhead h1::after{display:none}\n'
+        '#stz-wrap .stz-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}\n'
+        '#stz-wrap .stz-tabs button{border:0;border-radius:999px;padding:8px 14px;background:var(--z-soft);font-weight:600;cursor:pointer}\n'
+        '#stz-wrap .stz-tabs button.on{background:var(--z-ink);color:#fff}\n'
+        '#stz-wrap .stz-tabs button span{opacity:.6;font-weight:500;margin-left:2px}\n'
+        '#stz-wrap .stz-sync{margin-left:auto;font-size:12px;color:var(--z-muted);display:inline-flex;align-items:center;gap:6px}\n'
+        '#stz-wrap .m-only{display:none}\n'
+        '@media (max-width:760px){#stz-wrap{padding:14px 14px 18px;border-radius:20px}#stz-wrap .m-only{display:inline}#stz-wrap .stz-sync{flex-basis:100%;margin-left:2px}}\n'
+        '#stz-wrap.ro .w-only{display:none!important}\n#stz-modal{z-index:3000!important}\n#stz-modal h2{text-transform:none;color:var(--z-ink);letter-spacing:-.01em;font-size:20px;font-weight:800}\n#stz-modal h2::after{display:none}\n')
+CSS = VARS + css
+
+# ---------- JS ----------
+js = g[g.rindex('<script>') + 8:g.rindex('</script>')]
+a = js.index("const KEY_STORE="); b = js.index("function api(payload)")
+js = js[:a] + "let KEY='',keyError='',RO=false;\n" + js[b:]
+js = re.sub(r"function badKey\(err\)\{.*?return true;\}", "function badKey(err){if(String((err&&err.message)||err).indexOf('CHIAVE_NON_VALIDA')<0)return false;\n  loaded=false;loadError='La chiave del pannello non è più valida: chiedi a Gian di aggiornare lo strumento.';render();return true;}", js, flags=re.S)
+js = rep(js, "function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}",
+         "function toast(t){if(typeof window.avviso==='function')window.avviso(t);}")
+js = js.replace("'#modal'", "'#stz-modal'").replace("'#mbox'", "'#stz-mbox'").replace("'#mbox ", "'#stz-mbox ").replace("e.target.id==='modal'", "e.target.id==='stz-modal'").replace("'#sync'", "'#stz-sync'")
+js = rep(js, "function modal(html){const m=$('#stz-modal');",
+         "function modal(html){if(!$('#stz-modal'))document.body.insertAdjacentHTML('beforeend','<div class=\"modal\" id=\"stz-modal\" role=\"dialog\" aria-modal=\"true\"><div class=\"mbox\" id=\"stz-mbox\"></div></div>');const m=$('#stz-modal');")
+js = rep(js, "m.classList.add('show');", "$('#stz-mbox').querySelectorAll('select').forEach(s=>s.classList.add('kit-skip'));m.classList.add('show');")
+js = rep(js, "function chiudiModal(){$('#stz-modal')", "function chiudiModal(){if(!$('#stz-modal'))return;$('#stz-modal')")
+js = rep(js, "$('#stz-modal').addEventListener('click',e=>{if(e.target.id==='stz-modal'||e.target.closest('[data-mclose]'))chiudiModal();});",
+         "document.addEventListener('click',e=>{if(e.target.id==='stz-modal'||e.target.closest('#stz-modal [data-mclose]'))chiudiModal();});")
+js = js.replace("$('#stz-modal').classList.contains('show')", "($('#stz-modal')&&$('#stz-modal').classList.contains('show'))")
+# render: niente accesso con codice; schede in alto al posto della barra laterale
+a = js.index("function render(){"); b = js.index("$('#main').addEventListener('click',e=>{")
+js = js[:a] + r"""function render(){
+  const r=document.getElementById('stz-main');if(!r)return;
+  const tabs=`<div class="stz-tabs">${[['iscritti','Iscritti',iscritti.length],['pref','Preferenze',prefs.length],['stanze','Stanze',stanze.length]].map(([k,l,n])=>`<button type="button" data-v="${k}" class="${view===k?'on':''}">${l}${loaded?`<span>${n}</span>`:''}</button>`).join('')}<span class="stz-sync" id="stz-sync"></span></div>`;
+  if(!loaded){r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
+  r.innerHTML=tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>';
+  r.querySelectorAll('select').forEach(s=>{s.classList.add('kit-skip');if(RO&&(s.matches('.rsel,.selroom')))s.disabled=true;});
+  if(RO)r.querySelectorAll('input.selm').forEach(c=>c.disabled=true);
+  status();
+}
+""" + js[b:]
+js = rep(js, "$('#main').addEventListener('click',e=>{\n  const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;",
+         "document.addEventListener('click',e=>{\n  if(!e.target.closest('#stz-main'))return;\n  const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;\n  if(d.v){view=d.v;return render();}\n  if(RO&&!(d.pf!==undefined||d.open||d.sort||d.col))return;")
+js = rep(js, "$('#main').addEventListener('change',e=>{\n  const t=e.target,d=t.dataset;",
+         "document.addEventListener('change',e=>{\n  if(!e.target.closest('#stz-main'))return;\n  const t=e.target,d=t.dataset;\n  if(RO&&d.ass)return;")
+js = rep(js, "$('#main').addEventListener('input',e=>{", "document.addEventListener('input',e=>{if(!e.target.closest('#stz-main'))return;")
+a = js.index("render();refresh(true);")
+js = js[:a] + """/* lo strumento dell'app monta il pannello in #stz-main; i dati restano in memoria tra un'apertura e l'altra */
+window.StanzeMount=function(o){const k=String(o.key||'');if(k!==KEY){KEY=k;loaded=false;loadError='';}RO=!o.edit;
+  const w=document.getElementById('stz-wrap');if(w)w.classList.toggle('ro',RO);render();refresh(true);};
+setInterval(()=>{if(document.getElementById('stz-main'))refresh();},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('stz-main'))refresh();});
+"""
+# classi rinominate per non scontrarsi con quelle dell'app
+for a_, b_ in [('class="chip', 'class="zchip'), ("'bed x'", "'bed zx'"), ('<span class="bed x">', '<span class="bed zx">'), ('class="pr"', 'class="zpr"'),
+               ('btn ghost', 'btn zghost'), ('class="sub"', 'class="zsub"'), ('class="err"', 'class="zerr"'), ("'#stz-mbox .err'", "'#stz-mbox .zerr'"),
+               ('class="edit"', 'class="zedit"'), ('class="head"', 'class="zhead"'), ('class="sum tab"', 'class="sum ztab"'), ('c-info tab ', 'c-info ztab ')]:
+    js = js.replace(a_, b_)
+js = js.replace('var(--', 'var(--z-')
+# solo chi può modificare vede i tasti di modifica
+for a_, b_ in [('<button class="btn" id="isc-add">', '<button class="btn w-only" id="isc-add">'), ('<button class="btn" id="np-add">', '<button class="btn w-only" id="np-add">'),
+               ('<button class="lnk abb-b"', '<button class="lnk abb-b w-only"'), ('<button class="lnk" data-editisc', '<button class="lnk w-only" data-editisc'),
+               ('<button class="lnk" data-edit=', '<button class="lnk w-only" data-edit='), ('<button class="lockb"', '<button class="lockb w-only"')]:
+    js = rep(js, a_, b_)
+js = rep(js, '<div class="row" style="margin-top:14px;align-items:center">', '<div class="row w-only" style="margin-top:14px;align-items:center">')
+out = ("/* Gestione stanze Winter Camp dentro Staff PDG Young. FILE GENERATO da tools/build_stanze.py\n"
+       "   a partire da Stanze-Camp/pagine/gestione/index.html: non modificarlo a mano. */\n"
+       "(function(){\nconst st=document.createElement('style');st.textContent=" + __import__('json').dumps(CSS, ensure_ascii=False) + ";document.head.appendChild(st);\n"
+       + js + "\n})();\n")
+(here / 'stanze.js').write_text(out)
+print('stanze.js generato:', len(out), 'caratteri')

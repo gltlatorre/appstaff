@@ -580,6 +580,7 @@ html.night body .res-q{background:#161618;color:#F4F4F5}
 .cfg-c{display:flex;align-items:center;gap:12px}.cfg-a{flex:none;font-size:14px;font-weight:600}.cfg-a input{width:20px;height:20px;accent-color:var(--ink);margin:0}
 .cfg-s{flex:1;min-width:0;transition:opacity .2s}.cfg-s.off{opacity:.4;pointer-events:none}
 dialog:focus,dialog:focus-visible,.sh:focus,.sh:focus-visible{outline:none!important}
+@media (min-width:700px){#stz-wrap{width:min(1300px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}}
 @media (min-width:700px){.pt-frame-w{width:min(1400px,calc(100vw - 32px));margin:0;position:relative;left:50%;transform:translateX(-50%);height:calc(100dvh - 285px);min-height:520px}
  .pt-page .seg.acc-seg{max-width:560px}}
 .rp-c{gap:14px}.rp-team{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:6px}
@@ -648,6 +649,7 @@ html.night #splash .sp-bar{background:rgba(255,255,255,.12)}
 <div id="splash" role="status" aria-label="Caricamento di Staff PDG Young"><img class="sp-logo" src="/icon-192.png" alt=""><span class="sp-name">Staff PDG Young</span><span class="sp-bar"></span></div>
 <script src="/kit.js"></script>
 <script src="/push.js"></script>
+<script src="/stanze.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <main id="app"></main>
 <script>
@@ -662,7 +664,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAd8AAADICAYAAACppOvPAA
 const IC={
 out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
 back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',send:'<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',send:'<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
 pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
 badge:'<circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1"/>',
@@ -1165,7 +1167,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.9.0',APP_D='2026-12-15';
+const APP_V='2.10.0',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1545,6 +1547,7 @@ function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.fi
    Dati degli strumenti in st_items (card = id dello strumento), novità per utente in st_card_seen. */
 const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app: incolli il link (es. stanze del camp)',ic:'ne'},
  lista:{t:'Elenco',d:'Voci da spuntare: cose da fare, da portare, da raggiungere',ic:'check2'},
+ stanze:{t:'Stanze del camp',d:'Iscritti, preferenze e stanze del Winter Camp, sul foglio Google',ic:'bed'},
  agenda:{t:'Calendario',d:'Scadenze e cose da fare, giorno per giorno',ic:'cal'},
  contatti:{t:'Elenco di persone',d:'Persone con telefono e per cosa contattarle',ic:'phone'},
  cartella:{t:'Cartella',d:'Raccoglie altri strumenti',ic:'folder'},
@@ -1591,7 +1594,7 @@ let ptLast=0,ptBusy=false;
 async function ptAggiorna(force){if(ptBusy||!S||!sb||(!force&&Date.now()-ptLast<4000))return;ptBusy=true;
  try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[])+((S.pt||{}).notifN||0);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
   const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts)+(S.pt.notifN||0);
-  if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame'))render()}catch(e){}ptBusy=false}
+  if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame')&&!document.getElementById('stz-main'))render()}catch(e){}ptBusy=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptAggiorna(true)});
 setInterval(()=>{const h=location.hash;if(document.visibilityState==='visible'&&(h.startsWith('#perte')||h===''||h==='#'||h==='#home'))ptAggiorna(true)},30000);
 async function ptCarica(quiet){if(!sb)return;try{ptApplica(await rpc('staff_perte2'));if(!quiet)render()}catch(x){if(!quiet)errore(x)}}
@@ -1683,7 +1686,7 @@ function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S
 function perteCard(id0){const [id,via]=String(id0).split('~'),c0=ptCard(id);if(!c0)return perte();
  if(c0.kind==='collegamento'){const t=ptCard(c0.url),pf=c0.parent&&ptCard(c0.parent);
   if(t){PTT=t.id;ptVisto(t.id)}
-  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq}[t&&t.kind];
+  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[t&&t.kind];
   return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c0.roleId,roleName(c0.roleId)||'Per te')}
   <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(roleName(c0.roleId))}</div><h1>${esc(c0.title)}</h1></div>${MANAGE()?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica il collegamento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:''}</div>
   ${t?`<p class="m lk-n">${ic('arrow',15,2)}Da ${esc(roleName(t.roleId))} · ${esc(t.title)} · sola lettura</p>${tb?tb(t,false):''}`:'<div class="card"><p class="m" style="margin:0">Lo strumento collegato non esiste più.</p></div>'}
@@ -1691,15 +1694,23 @@ function perteCard(id0){const [id,via]=String(id0).split('~'),c0=ptCard(id);if(!
  const c=c0;PTT=id;
  const man=MANAGE(),ed=c.access==='modifica',rq=c.kind==='richieste'&&(via===c.url||(!via&&inRole(c.url)&&!inRole(c.roleId))),rr=rq?c.url:c.roleId,rn=rq?roleName(c.url):roleName(c.roleId);sel.reqV=rq;
  ptVisto(id);
- const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq}[c.kind];
+ const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[c.kind];
  const pf=c.parent&&ptCard(c.parent);
  return `<div class="app pt-page">${pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
  <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
  ${body?body(c,ed):''}
  ${note}</div>${nav('t')}`}
 
+/* Stanze Winter Camp: la gestione è una sezione dell'app (stanze.js, generato dal pannello di Stanze-Camp) e lavora sullo stesso foglio Google.
+   La chiave del foglio sta nel link dello strumento (#k=…), che vede solo chi ha accesso allo strumento. */
+function ptStanze(c,ed){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+ if(!k)return '<div class="card"><p class="m" style="margin:0">Manca il collegamento al foglio delle stanze: aggiungi il link del pannello con la matita in alto.</p></div>';
+ setTimeout(()=>{if(window.StanzeMount)StanzeMount({key:decodeURIComponent(k),edit:ed})},0);
+ return '<div id="stz-wrap"><div id="stz-main"></div></div>'}
+
 /* HR: pannello stanze dentro l'app */
-function ptHR(c){if(!c.url)return '<div class="card"><p class="m" style="margin:0">La pagina non è ancora collegata: aggiungi il link con la matita in alto.</p></div>';
+function ptHR(c,ed){if(/stanze-gestione/.test(c.url||''))return ptStanze(c,ed); /* il vecchio link del pannello stanze diventa la sezione dell'app */
+ if(!c.url)return '<div class="card"><p class="m" style="margin:0">La pagina non è ancora collegata: aggiungi il link con la matita in alto.</p></div>';
  return `<div class="pt-frame-w"><iframe class="pt-frame" src="${esc(c.url)}" title="${esc(c.title)}" loading="eager"></iframe></div>`}
 
 /* Accoglienza: lista «Da inserire» del team contatti → Jonathan/Cristiana scelgono il Grace Lab → Gian o un responsabile approvano.
