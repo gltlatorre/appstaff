@@ -28,6 +28,7 @@ css = re.sub(r'\n\.tabs \{ position: fixed;[^\n]*\}', '\n.tabs { display: flex; 
 css += """
 /* nell'app: schede in alto, finestra dei filtri sopra la barra dell'app */
 .overlay { z-index: 3000; } .fsheet { z-index: 3001; }
+:host(.only-db) [data-add-to] { display: none !important; }
 h1 { font-size: 44px; line-height: 44px; letter-spacing: -2px; }
 """
 
@@ -50,8 +51,14 @@ for ev in ('click', 'change', 'input', 'submit'):
 js = rep(js, "document.addEventListener('keydown', (ev) => {", "document.addEventListener('keydown', (ev) => { if (!host.isConnected) return;")
 js = js.replace("window.scrollTo(0, 0)", "toTop()")
 a = js.index("/* Tornando indietro dalla modifica"); js = js[:a]
+# nomi sempre con le iniziali maiuscole: si sistemano i dati appena arrivano, prima di disegnare
+js = rep(js, "function render() {", '''const tcase = (s) => String(s == null ? '' : s).toLocaleLowerCase('it').replace(/(^|[\\s'’\\-.(])(\\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('it'));
+function tcNomi(o, d) { if (!o || typeof o !== 'object' || d > 5) return; if (Array.isArray(o)) { o.forEach((x) => tcNomi(x, d + 1)); return; }
+  for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string' && ['firstName', 'lastName', 'by', 'senior', 'assistant'].includes(k)) o[k] = tcase(v); else if (v && typeof v === 'object') tcNomi(v, d + 1); } }
+function render() { if (DATA && !DATA.__tc) { tcNomi(DATA, 0); DATA.__tc = true; }''')
 a = js.index("/* ---------- Avvio ---------- */")
-js = js[:a] + """window.GLSetPending = (ids) => { if (!host.isConnected) return; PENDING = new Set((ids || []).map(String)); render(); };
+js = js[:a] + """if (opts.only) ui.tab = opts.only;
+window.GLSetPending = (ids) => { if (!host.isConnected) return; PENDING = new Set((ids || []).map(String)); render(); };
 """ + js[a:]
 assert 'window.parent' not in js and 'location.hash' not in js
 
@@ -69,6 +76,8 @@ window.GLMount = function (host, opts) {
   ensureFont();
   const R = host.attachShadow({ mode: 'open' });
   R.innerHTML = '<style>' + CSS + '</style>' + NAV + '<main id="app"><p class="empty">Caricamento…</p></main>';
+  /* strumento diviso: «Grace Labs» mostra solo la scheda dei Grace Lab, «Nuovi membri» solo il nuovo membro */
+  if (opts.only) { R.querySelector('nav.tabs').style.display = 'none'; host.classList.add('only-' + opts.only); }
   const toTop = () => { const r = host.getBoundingClientRect(); if (r.top < 0) window.scrollTo(0, window.scrollY + r.top - 90); };
 %s
 };

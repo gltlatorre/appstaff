@@ -833,6 +833,7 @@ const TCK=['n','c','name','firstName','lastName','nome','cognome','leader','seni
 function tcNomi(o,depth){if(!o||typeof o!=='object'||depth>4)return;if(Array.isArray(o)){o.forEach(x=>tcNomi(x,depth+1));return}
  for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&TCK.includes(k))o[k]=tcase(v);else if(v&&typeof v==='object'&&!(v instanceof Set))tcNomi(v,depth+1)}}
 const nome=p=>tcase((P(p).n+' '+P(p).c).trim());
+function tcBy(o,d){if(!o||typeof o!=='object'||d>6)return;if(Array.isArray(o)){o.forEach(x=>tcBy(x,d+1));return}for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&(k==='by'||k==='approvatoDa'))o[k]=tcase(v);else if(v&&typeof v==='object')tcBy(v,d+1)}}
 const iniOf=(n,c)=>((n||'')[0]||'')+((c||'')[0]||'');
 const foto=p=>{const f=P(p).photo;return typeof f==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(f)?f:''};
 const av=(p,s=40,cls='',fn,fc)=>{const q=S.pm[p];return `<span class="av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.34)}px">${q&&foto(p)?`<img src="${foto(p)}" alt="">`:esc(iniOf(q?q.n:fn,q?q.c:fc).toUpperCase())}</span>`};
@@ -932,7 +933,7 @@ function pendingView(){const p=pend||{},blk=p.status==='blocked'||p._blocked;
 async function mostraPending(x){try{pend=await rpc('staff_profile')}catch(e){pend=null}
  if(!pend){token=null;render();return}if(x&&x.code==='blocked'){pend._blocked=true;pend._msg=x.message}render()}
 async function controllaPending(){try{const j=await api('data');pend=null;entra(j)}catch(x){if(x.code==='pending'||x.code==='blocked'){await mostraPending(x);avviso(x.message)}else errore(x)}}
-async function caricaAccessi(){try{ACC=await rpc('staff_users');render()}catch(x){errore(x)}}
+async function caricaAccessi(){try{ACC=await rpc('staff_users');tcNomi(ACC,0);render()}catch(x){errore(x)}}
 const guessStaff=u=>{const a=nk(u.n+u.c),b=nk(u.c+u.n);const p=S.staff.find(p=>[a,b].includes(nk(p.n+p.c)));return p?p.id:''};
 function accessi(){
  if(!ACC){caricaAccessi();return `<div class="app">${back('','Home')}<h1>Accessi</h1><p class="m">Carico…</p></div>`}
@@ -1284,7 +1285,7 @@ function impostazioni(){
  <button type="button" class="set-r set-b danger" data-act="out"><span class="set-i">${ic('out',20,1.8)}</span><span class="set-x"><b>Esci dall'account</b></span></button></div>
  <h2 class="sec">App</h2>${versione()}
  ${note}</div>${nav('i')}`}
-async function caricaOwner(){try{OACC=await rpc('staff_owner_accounts');S.pendN=OACC.filter(u=>u.status==='pending').length;render()}catch(x){OACC=OACC||[];errore(x)}}
+async function caricaOwner(){try{OACC=await rpc('staff_owner_accounts');tcNomi(OACC,0);S.pendN=OACC.filter(u=>u.status==='pending').length;render()}catch(x){OACC=OACC||[];errore(x)}}
 function impOwner(){
  if(!OACC&&API_URL){OACC=[];caricaOwner()}
  const acc=OACC||[],pen=acc.filter(u=>u.status==='pending'),lv={responsabile:'Responsabile',staff:'Staff'},stt={active:'',pending:'In attesa',blocked:'Sospeso'};
@@ -1638,7 +1639,7 @@ const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app: incoll
  collegamento:{t:'Collegamento',d:'Apre in sola lettura uno strumento di un altro ruolo (es. il calendario dei social per i Graphic)',ic:'arrow'},
  materiali:{t:'Materiali',d:'Inventario: quantità, note e cosa comprare. Con la stella e un minimo, il numero diventa giallo quando sta finendo e rosso quando è finito',ic:'box'},
  richieste:{t:'Richieste a un team',d:'Questo ruolo manda richieste a un altro team (es. Social → Graphic), con scadenza, stato, commenti e promemoria',ic:'send'},
- inserimenti:{t:'Nuovi inserimenti',d:'Pagina inserimenti con approvazione',ic:'team'},
+ inserimenti:{t:'Nuovi membri',d:'Nuovi membri con approvazione; con &v=gl nel link mostra solo i Grace Labs',ic:'team'},
  task:{t:'Cose da fare',d:'',ic:'check2'},elenco:{t:'Elenco servizi',d:'',ic:'phone'},idee:{t:'Idee',d:'',ic:'wand'},
  calendario:{t:'Calendario social',d:'',ic:'cal'},comunicazioni:{t:'Comunicazioni',d:'',ic:'doc'},grafiche:{t:'Grafiche',d:'',ic:'folder'}};
 const NEW_KINDS=['pagina','lista','agenda','contatti','materiali','richieste','cartella','collegamento'];
@@ -1670,7 +1671,7 @@ const evName=id=>{const e=S.events.find(x=>x.id===id);return e?e.name:''};
 const evOpts=v=>opts({'':'Nessun evento',...Object.fromEntries(sorted().filter(e=>e.start&&days(endOf(e))>=-7).map(e=>[e.id,e.name+' · '+range(e)]))},v);
 const nb=(n,l)=>n?`<span class="bdg" aria-label="${n} ${l||'novità'}">${n}</span>`:'';
 const nuovoTag=x=>x.new?'<span class="pt-new">Nuovo</span>':'';
-function ptApplica(j){const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,notifN:+j.notifN||0,resMute:j.resMute||'',rolesHidden:!!j.rolesHidden,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
+function ptApplica(j){tcBy(j&&j.tools,0);const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,notifN:+j.notifN||0,resMute:j.resMute||'',rolesHidden:!!j.rolesHidden,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
   const gp=(j.gpEvents||[]).map(e=>({...e,roles:[],sroles:{},excluded:{},edit:false,program:e.program||[],todo:e.todo||[]}));
   S.events=S.events.filter(e=>!e.gp).concat(gp)}
 /* Per te si aggiorna da solo: entrando nelle pagine, tornando nell'app e ogni 30 secondi mentre sei lì */
@@ -1819,21 +1820,23 @@ window.GLPropose=async(x,labName)=>{x=x||{};const t=(v,n)=>String(v==null?'':v).
  if(!d.nome||!d.cognome||!d.labId)throw new Error('Mancano nome, cognome o Grace Lab.');
  await rpc('staff_item_save',{card:PTT,item_id:'',kind:'ins',data:d});await ptCarica(true);
  if(window.GLSetPending)GLSetPending(accPend());avviso('Mandato in approvazione')};
-function glMonta(c){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+function glMonta(c,only){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
  if(!k)return '<div class="card"><p class="m" style="margin:0">Manca il collegamento al censimento: aggiungi il link della pagina inserimenti con la matita in alto.</p></div>';
- setTimeout(()=>{const h=document.getElementById('gl-host');if(h&&window.GLMount)GLMount(h,{key:decodeURIComponent(k),pending:accPend()})},0);
+ setTimeout(()=>{const h=document.getElementById('gl-host');if(h&&window.GLMount)GLMount(h,{key:decodeURIComponent(k),pending:accPend(),only})},0);
  return '<div id="gl-host"></div>'}
-function ptAcc(c,ed){const appr=APPR(),tab=sel.accTab||'gl';
+/* Lo strumento è diviso in due: «Grace Labs» (link con &v=gl) mostra solo i Grace Lab; «Nuovi membri» il nuovo membro e le approvazioni */
+function ptAcc(c,ed){if(/[#&?]v=gl\b/.test(String(c.url||'')))return glMonta(c,'db');
+ const appr=APPR(),tab=sel.accTab||'gl';
  const eta=d=>d?Math.floor((today()-pd(d))/315576e5)+' anni':'';
- const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><div class="ins-h"><span class="x"><b>${esc((d.nome||'')+' '+(d.cognome||''))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</div>
+ const row=x=>{const d=x.data,st=d.stato||'attesa';return `<div class="card ins-c ${x.new?'is-new':''}"><div class="ins-h"><span class="x"><b>${esc(tcase((d.nome||'')+' '+(d.cognome||'')))}</b><small>${[eta(d.nascita),d.neofita===false?'Già frequenta':'Neofita',d.tel||d.queueId?'':'Senza telefono'].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}</div>
   <div class="ins-lab">${ic('team',16,1.8)}<span>${esc(d.labName||labNome(d.labId)||'Grace Lab da scegliere')}</span></div>
-  ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}<span class="m" style="font-size:12px">Mandato da ${esc(x.by||'—')}${st==='ok'&&d.approvatoDa?' · approvato da '+esc(d.approvatoDa):''}</span>
+  ${d.note?`<p class="m" style="margin:0">${esc(d.note)}</p>`:''}<span class="m" style="font-size:12px">Mandato da ${esc(x.by?tcase(x.by):'—')}${st==='ok'&&d.approvatoDa?' · approvato da '+esc(d.approvatoDa):''}</span>
   ${d.errore?`<p class="err" style="margin:0">Non inserito: ${esc(d.errore)}</p>`:''}
   ${appr&&(st==='attesa'||st==='sospeso')?`<div class="ins-a"><button class="btn2" data-act="ins-del" data-id="${esc(x.id)}" aria-label="Elimina la richiesta">${ic('trash',16,1.9)}</button><button class="btn2" data-act="ins-hold" data-id="${esc(x.id)}">${st==='sospeso'?'Riprendi':'Metti in attesa'}</button><button class="btn2" data-act="ins-ed" data-id="${esc(x.id)}">${ic('pen',15,1.8)}Cambia</button><button class="btn2 r" data-act="ins-ok" data-id="${esc(x.id)}">${ic('check2',16,2)}Approva</button></div>`:''}</div>`};
  const att=ptIns('attesa').concat(ptIns('invio')),ok=ptIns('ok'),sos=ptIns('sospeso');
  if(tab==='app'&&appr)accCarica();
- return `<div class="seg acc-seg" role="tablist"><button type="button" role="tab" data-act="ins-tab" data-id="gl" aria-selected="${tab==='gl'}">Grace Lab e inserimenti</button><button type="button" role="tab" data-act="ins-tab" data-id="app" aria-selected="${tab==='app'}">Approvazioni${att.length?` <span class="bdg">${att.length}</span>`:''}</button></div>
- ${tab==='gl'?glMonta(c)
+ return `<div class="seg acc-seg" role="tablist"><button type="button" role="tab" data-act="ins-tab" data-id="gl" aria-selected="${tab==='gl'}">Nuovo membro</button><button type="button" role="tab" data-act="ins-tab" data-id="app" aria-selected="${tab==='app'}">Approvazioni${att.length?` <span class="bdg">${att.length}</span>`:''}</button></div>
+ ${tab==='gl'?glMonta(c,'new')
  :`<h2 class="sec">In attesa di approvazione${att.length?` <span class="m" style="font-weight:600">${att.length}</span>`:''}</h2>
  ${att.length?att.slice().reverse().map(row).join(''):`<div class="card"><p class="m" style="margin:0">${appr?'Niente da approvare.':'Niente in attesa.'}</p></div>`}
  ${sos.length?`<h2 class="sec">Messi in attesa</h2>${sos.slice().reverse().map(row).join('')}`:''}
