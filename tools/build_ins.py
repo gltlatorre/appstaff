@@ -51,11 +51,20 @@ for ev in ('click', 'change', 'input', 'submit'):
 js = rep(js, "document.addEventListener('keydown', (ev) => {", "document.addEventListener('keydown', (ev) => { if (!host.isConnected) return;")
 js = js.replace("window.scrollTo(0, 0)", "toTop()")
 a = js.index("/* Tornando indietro dalla modifica"); js = js[:a]
+# nell'app il titolo è già quello dello strumento: niente logo PDG Young e niente titolo ripetuto
+LOGO = '<span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span>'
+assert js.count(LOGO) == 3, js.count(LOGO)
+js = js.replace(LOGO, '')
+js = rep(js, "return `<header><h1>Grace Lab</h1></header>", "return `")
+js = rep(js, '<div class="hrow"><h1>Nuovo<br>membro</h1>', '<div class="hrow"><span class="k" style="font-size:15px;letter-spacing:.2px">Nuova persona</span>')
+# dati tenuti tra un'apertura e l'altra: la pagina compare subito e si aggiornano solo i numeri
+js = rep(js, "apiCall('GET').then((d) => { DATA = d && d.labs ? d : { labs: [] }; render(); })\n    .catch((e) => { ui.error",
+  "if (window.__GLDATA) { DATA = window.__GLDATA; render(); }\n  apiCall('GET').then((d) => { DATA = d && d.labs ? d : { labs: [] }; render(); })\n    .catch((e) => { if (DATA) return; ui.error")
 # nomi sempre con le iniziali maiuscole: si sistemano i dati appena arrivano, prima di disegnare
 js = rep(js, "function render() {", '''const tcase = (s) => String(s == null ? '' : s).toLocaleLowerCase('it').replace(/(^|[\\s'’\\-.(])(\\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('it'));
 function tcNomi(o, d) { if (!o || typeof o !== 'object' || d > 5) return; if (Array.isArray(o)) { o.forEach((x) => tcNomi(x, d + 1)); return; }
   for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string' && ['firstName', 'lastName', 'by', 'senior', 'assistant'].includes(k)) o[k] = tcase(v); else if (v && typeof v === 'object') tcNomi(v, d + 1); } }
-function render() { if (DATA && !DATA.__tc) { tcNomi(DATA, 0); DATA.__tc = true; }''')
+function render() { if (DATA && !DATA.__tc) { tcNomi(DATA, 0); DATA.__tc = true; } if (DATA && DATA.labs) window.__GLDATA = DATA;''')
 a = js.index("/* ---------- Avvio ---------- */")
 js = js[:a] + """if (opts.only) ui.tab = opts.only;
 window.GLSetPending = (ids) => { if (!host.isConnected) return; PENDING = new Set((ids || []).map(String)); render(); };
