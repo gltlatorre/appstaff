@@ -664,7 +664,7 @@ body[data-g] .app a.card.tc{min-height:168px;padding:20px;display:flex;flex-dire
 .tc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .tc-k{font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#8A8A90}
 .tc-q{font-size:12.5px;font-weight:600;color:var(--red);white-space:nowrap}
-.tc-t{font-family:'Inter Tight','Inter',sans-serif;font-size:38px;line-height:1;font-weight:800;letter-spacing:-1.4px;overflow-wrap:anywhere}
+.tc-t{font-family:'Inter Tight','Inter',sans-serif;font-size:38px;line-height:1;font-weight:800;letter-spacing:-1.4px;hyphens:none;overflow-wrap:normal}
 .tc-s{font-size:13.5px;color:#8A8A90;margin-top:7px;line-height:1.35}
 body[data-g] .app .card.tc.dk{background:#0A0A0A!important;color:#fff!important}
 body[data-g] .app .card.tc .hev-r{margin:0;padding-top:14px;border-top:1px solid rgba(128,128,136,.25)}
@@ -681,7 +681,7 @@ body[data-g] .app .pt-c p.m{font-size:13.5px;line-height:1.35;margin:-4px 0 0}
 body[data-g] .app a.card.pt-c.dk{background:#0A0A0A!important;color:#fff!important}
 body[data-g] .app a.card.pt-c.dk .pt-t{color:#fff}
 body[data-g] .app a.card.tl-c{aspect-ratio:1/1;min-height:0;padding:18px;justify-content:space-between}
-body[data-g] .app .tl-c b{font-family:'Inter Tight','Inter',sans-serif;font-size:clamp(17px,5vw,21px);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;font-weight:800;letter-spacing:-.6px;line-height:1.08}
+body[data-g] .app .tl-c b{font-family:'Inter Tight','Inter',sans-serif;font-size:21px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;font-weight:800;letter-spacing:-.6px;line-height:1.08}
 body[data-g] .app .tl-c small{font-size:12.5px}
 body[data-g] .app .grid>a.card{min-height:150px;justify-content:space-between}
 html.night body[data-g] .app .card.tc.dk,html.night body[data-g] .app a.card.pt-c.dk{background:#F4F4F5!important;color:#0A0A0A!important}
@@ -2096,12 +2096,16 @@ function route(){const h=location.hash.slice(1);
  return [null,h]}
 /* Schermata di avvio: resta finché la prima pagina vera è pronta */
 function nascondiSplash(){const s=document.getElementById('splash');if(!s||s.classList.contains('out'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add('out');setTimeout(()=>s.remove(),420)}))}
+/* Titoli delle card: si va a capo solo tra parole intere; se una parola non entra, il testo si rimpicciolisce finché ci sta */
+function adattaTitoli(){document.querySelectorAll('.tl-c b,.tc-t,.pt-t').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),min=fs*.6,n=0;
+ while(el.scrollWidth>el.clientWidth+1&&fs>min&&n++<20){fs-=1;el.style.fontSize=fs+'px'}})}
+addEventListener('resize',()=>requestAnimationFrame(adattaTitoli));
 function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
  else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
- animaNav();if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
+ animaNav();requestAnimationFrame(adattaTitoli);if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
 
