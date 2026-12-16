@@ -595,8 +595,7 @@ html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
 .pt-page .top{flex-wrap:wrap;row-gap:10px}.pt-page .top>div:first-child{flex:1 1 230px;min-width:0}.pt-page .top h1{overflow-wrap:break-word}
 .bell-b .nbn{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
 html.night body .bell-b .nbn{box-shadow:0 0 0 2px #161618}
-.st.muted{background:#A1A1AA}
-.res-mute{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 10px 10px 14px}.res-mute .x{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.3}.res-mute.on .x{color:var(--mute)}.res-mute .btn2{flex:none}
+.az-b.on{background:var(--ink)!important;color:var(--card)!important}
 .ntf-all{white-space:nowrap}.ntf-l{gap:0!important;padding-block:4px!important}
 .ntf-r{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;padding:12px 0;border-top:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer}.ntf-r:first-child{border-top:0}
 .ntf-d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:transparent}.ntf-r.un .ntf-d{background:var(--red)}
@@ -660,7 +659,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAd8AAADICAYAAACppOvPAA
 const IC={
 out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
 back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',send:'<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',send:'<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',ne:'<path d="M7 17L17 7M8 7h9v9"/>',
 pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
 badge:'<circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1"/>',
@@ -1408,7 +1407,7 @@ function resLeader(id){const a=leaderOf(id);if(!a)return ADM()?resAdmin():resAss
 const statoDi=t=>{if(!t||!t.lab)return 'na';const d=today(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;return t.reports.some(r=>String(r.date).slice(0,7)===k)?'ok':S.pt&&S.pt.resMute===k?'muted':'due'};
 const meseK=()=>{const d=today();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
 const resMuted=()=>!!(S.pt&&S.pt.resMute===meseK());
-const stIco=st=>st==='ok'?`<span class="st ok" title="Resoconto di ${meseDi(today())} fatto" aria-label="Resoconto del mese fatto">${ic('check2',13,3)}</span>`:st==='due'?`<span class="st due" title="Manca il resoconto di ${meseDi(today())}" aria-label="Manca il resoconto del mese">!</span>`:st==='muted'?`<span class="st muted" title="Manca il resoconto di ${meseDi(today())} (segnale azzerato)" aria-label="Manca il resoconto del mese, segnale azzerato">!</span>`:'<span class="st na" title="Senza Grace Lab" aria-label="Senza Grace Lab"></span>';
+const stIco=st=>st==='ok'?`<span class="st ok" title="Resoconto di ${meseDi(today())} fatto" aria-label="Resoconto del mese fatto">${ic('check2',13,3)}</span>`:st==='due'?`<span class="st due" title="Manca il resoconto di ${meseDi(today())}" aria-label="Manca il resoconto del mese">!</span>`:st==='muted'?'':'<span class="st na" title="Senza Grace Lab" aria-label="Senza Grace Lab"></span>';
 const nonLetti=key=>{const t=targetOf(key);if(!t)return [];return t.reports.map(r=>r.id).concat(S.res.signals.filter(x=>x.key===key).map(x=>x.id)).filter(id=>!S.res.read.has(id))};
 const bdg=key=>{const n=nonLetti(key).length;return n?`<span class="bdg" aria-label="${n} da leggere">${n}</span>`:''};
 const avIni=(name,size,cls='')=>`<span class="av ${cls}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.34)}px">${esc(String(name).split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`;
@@ -1429,12 +1428,9 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  const leaderRow=k=>{const l=L(k);return `<div class="res-l" data-n="${esc(norm(l.name))}">`+prow(esc(rottaDi(k)),avIni(l.name,34),k,l.name,l.lab?`Grace Lab · ${l.lab.members.length} membri`:'Senza Grace Lab')+'</div>'};
  const staffBlock=n=>`<div class="card res-b" data-n="${esc(norm(nome(n.id)))}" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
   ${n.leaders.length?`<div class="sub">${n.leaders.map(leaderRow).join('')}</div>`:''}</div></div>`;
- return `<div class="app"><div class="top"><h1>Resoconti</h1>${btnTrascrivi()}</div>
+ return `<div class="app"><div class="top"><h1>Resoconti</h1><div class="btns">${btnAzzera()}${btnTrascrivi()}</div></div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
- ${OWN()?(()=>{const keys=R.staff.map(n=>'s:'+n.id).concat(Object.keys(R.leaders)),manca=keys.filter(k=>{const t=targetOf(k);return t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===meseK())}).length,fino='1 '+meseDi(prossimo1());
-  return resMuted()?`<div class="res-mute on"><span class="st muted">!</span><span class="x">Segnali rossi azzerati fino al ${fino}${manca?` · ${manca} ${manca===1?'resoconto mancante':'resoconti mancanti'}`:''}</span><button class="btn2" data-act="resmute-off">Ripristina</button></div>`
-   :manca?`<div class="res-mute"><span class="st due">!</span><span class="x">${manca} ${manca===1?'resoconto mancante':'resoconti mancanti'} a ${meseDi(today())}</span><button class="btn2" data-act="resmute-on">Azzera</button></div>`:''})():''}
  <div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div><p class="m res-none" hidden style="margin:4px 4px 0">Nessun responsabile con questo nome.</p><div class="res-tree">
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
  ${R.direct.length?`<h2 class="sec res-dh">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card res-b" data-n="" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
@@ -1919,10 +1915,14 @@ function notifPagina(){if(NTF&&Date.now()-ntfT>8000)setTimeout(ntfCarica,0);if(!
  ${l.length?gruppi.map(g=>`<h2 class="sec">${esc(g.g)}</h2><div class="card ntf-l">${g.l.map(x=>`<button type="button" class="ntf-r ${x.read?'':'un'}" data-act="ntf-o" data-id="${esc(String(x.id))}"><span class="ntf-d" aria-hidden="true"></span><span class="ntf-x"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:''}<small class="m">${esc(ntfOra(x.at))}${x.read?'':' · da leggere'}</small></span>${x.url?arr:''}</button>`).join('')}</div>`).join('')
   :`<div class="card"><p style="margin:0;font-weight:700">Nessuna notifica</p><p class="m" style="margin:4px 0 0">Qui trovi avvisi, richieste, nuovi ruoli e tutto quello che ti riguarda.</p></div>`}
  <p class="m" style="font-size:13px;text-align:center;margin:4px 0 0">Le notifiche restano qui per 60 giorni.</p></div>`}
+const resMancanti=()=>{const R=S.res;return R.staff.map(n=>'s:'+n.id).concat(Object.keys(R.leaders)).filter(k=>{const t=targetOf(k);return t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===meseK())}).length};
+function btnAzzera(){if(!OWN())return '';const n=resMancanti(),m=resMuted();if(!n&&!m)return '';
+ return `<button class="icon-btn az-b ${m?'on':''}" data-act="${m?'resmute-off':'resmute-on'}" aria-label="${m?'Segnali azzerati: tocca per ripristinarli':'Azzera i segnali dei resoconti mancanti'}" title="${m?'Ripristina i segnali':'Azzera i segnali'}">${ic('reset',20,2)}</button>`}
 /* Solo Gian: i resoconti mancanti del mese diventano grigi fino al 1 del mese dopo (la prossima scadenza), poi si torna al rosso */
 async function resMuteAz(act){const go=async mute=>{try{const j=await rpc('staff_owner_res_mute',{mute});S.pt.resMute=j.resMute||'';render();avviso(mute?'Segnali azzerati fino al 1 '+meseDi(prossimo1()):'Segnali ripristinati')}catch(x){errore(x)}};
- if(act==='resmute-off')return go(false);
- conferma('Azzerare i segnali rossi?',`I resoconti mancanti di ${meseDi(today())} diventano grigi fino al 1 ${meseDi(prossimo1())}. Da quel giorno chi non ha fatto il resoconto torna rosso. Puoi ripristinarli quando vuoi.`,()=>go(true),'Azzera')}
+ const n=resMancanti(),q=n===1?'Manca ancora 1 resoconto':`Mancano ancora ${n} resoconti`;
+ if(act==='resmute-off')return conferma('Ripristinare i segnali?',`${q} di ${meseDi(today())}: tornano i punti esclamativi rossi.`,()=>go(false),'Ripristina');
+ conferma('Azzerare i segnali?',`${q} di ${meseDi(today())}. I punti esclamativi rossi spariscono fino al 1 ${meseDi(prossimo1())}: da quel giorno torna il rosso o il verde per il nuovo mese.`,()=>go(true),'Azzera')}
 
 async function ntfAzione(act,id){
  if(act==='ntf-all'){NTF&&NTF.forEach(x=>x.read=true);if(S.pt)S.pt.notifN=0;render();try{await rpc('staff_notifs_read',{nid:null})}catch(x){errore(x)}return}
