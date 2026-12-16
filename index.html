@@ -593,6 +593,13 @@ html body .app .card.ag-done b{text-decoration:line-through;color:var(--mute)}
 .k-{--k:var(--ink)}
 html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
 .pt-page .top{flex-wrap:wrap;row-gap:10px}.pt-page .top>div:first-child{flex:1 1 230px;min-width:0}.pt-page .top h1{overflow-wrap:break-word}
+.bell-b .nbn{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+html.night body .bell-b .nbn{box-shadow:0 0 0 2px #161618}
+.ntf-all{white-space:nowrap}.ntf-l{gap:0!important;padding-block:4px!important}
+.ntf-r{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;padding:12px 0;border-top:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer}.ntf-r:first-child{border-top:0}
+.ntf-d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:transparent}.ntf-r.un .ntf-d{background:var(--red)}
+.ntf-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ntf-x b{font-size:15.5px;line-height:1.3}.ntf-x span{font-size:14.5px;line-height:1.35}.ntf-x small{font-size:12.5px}
+.ntf-r:not(.un) .ntf-x b{font-weight:600}
 .mat-top{display:flex;flex-direction:column;gap:10px}.mat-mod{align-self:flex-end;display:inline-flex;align-items:center;gap:6px}.mat-mod.on{background:var(--ink);color:var(--card)}
 .mat-l{gap:0!important;padding-block:4px!important}
 .mat-r{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--line)}.mat-r:first-child{border-top:0}
@@ -608,7 +615,7 @@ html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
 .req-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .req-st{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--line);color:var(--ink);align-self:flex-start}
 .req-st.presa{background:#2B5FD9;color:#fff}.req-st.fatta{background:#1E9E52;color:#fff}.req-st.hot:not(.fatta){background:var(--red);color:#fff}
-.req-n{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.rq-n{display:inline-flex;align-items:center;gap:4px;font-size:13px}
 .req-d{display:flex;flex-direction:column;gap:8px}.req-h{margin:8px 0 0;font-size:15px}
 .req-cl{display:flex;flex-direction:column;gap:10px}.req-k p{margin:2px 0 0;white-space:pre-line}.req-k b{font-size:14px}.req-k .m{font-size:12.5px}
 .lk-n{display:flex;align-items:center;gap:6px;margin:-4px 2px 2px;font-size:13px;font-weight:600}
@@ -1001,7 +1008,7 @@ const note=API_URL?'':'<p class="note">Modalità prova con dati di esempio: le m
 const back=(h,t)=>`<a class="back" href="#${h}">${ic('back',20,2)}${esc(t)}</a>`;
 const person=(e,p,r)=>{const isRef=p===refOf(e,r);return `<div class="pr">${av(p,36,isRef?'b':'')}<span class="x">${esc(nome(p))}${p===S.me.staffId?' <small>tu</small>':''}</span>${isRef?'<span class="ref">Referente</span>':''}</div>`};
 const dataOggi=()=>{const t=today();return `${cap(GG[t.getDay()])} ${t.getDate()} ${MESI[t.getMonth()]}`};
-const headTop=()=>`<div class="top"><img class="logo-s" src="${LOGO}" alt="PDG Young"><div class="btns">${ADM()&&!OWN()?`<button class="icon-btn" data-act="accessi" aria-label="Accessi dello staff">${ic('team',20)}</button>`:''}<a class="icon-btn gear-b" href="#impostazioni" aria-label="Impostazioni${S&&S.pendN?', '+S.pendN+' richieste in attesa':''}">${ic('gear',21,1.8)}${S&&S.pendN?'<i class="nb"></i>':''}</a></div></div>`;
+const headTop=()=>`<div class="top"><img class="logo-s" src="${LOGO}" alt="PDG Young"><div class="btns">${ADM()&&!OWN()?`<button class="icon-btn" data-act="accessi" aria-label="Accessi dello staff">${ic('team',20)}</button>`:''}${S&&S.pt?`<a class="icon-btn gear-b bell-b" href="#notifiche" aria-label="Notifiche${NN()?', '+NN()+' da leggere':''}">${ic('bell',21,1.8)}${NN()?`<i class="nbn">${NN()>99?'99+':NN()}</i>`:''}</a>`:''}<a class="icon-btn gear-b" href="#impostazioni" aria-label="Impostazioni${S&&S.pendN?', '+S.pendN+' richieste in attesa':''}">${ic('gear',21,1.8)}${S&&S.pendN?'<i class="nb"></i>':''}</a></div></div>`;
 const OWN=()=>!!(S&&S.me&&S.me.owner);
 /* Avviso di Gian a tutto lo staff: resta in Home finché non lo chiudi */
 const avvisoHome=()=>{if(!S||!S.notice)return '';let off='';try{off=localStorage.getItem('staff-notice-off')||''}catch(e){}
@@ -1151,7 +1158,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.8.0',APP_D='2026-12-15';
+const APP_V='2.9.0',APP_D='2026-12-15';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1566,17 +1573,17 @@ const evName=id=>{const e=S.events.find(x=>x.id===id);return e?e.name:''};
 const evOpts=v=>opts({'':'Nessun evento',...Object.fromEntries(sorted().filter(e=>e.start&&days(endOf(e))>=-7).map(e=>[e.id,e.name+' · '+range(e)]))},v);
 const nb=(n,l)=>n?`<span class="bdg" aria-label="${n} ${l||'novità'}">${n}</span>`:'';
 const nuovoTag=x=>x.new?'<span class="pt-new">Nuovo</span>':'';
-function ptApplica(j){const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
+function ptApplica(j){const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,notifN:+j.notifN||0,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
   const gp=(j.gpEvents||[]).map(e=>({...e,roles:[],sroles:{},excluded:{},edit:false,program:e.program||[],todo:e.todo||[]}));
   S.events=S.events.filter(e=>!e.gp).concat(gp)}
 /* Per te si aggiorna da solo: entrando nelle pagine, tornando nell'app e ogni 30 secondi mentre sei lì */
 let ptLast=0,ptBusy=false;
 async function ptAggiorna(force){if(ptBusy||!S||!sb||(!force&&Date.now()-ptLast<4000))return;ptBusy=true;
- try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[]);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
-  const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts);
+ try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[])+((S.pt||{}).notifN||0);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
+  const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts)+(S.pt.notifN||0);
   if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame'))render()}catch(e){}ptBusy=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptAggiorna(true)});
-setInterval(()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#perte'))ptAggiorna(true)},30000);
+setInterval(()=>{const h=location.hash;if(document.visibilityState==='visible'&&(h.startsWith('#perte')||h===''||h==='#'||h==='#home'))ptAggiorna(true)},30000);
 async function ptCarica(quiet){if(!sb)return;try{ptApplica(await rpc('staff_perte2'));if(!quiet)render()}catch(x){if(!quiet)errore(x)}}
 async function ptSalva(card,id,kind,data){await rpc('staff_item_save',{card,item_id:id||'',kind,data});await ptCarica(true);render()}
 async function ptElimina(id){await rpc('staff_item_del',{item_id:id});await ptCarica(true);render()}
@@ -1865,8 +1872,8 @@ const reqDue=d=>{if(!d.due)return '';const g=Math.round((pd(d.due)-today())/864e
 const reqHot=d=>d.due&&d.stato!=='fatta'&&Math.round((pd(d.due)-today())/864e5)<=1;
 function ptReq(c,ed){const recv=ed&&reqRecv(c),send=ed&&reqSend(c),vR=sel.reqV,l=ptItems(PTT,'req'),
   open=l.filter(x=>x.data.stato!=='fatta').sort((a,b)=>String(a.data.due||'9').localeCompare(String(b.data.due||'9'))),done=l.filter(x=>x.data.stato==='fatta').sort((a,b)=>String(b.data.fattaIl||'').localeCompare(String(a.data.fattaIl||'')));
- const row=x=>{const d=x.data,nc=(d.comments||[]).length;return `<div class="card req-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="req-o" data-id="${esc(x.id)}"><span class="x"><b>${esc(d.title)}</b><small>${[d.due?reqDue(d):'',x.by?'Da '+x.by:''].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}${arr}</button>
-  <div class="req-m"><span class="req-st ${d.stato||'inviata'} ${reqHot(d)?'hot':''}">${esc(d.stato==='presa'&&d.presaDa?'Presa da '+d.presaDa:REQ_ST[d.stato]||'Inviata')}</span>${nc?`<span class="m req-n">${nc} ${nc===1?'commento':'commenti'}</span>`:''}</div>
+ const row=x=>{const d=x.data,nc=(d.comments||[]).length;return `<div class="card rq-c ${x.new?'is-new':''}"><button type="button" class="ins-h" data-act="req-o" data-id="${esc(x.id)}"><span class="x"><b>${esc(d.title)}</b><small>${[d.due?reqDue(d):'',x.by?'Da '+x.by:''].filter(Boolean).map(esc).join(' · ')}</small></span>${nuovoTag(x)}${arr}</button>
+  <div class="req-m"><span class="req-st ${d.stato||'inviata'} ${reqHot(d)?'hot':''}">${esc(d.stato==='presa'&&d.presaDa?'Presa da '+d.presaDa:REQ_ST[d.stato]||'Inviata')}</span>${nc?`<span class="m rq-n">${nc} ${nc===1?'commento':'commenti'}</span>`:''}</div>
   ${recv&&d.stato!=='fatta'?`<div class="ins-a">${d.stato==='inviata'?`<button class="btn2" data-act="req-st" data-id="${esc(x.id)}" data-day="presa">Prendo io</button>`:''}<button class="btn2 r" data-act="req-st" data-id="${esc(x.id)}" data-day="fatta">${ic('check2',16,2)}Fatta</button></div>`:''}</div>`};
  return `${send&&!vR?`<button class="card add-c" data-act="req-new">${ic('plus',20,2)}<span>Nuova richiesta a ${esc(roleName(c.url))}</span></button>`:''}
  <h2 class="sec">Aperte${open.length?` <span class="m" style="font-weight:600">${open.length}</span>`:''}</h2>
@@ -1890,6 +1897,22 @@ function reqApri(id){const c=ptCard(PTT),x=ptItems(PTT,'req').find(i=>i.id===id)
   <h3 class="req-h">Commenti</h3>${(d.comments||[]).length?`<div class="req-cl">${d.comments.map(k=>`<div class="req-k"><b>${esc(k.by)}</b><span class="m"> · ${esc(quandoA(k.at))}</span><p>${esc(k.text)}</p></div>`).join('')}</div>`:'<p class="m" style="margin:0">Ancora nessun commento.</p>'}
   ${ed?fld('Scrivi un commento','<textarea name="txt" rows="2" maxlength="1000" placeholder="Domande, file pronti, cambi…"></textarea>'):''}`,
   ed?async f=>{const t=String(f.get('txt')||'').trim();if(!t)return 'Scrivi il commento.';await reqDo('comment',x.id,{text:t});avviso('Commento inviato')}:null,ex,'Commenta')}
+
+/* Notifiche: tutte quelle mandate a questo profilo (anche senza notifiche attive sul telefono). Toccandone una si va dove rimanda */
+const NN=()=>(S&&S.pt&&S.pt.notifN)||0;let NTF=null,ntfBusy=false,ntfT=0;
+async function ntfCarica(){if(ntfBusy||!sb)return;ntfBusy=true;try{const j=await rpc('staff_notifs');NTF=j.items||[];ntfT=Date.now();if(S.pt)S.pt.notifN=+j.unread||0;if(location.hash==='#notifiche')render()}catch(x){errore(x)}ntfBusy=false}
+const ntfOra=s=>{const d=new Date(s);return quandoA(s)+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function notifiche(){if(NTF&&Date.now()-ntfT>8000)setTimeout(ntfCarica,0);if(!NTF){ntfCarica();return `<div class="app">${back('home','Home')}<div class="top"><h1>Notifiche</h1></div><div class="card"><p class="m" style="margin:0">Carico…</p></div></div>`}
+ const l=NTF,un=l.filter(x=>!x.read).length,gruppi=[];l.forEach(x=>{const g=quandoA(x.at);const u=gruppi[gruppi.length-1];if(u&&u.g===g)u.l.push(x);else gruppi.push({g,l:[x]})});
+ return `<div class="app">${back('home','Home')}
+ <div class="top" style="align-items:flex-end"><h1>Notifiche</h1>${un?`<button class="btn2 ntf-all" data-act="ntf-all">${ic('check2',16,2)}Tutte lette</button>`:''}</div>
+ ${l.length?gruppi.map(g=>`<h2 class="sec">${esc(g.g)}</h2><div class="card ntf-l">${g.l.map(x=>`<button type="button" class="ntf-r ${x.read?'':'un'}" data-act="ntf-o" data-id="${esc(String(x.id))}"><span class="ntf-d" aria-hidden="true"></span><span class="ntf-x"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:''}<small class="m">${esc(ntfOra(x.at))}${x.read?'':' · da leggere'}</small></span>${x.url?arr:''}</button>`).join('')}</div>`).join('')
+  :`<div class="card"><p style="margin:0;font-weight:700">Nessuna notifica</p><p class="m" style="margin:4px 0 0">Qui trovi avvisi, richieste, nuovi ruoli e tutto quello che ti riguarda.</p></div>`}
+ <p class="m" style="font-size:13px;text-align:center;margin:4px 0 0">Le notifiche restano qui per 60 giorni.</p></div>`}
+async function ntfAzione(act,id){
+ if(act==='ntf-all'){NTF&&NTF.forEach(x=>x.read=true);if(S.pt)S.pt.notifN=0;render();try{await rpc('staff_notifs_read',{nid:null})}catch(x){errore(x)}return}
+ if(act==='ntf-o'){const x=(NTF||[]).find(n=>String(n.id)===id);if(!x)return;if(!x.read){x.read=true;if(S.pt)S.pt.notifN=Math.max(0,(S.pt.notifN||0)-1);rpc('staff_notifs_read',{nid:+id}).catch(()=>{})}
+  const h=String(x.url||'').replace(/^\/?#?/,'');if(h){location.hash='#'+h;if(h.startsWith('perte'))ptCarica(true).then(render)}else render()}}
 
 async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap(c=>c.items||[]).find(x=>x.id===id);
  const flip=async(card,kind,f)=>{if(!it)return;const d={...it.data};f(d);it.data=d;render();try{await ptSalva(card,it.id,kind,d)}catch(x){errore(x);ptCarica()}};
@@ -1960,7 +1983,7 @@ function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
- else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
+ else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifiche():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
@@ -2000,7 +2023,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(b.dataset.act==='pend-out')return esci();
  if(!S)return;
  if(b.dataset.act==='accessi'){ACC=null;location.hash='accessi';render();return}
- if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
+ if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
  if(act==='out')return esci();
  if(act==='pw')return pwSheet();
  if(act==='upd-check')return cercaAgg();
