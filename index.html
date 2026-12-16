@@ -593,6 +593,7 @@ html body .app .card.ag-done b{text-decoration:line-through;color:var(--mute)}
 .k-{--k:var(--ink)}
 html body .app a.card.tl-f .tl-i{background:var(--ink);color:#FFC21A}
 .pt-page .top{flex-wrap:wrap;row-gap:10px}.pt-page .top>div:first-child{flex:1 1 230px;min-width:0}.pt-page .top h1{overflow-wrap:break-word}
+.mat-top{display:flex;flex-direction:column;gap:10px}.mat-mod{align-self:flex-end;display:inline-flex;align-items:center;gap:6px}.mat-mod.on{background:var(--ink);color:var(--card)}
 .mat-l{gap:0!important;padding-block:4px!important}
 .mat-r{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--line)}.mat-r:first-child{border-top:0}
 .mat-s{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}.mat-s.on{color:#FFC21A}.mat-s.on svg{fill:#FFC21A}.mat-s:disabled{cursor:default}
@@ -1830,13 +1831,13 @@ function gfxSheet(id,folder){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.d
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
 
 /* Materiali: inventario con quantità e note. Con la stella c'è un minimo: il numero diventa giallo al minimo e rosso a zero */
-function ptMat(c,ed){const all=ptItems(PTT,'mat').slice().sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'it')),f=sel.matF||'all',
+function ptMat(c,ed0){const ed=ed0&&sel.matEd===PTT,all=ptItems(PTT,'mat').slice().sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'it')),f=sel.matF||'all',
   buy=all.filter(matBuy),l=all.filter(x=>f==='all'||(f==='buy'&&matBuy(x))||(f==='ess'&&isStar(x.data)));
  const qc=d=>{if(!isStar(d))return '';const q=+d.q||0;return q===0?'r':q<=+d.min?'y':''};
  const row=x=>{const d=x.data;return `<div class="mat-r ${x.new?'is-new':''}"><button type="button" class="mat-s ${isStar(d)?'on':''}" data-act="mat-s" data-id="${esc(x.id)}" ${ed?'':'disabled'} aria-label="${isStar(d)?'Essenziale: togli la stella':'Segna come essenziale'}" aria-pressed="${isStar(d)}">${star(20,1.9)}</button>
-  <button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[isStar(d)?'Minimo '+d.min:'',d.buy&&!(+d.q)&&!isStar(d)?'Da comprare':'',d.used?'Usato '+dataBreve(d.used):'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button>
+  <button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed0?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[isStar(d)?'Minimo '+d.min:'',d.buy&&!(+d.q)&&!isStar(d)?'Da comprare':'',d.used?'Usato '+dataBreve(d.used):'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button>
   <div class="mat-q">${ed?`<button type="button" class="mat-b" data-act="mat-d" data-id="${esc(x.id)}" aria-label="Meno">−</button>`:''}<span class="mat-n ${qc(d)}">${+d.q||0}</span>${ed?`<button type="button" class="mat-b" data-act="mat-u" data-id="${esc(x.id)}" aria-label="Più">+</button>`:''}</div></div>`};
- return `${ed?`<button class="card add-c" data-act="mat-ed">${ic('plus',20,2)}<span>Aggiungi un materiale</span></button>`:''}
+ return `${ed0?`<div class="mat-top"><button class="card add-c" data-act="mat-ed">${ic('plus',20,2)}<span>Aggiungi un materiale</span></button>${all.length?`<button type="button" class="btn2 mat-mod ${ed?'on':''}" data-act="mat-mod" aria-pressed="${ed}">${ed?ic('check2',16,2)+'Fine':ic('pen',16,2)+'Modifica'}</button>`:''}</div>`:''}
  ${buy.length?`<div class="card mat-buy"><div class="lab">${ic('box',18,1.9)}Da comprare <span class="bdg">${buy.length}</span></div><p style="margin:0">${buy.map(x=>esc(x.data.name)).join(', ')}</p></div>`:''}
  ${all.length?`<div class="mat-f" role="tablist">${[['all','Tutti'],['buy','Da comprare'],['ess','Essenziali']].map(([k,t])=>`<button type="button" role="tab" data-act="mat-f" data-id="${k}" aria-selected="${f===k}">${t}</button>`).join('')}</div>`:''}
  ${l.length?`<div class="card mat-l">${l.map(row).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${all.length?'Niente qui.':'Nessun materiale ancora.'}</p></div>`}`}
@@ -1919,13 +1920,14 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='gfx-t')return flip(PTT,'gfx',d=>d.done=!d.done);
  if(act==='mat-ed')return matSheet(id);
  if(act==='mat-f'){sel.matF=id;render();return}
+ if(act==='mat-mod'){sel.matEd=sel.matEd===PTT?'':PTT;render();return}
  if(act==='mat-u')return flip(PTT,'mat',d=>{d.q=(+d.q||0)+1;if(d.q>0)d.buy=false});
  if(act==='mat-d')return flip(PTT,'mat',d=>{d.q=Math.max(0,(+d.q||0)-1)});
  if(act==='mat-s')return flip(PTT,'mat',d=>{d.min=isStar(d)?'':1});
  if(act==='req-new')return reqSheet('');
  if(act==='req-o')return reqApri(id);
  if(act==='req-st'){if(b.disabled)return;b.disabled=true;try{await reqDo('stato',id,{stato:b.dataset.day});avviso(b.dataset.day==='fatta'?'Segnata come fatta':'Presa in carico')}catch(x){errore(x);b.disabled=false}return}}
-const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
+const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
