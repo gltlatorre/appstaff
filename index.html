@@ -1168,7 +1168,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.11.0',APP_D='2026-12-16';
+const APP_V='2.11.1',APP_D='2026-12-16';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1435,13 +1435,16 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  const leaderRow=k=>{const l=L(k);return `<div class="res-l" data-n="${esc(norm(l.name))}">`+prow(esc(rottaDi(k)),avIni(l.name,34),k,l.name,l.lab?`Grace Lab · ${l.lab.members.length} membri`:'Senza Grace Lab')+'</div>'};
  const staffBlock=n=>`<div class="card res-b" data-n="${esc(norm(nome(n.id)))}" style="gap:0;padding-block:8px"><div class="tree">${prow('#res-p-'+esc(n.id),av(n.id,40,'b'),'s:'+n.id,nome(n.id),n.lab?`Il suo Grace Lab · ${n.lab.members.length} membri`:'Senza Grace Lab')}
   ${n.leaders.length?`<div class="sub">${n.leaders.map(leaderRow).join('')}</div>`:''}</div></div>`;
+ /* staff senza Grace Lab e senza responsabili da seguire: li seguono direttamente Gianluca e Alessandra */
+ const soli=R.staff.filter(n=>!n.lab&&!n.leaders.length),altri=R.staff.filter(n=>!soli.includes(n));
+ const staffRow=n=>`<div class="res-l" data-n="${esc(norm(nome(n.id)))}">`+prow('#res-p-'+esc(n.id),av(n.id,34,'b'),'s:'+n.id,nome(n.id),'Staff · senza Grace Lab')+'</div>';
  return `<div class="app"><div class="top"><h1>Resoconti</h1><div class="btns">${btnAzzera()}${btnTrascrivi()}</div></div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
  <div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div><p class="m res-none" hidden style="margin:4px 4px 0">Nessun responsabile con questo nome.</p><div class="res-tree">
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
- ${R.direct.length?`<h2 class="sec res-dh">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card res-b" data-n="" style="gap:0;padding-block:8px">${R.direct.map(leaderRow).join('')}</div>`:''}
- <h2 class="sec">${ic('team',22,1.6)}Staff</h2>${R.staff.map(staffBlock).join('')}</div>
+ ${R.direct.length||soli.length?`<h2 class="sec res-dh">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card res-b" data-n="" style="gap:0;padding-block:8px">${soli.map(staffRow).join('')}${R.direct.map(leaderRow).join('')}</div>`:''}
+ ${altri.length?`<h2 class="sec">${ic('team',22,1.6)}Staff</h2>${altri.map(staffBlock).join('')}`:''}</div>
  ${note}</div>${nav('s')}`}
 function segnaLetti(key){const ids=nonLetti(key);if(!ids.length)return;ids.forEach(i=>S.res.read.add(i));api('resRead',{ids}).catch(()=>{})}
 function resPerson(id){const key='s:'+id,t=targetOf(key);if(!t)return resAdmin();const nuovi=new Set(nonLetti(key));setTimeout(()=>segnaLetti(key),0);
