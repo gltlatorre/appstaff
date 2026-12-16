@@ -625,6 +625,26 @@ html.night body .bell-b .nbn{box-shadow:0 0 0 2px #161618}
 .req-d{display:flex;flex-direction:column;gap:8px}.req-h{margin:8px 0 0;font-size:15px}
 .req-cl{display:flex;flex-direction:column;gap:10px}.req-k p{margin:2px 0 0;white-space:pre-line}.req-k b{font-size:14px}.req-k .m{font-size:12.5px}
 .lk-n{display:flex;align-items:center;gap:6px;margin:-4px 2px 2px;font-size:13px;font-weight:600}
+/* 2.13 barra «editoriale»: nera, la voce attiva mostra il nome grande con la lineetta rossa; le altre sono icone grigie. Animazioni invariate. */
+body nav.tab{background:#0A0A0A!important;height:70px!important;padding:6px!important;border:0!important;border-radius:24px!important;width:min(430px,calc(100% - 28px))!important;box-shadow:0 14px 34px -10px rgba(0,0,0,.45)!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+body nav.tab .ind{background:transparent!important;top:6px!important;bottom:6px!important;left:6px!important;box-shadow:none!important}
+body nav.tab .ind::after{display:none!important}
+body nav.tab a,body nav.tab a:not(.on){color:#8A8A90!important;text-transform:none!important;letter-spacing:0!important}
+body nav.tab a svg{width:25px!important;height:25px!important;transition:width .35s cubic-bezier(.34,1.2,.5,1),opacity .2s,transform .35s cubic-bezier(.34,1.5,.5,1)}
+body nav.tab a.on{color:#fff!important;gap:0!important}
+body nav.tab a.on svg{width:0!important;opacity:0}
+body nav.tab a .nl{font-size:21px!important;font-weight:600!important;letter-spacing:-.4px!important;display:flex;align-items:center;gap:10px;line-height:1}
+body nav.tab a.on .nl{max-width:190px}
+body nav.tab a .nl::before{content:'';width:16px;height:3px;border-radius:2px;background:#E30613;flex:none}
+body nav.tab a .nb{box-shadow:0 0 0 2px #0A0A0A!important}
+body nav.tab a.on .nb{order:2;top:-10px;margin-left:4px}
+body[data-g] .app{padding-bottom:140px}
+@media(max-width:370px){body nav.tab a .nl{font-size:17px!important;gap:7px}body nav.tab a .nl::before{width:12px}}
+html.night body nav.tab{background:#1B1B1F!important}
+html.night body nav.tab a,html.night body nav.tab a:not(.on){color:#86868D!important}
+html.night body nav.tab a.on,html.night body nav.tab a[aria-current=page]{color:#F4F4F5!important}
+html.night body nav.tab .ind{background:transparent!important}
+html.night body nav.tab a .nb{box-shadow:0 0 0 2px #1B1B1F!important}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1007,7 +1027,7 @@ const nav=cur=>{if(cur==='i'||cur==='r')cur='p';const pg=location.hash.slice(1),
 let navPrev=null,lastPage='';
 /* La voce attiva vale 2,2 volte le altre: la pillola nera scivola e si allarga fin lì */
 let NAV_G=2.2;
-function navPos(n,i){const k=n.children.length-1;NAV_G=k>=5?2.7:2.2;const W=n.clientWidth-10,u=W/(k-1+NAV_G);return {x:i*u,w:u*NAV_G}}
+function navPos(n,i){const k=n.children.length-1;NAV_G=k>=5?2.7:2.6;const pd=parseFloat(getComputedStyle(n).paddingLeft)||5,W=n.clientWidth-2*pd,u=W/(k-1+NAV_G);return {x:i*u,w:u*NAV_G}}
 function animaNav(){const n=document.querySelector('nav.tab');if(!n)return;const i=+n.dataset.i,ind=n.querySelector('.ind'),k=n.children.length-1;
  const links=[...n.querySelectorAll('a')],from=navPrev!==null&&navPrev!==i&&navPrev<k?navPrev:i;
  const set=j=>{links.forEach((a,x)=>a.style.flexGrow=x===j?NAV_G:1);const p=navPos(n,j);ind.style.transform=`translateX(${p.x}px)`;ind.style.width=p.w+'px'};
@@ -1171,7 +1191,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.12.2',APP_D='2026-12-16';
+const APP_V='2.13.0',APP_D='2026-12-16';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
