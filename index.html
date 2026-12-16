@@ -671,8 +671,8 @@ body[data-g] .app .card.tc .hev-r{margin:0;padding-top:14px;border-top:1px solid
 body[data-g] .app .card.tc.dk .hev-r b{color:#fff}
 .res-sum{min-height:150px!important;padding:20px!important;display:flex;flex-direction:column;justify-content:space-between}
 .res-sn{display:flex;align-items:baseline;gap:10px}.res-sn .tc-t{font-size:66px;letter-spacing:-3px}.res-sn .tc-s{margin:0;font-size:15px}
-body[data-g] .app .res-b .tree>.prow .x{font-family:'Inter Tight','Inter',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
-body[data-g] .app .res-b .tree>.prow .x small{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:500;letter-spacing:0;margin-top:3px}
+body[data-g] .app .res-b .prow .x{font-family:'Inter Tight','Inter',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
+body[data-g] .app .res-b .prow .x small{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:500;letter-spacing:0;margin-top:3px}
 body[data-g] .app .res-b .tree>.prow{padding-block:12px}
 body[data-g] .app a.card.pt-c{min-height:160px;padding:20px;justify-content:space-between;gap:14px}
 body[data-g] .app .pt-c .lab{font-size:11.5px!important;letter-spacing:.6px!important;color:#8A8A90!important;font-weight:600!important}
@@ -827,7 +827,12 @@ const sel={};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const ADM=()=>S&&S.me.admin;
 const P=id=>S.pm[id]||{id,n:'?',c:'',role:''};
-const nome=p=>(P(p).n+' '+P(p).c).trim();
+/* Nomi di persona sempre con le iniziali maiuscole e il resto minuscolo (es. «Sara Bianchi») */
+const tcase=s=>String(s==null?'':s).toLocaleLowerCase('it').replace(/(^|[\s'’\-.(])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('it'));
+const TCK=['n','c','name','firstName','lastName','nome','cognome','leader','senior'];
+function tcNomi(o,depth){if(!o||typeof o!=='object'||depth>4)return;if(Array.isArray(o)){o.forEach(x=>tcNomi(x,depth+1));return}
+ for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&TCK.includes(k))o[k]=tcase(v);else if(v&&typeof v==='object'&&!(v instanceof Set))tcNomi(v,depth+1)}}
+const nome=p=>tcase((P(p).n+' '+P(p).c).trim());
 const iniOf=(n,c)=>((n||'')[0]||'')+((c||'')[0]||'');
 const foto=p=>{const f=P(p).photo;return typeof f==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,/.test(f)?f:''};
 const av=(p,s=40,cls='',fn,fc)=>{const q=S.pm[p];return `<span class="av ${cls}" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.34)}px">${q&&foto(p)?`<img src="${foto(p)}" alt="">`:esc(iniOf(q?q.n:fn,q?q.c:fc).toUpperCase())}</span>`};
@@ -1515,7 +1520,7 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  return `<div class="app"><div class="top"><h1>Resoconti</h1><div class="btns">${btnAzzera()}${btnTrascrivi()}</div></div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
- ${(()=>{const mk=meseK(),man=t=>t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===mk);const m={tot:resMancanti()+R.staff.filter(n=>man(targetOf('s:'+n.id))).length},tot=Object.values(R.leaders).filter(l=>l.lab).length+R.staff.filter(n=>n.lab).length;return `<div class="card tc dk res-sum"><div class="tc-top"><span class="tc-k">${esc(MESI[today().getMonth()])}</span></div><div class="tc-b"><div class="res-sn"><span class="tc-t" style="color:${m.tot?'var(--red)':'#fff'}">${m.tot}</span><span class="tc-s">${m.tot===1?'resoconto mancante':'resoconti mancanti'}${tot?' su '+tot:''}</span></div></div></div>`})()}
+ ${(()=>{const mk=meseK(),man=t=>t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===mk);const m={tot:Object.keys(R.leaders).filter(k=>statoDi(targetOf(k))==='due').length+R.staff.filter(n=>statoDi(targetOf('s:'+n.id))==='due').length},tot=Object.values(R.leaders).filter(l=>l.lab).length+R.staff.filter(n=>n.lab).length;return `<div class="card tc dk res-sum"><div class="tc-top"><span class="tc-k">${esc(MESI[today().getMonth()])}</span></div><div class="tc-b"><div class="res-sn"><span class="tc-t" style="color:${m.tot?'var(--red)':'#fff'}">${m.tot}</span><span class="tc-s">${m.tot===1?'resoconto mancante':'resoconti mancanti'}${tot?' su '+tot:''}</span></div></div></div>`})()}
  <div class="res-s"><span class="res-si">${ic('search',18,2)}</span><input class="res-q" type="search" placeholder="Cerca un responsabile" aria-label="Cerca un responsabile" autocomplete="off"></div><p class="m res-none" hidden style="margin:4px 4px 0">Nessun responsabile con questo nome.</p><div class="res-tree">
  <div class="top-lv">${avIni('Gianluca Latorre',30,'b')}${avIni('Alessandra Comandè',30,'b')}<b>Gianluca e Alessandra</b></div>
  ${R.direct.length||soli.length?`<h2 class="sec res-dh">${ic('sup',22,1.6)}Seguiti da voi</h2><div class="card res-b" data-n="" style="gap:0;padding-block:8px">${soli.map(staffRow).join('')}${R.direct.map(leaderRow).join('')}</div>`:''}
@@ -2094,7 +2099,7 @@ function render(){
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
  else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
-function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};if(S.res.admin)S.res.read=new Set(S.res.read||[]);
+function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
 
 /* ===== Eventi della pagina ===== */
