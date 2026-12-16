@@ -637,16 +637,12 @@ body nav.tab a .nl{font-size:21px!important;font-weight:600!important;letter-spa
 body nav.tab a.on .nl{max-width:190px}
 body nav.tab a .nl::before{content:'';width:16px;height:3px;border-radius:2px;background:#E30613;flex:none}
 body nav.tab a .nb{box-shadow:0 0 0 2px #fff!important}
-/* il nome della scheda gira come un rullo di slot: il vecchio sale ed esce, il nuovo arriva dal basso */
-body nav.tab a .nl{padding:6px 0;margin:-6px 0}
-body nav.tab a .nt{display:inline-block;transform:translateY(-120%);opacity:0;transition:transform .32s cubic-bezier(.5,0,.75,0),opacity .22s .06s}
-body nav.tab a.on .nt{transform:none;opacity:1}
-body nav.tab.slot a.was:not(.on) .nt{animation:navOut .3s cubic-bezier(.4,0,.2,1) both}
-body nav.tab.slot a.on .nt{animation:navSlot .62s cubic-bezier(.22,1.45,.42,1) .05s both}
-@keyframes navOut{0%{transform:none;opacity:1}100%{transform:translateY(-130%);opacity:0;filter:blur(1.5px)}}
-@keyframes navSlot{0%{transform:translateY(130%);opacity:0;filter:blur(1.5px)}55%{opacity:1;filter:none}100%{transform:none;opacity:1}}
-body nav.tab.still a .nt{transition:none!important;animation:none!important}
-@media (prefers-reduced-motion:reduce){body nav.tab a .nt{transition:none!important;animation:none!important}}
+/* il nome della scheda entra con le lettere a cascata dal basso */
+body nav.tab a .nt{display:inline-block}
+body nav.tab a .ch{display:inline-block}
+body nav.tab.slot a.on .ch{animation:navCh .42s cubic-bezier(.34,1.5,.5,1) both;animation-delay:calc(.1s + var(--d) * .035s)}
+@keyframes navCh{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body nav.tab a .ch{animation:none!important}}
 body nav.tab a.on .nb{order:2;top:-10px;margin-left:4px}
 body[data-g] .app{padding-bottom:140px}
 @media(max-width:370px){body nav.tab a .nl{font-size:17px!important;gap:7px}body nav.tab a .nl::before{width:12px}}
@@ -1032,7 +1028,7 @@ let navLbl='';
 const nav=cur=>{if(cur==='i'||cur==='r')cur='p';const pg=location.hash.slice(1),sr=pg==='ruoli'?'Ruoli':'Staff',srH=pg==='staff'?'ruoli':pg==='ruoli'?'staff':'staff';
  const it=[['profilo','Home','p'],['perte','Per te','t'],['resoconti','Resoconti','s'],['eventi','Eventi','e']];
  const i=Math.max(0,it.findIndex(x=>x[2]===cur));
- const html=`<nav class="tab" aria-label="Navigazione" data-i="${i}" style="--nw:${it.length*76+80}px;--n:${it.length};--i:${navPrev??i}"><span class="ind" aria-hidden="true"></span>${it.map(([h,l,k])=>`<a href="#${h}" aria-label="${l}" ${cur===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg>${k==='t'&&S&&S.pt&&ptNuovi()?`<i class="nb nb-t" aria-label="Novità in Per te"></i>`:''}<span class="nl${k==='r'&&cur==='r'&&navLbl&&navLbl!==l?' swap':''}"><span class="nt">${l}</span></span></a>`).join('')}</nav>`;
+ const html=`<nav class="tab" aria-label="Navigazione" data-i="${i}" style="--nw:${it.length*76+80}px;--n:${it.length};--i:${navPrev??i}"><span class="ind" aria-hidden="true"></span>${it.map(([h,l,k])=>`<a href="#${h}" aria-label="${l}" ${cur===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg>${k==='t'&&S&&S.pt&&ptNuovi()?`<i class="nb nb-t" aria-label="Novità in Per te"></i>`:''}<span class="nl${k==='r'&&cur==='r'&&navLbl&&navLbl!==l?' swap':''}"><span class="nt">${[...l].map((c,j)=>`<span class="ch" style="--d:${j}">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}</span></span></a>`).join('')}</nav>`;
  if(cur==='r')navLbl=it.find(x=>x[2]==='r')[1];else navLbl='';return html};
 let navPrev=null,lastPage='';
 /* La voce attiva vale 2,2 volte le altre: la pillola nera scivola e si allarga fin lì */
@@ -1041,7 +1037,7 @@ function navPos(n,i){const k=n.children.length-1;NAV_G=k>=5?2.7:2.6;const pd=par
 function animaNav(){const n=document.querySelector('nav.tab');if(!n)return;const i=+n.dataset.i,ind=n.querySelector('.ind'),k=n.children.length-1;
  const links=[...n.querySelectorAll('a')],from=navPrev!==null&&navPrev!==i&&navPrev<k?navPrev:i;
  const set=j=>{links.forEach((a,x)=>a.style.flexGrow=x===j?NAV_G:1);const p=navPos(n,j);ind.style.transform=`translateX(${p.x}px)`;ind.style.width=p.w+'px'};
- if(from!==i){n.classList.add('slot');clearTimeout(n._slot);n._slot=setTimeout(()=>n.classList.remove('slot'),900);links.forEach((a,x)=>a.classList.toggle('was',x===from));n.classList.add('still');set(from);links.forEach((a,x)=>a.classList.toggle('on',x===from));void n.offsetWidth;n.classList.remove('still');requestAnimationFrame(()=>{set(i);links.forEach((a,x)=>a.classList.toggle('on',x===i))})}
+ if(from!==i){n.classList.add('slot');clearTimeout(n._slot);n._slot=setTimeout(()=>n.classList.remove('slot'),900);n.classList.add('still');set(from);links.forEach((a,x)=>a.classList.toggle('on',x===from));void n.offsetWidth;n.classList.remove('still');requestAnimationFrame(()=>{set(i);links.forEach((a,x)=>a.classList.toggle('on',x===i))})}
  else{n.classList.add('still');set(i);links.forEach((a,x)=>a.classList.toggle('on',x===i));void n.offsetWidth;n.classList.remove('still')}
  navPrev=i}
 addEventListener('resize',()=>{const n=document.querySelector('nav.tab');if(n){navPrev=null;animaNav()}});
