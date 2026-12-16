@@ -571,7 +571,7 @@ html.night body .add-c svg{background:#F4F4F5;color:#0C0C0E}
 .sch-er{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}.sch-er:first-child{border-top:0}
 .sch-er .ck{flex:1;font-size:18px;font-weight:700;min-height:50px}
 .res-s{position:relative;margin:4px 0 2px}.res-si{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute);display:flex}
-.rh-bar{flex-direction:row!important;align-items:center;gap:14px!important}.rh-bar .x{display:flex;flex-direction:column;gap:2px;min-width:0}.rh-bar small{color:var(--mute);font-size:13px;font-weight:500}.rh-bar.on{box-shadow:inset 0 0 0 2px #0A0A0A}.rh-b.on{background:#0A0A0A!important;color:#fff!important}
+.rh-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.rh-top .duo{flex:1;min-width:0}.rh-b.on,.rv-b.on{background:#0A0A0A!important;color:#fff!important}.rv-b{width:38px!important;height:38px!important;margin-left:auto}.card .lab .rv-b{margin-right:8px}.rv-hid{font-style:italic}
 .res-q{width:100%;height:50px;border:0;border-radius:16px;background:#fff;padding:0 16px 0 44px;font:inherit;font-size:16px;box-shadow:0 1px 2px rgba(16,16,24,.05),0 8px 20px -8px rgba(16,16,24,.16)}
 html.night body .res-q{background:#161618;color:#F4F4F5}
 .svc-tel-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.svc-num{font-size:17px;font-weight:700;letter-spacing:.2px;user-select:all}
@@ -1148,7 +1148,7 @@ function staff(e){const adm=ADM();
  </div>${nav('e')}`}
 
 function genBlock(){return GR().map(r=>{const t=genTeam(r.id);
- return `<div class="card tap" style="gap:2px" data-act="gassign" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Assegna persone a ${esc(r.name)}"><div class="lab"><span class="t">${esc(r.name)} <span class="m" style="font-weight:500">· ${t.length}</span></span><button class="icon-btn" style="background:var(--bg);width:38px;height:38px" data-act="gedit" data-id="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">${ic('pen',16)}</button></div>${r.desc?`<p class="m" style="margin:2px 0 8px">${esc(r.desc)}</p>`:''}${t.map(p=>genPerson(p,r.id)).join('')||'<p class="m" style="margin:0">Ruolo scoperto: nessuno assegnato.</p>'}<span class="assign">${ic('plus',16,2.2)}Assegna persone</span></div>`}).join('')||'<div class="card"><p class="m" style="margin:0">Nessun ruolo: crealo con “Nuovo ruolo”.</p></div>'}
+ return `<div class="card tap" style="gap:2px" data-act="gassign" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Assegna persone a ${esc(r.name)}"><div class="lab"><span class="t">${esc(r.name)}${teamCoperto(r.id)?'':` <span class="m" style="font-weight:500">· ${t.length}</span>`}</span>${occhioRuolo(r.id,r.name)}<button class="icon-btn" style="background:var(--bg);width:38px;height:38px" data-act="gedit" data-id="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">${ic('pen',16)}</button></div>${r.desc?`<p class="m" style="margin:2px 0 8px">${esc(r.desc)}</p>`:''}${teamCoperto(r.id)?'<p class="m rv-hid" style="margin:0">Persone nascoste</p>':t.map(p=>genPerson(p,r.id)).join('')||'<p class="m" style="margin:0">Ruolo scoperto: nessuno assegnato.</p>'}<span class="assign">${ic('plus',16,2.2)}Assegna persone</span></div>`}).join('')||'<div class="card"><p class="m" style="margin:0">Nessun ruolo: crealo con “Nuovo ruolo”.</p></div>'}
 
 /* ===== Staff e Ruoli sullo stesso tasto ===== */
 let duoPrev='';
@@ -1171,7 +1171,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.12.0',APP_D='2026-12-16';
+const APP_V='2.12.1',APP_D='2026-12-16';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1274,17 +1274,20 @@ async function dopoIngresso(){if(!API_URL||!sb)return;
  try{const j=await rpc('staff_ping');const prima=S.notice;S.notice=j.notice||'';S.noticeId=j.noticeId||0;if(S.notice!==prima)render()}catch(e){}
  if(OWN()&&!OACC)caricaOwner()}
 
-/* Solo Gian: tasto con l'occhio per nascondere a tutto lo staff i ruoli generali, senza perdere le assegnazioni */
-function rolesBar(){if(!OWN())return '';const on=rolesOff();
- return `<div class="card rh-bar ${on?'on':''}"><button class="icon-btn rh-b ${on?'on':''}" data-act="roles-hide" aria-pressed="${on}" aria-label="${on?'Ruoli nascosti: tocca per mostrarli di nuovo':'Nascondi a tutti i ruoli'}" title="${on?'Mostra i ruoli':'Nascondi i ruoli'}">${ic(on?'eyeoff':'eye',20,1.9)}</button><span class="x"><b>${on?'Ruoli nascosti':'Ruoli visibili'}</b><small>${on?'Per lo staff è come non avere ruoli. Le assegnazioni restano: ripremi per farle tornare.':'Ognuno vede il proprio ruolo e le sue sezioni.'}</small></span></div>`}
+/* Solo Gian: occhio in alto a destra per nascondere a tutto lo staff i ruoli generali, senza perdere le assegnazioni */
+function ruoliHead(){const on=rolesOff();return `<div class="rh-top">${duo('ruoli')}${OWN()?`<button class="icon-btn rh-b ${on?'on':''}" data-act="roles-hide" aria-pressed="${on}" aria-label="${on?'Ruoli nascosti: tocca per mostrarli a tutti':'Nascondi i ruoli a tutto lo staff'}" title="${on?'Ruoli nascosti: tocca per mostrarli':'Nascondi i ruoli'}">${ic(on?'eyeoff':'eye',20,1.9)}</button>`:''}</div>`}
+/* Con i ruoli nascosti anche le persone dentro ogni ruolo restano coperte; l'occhio del ruolo le mostra o le copre (solo su questo dispositivo) */
+const RSHOW=new Set();
+const teamCoperto=rid=>rolesOff()&&!RSHOW.has(rid);
+const occhioRuolo=(rid,name)=>rolesOff()?`<button class="icon-btn rv-b ${RSHOW.has(rid)?'':'on'}" data-act="rshow" data-id="${esc(rid)}" aria-pressed="${!RSHOW.has(rid)}" aria-label="${RSHOW.has(rid)?'Nascondi chi c’è in '+esc(name):'Mostra chi c’è in '+esc(name)}" title="${RSHOW.has(rid)?'Nascondi le persone':'Mostra le persone'}">${ic(RSHOW.has(rid)?'eye':'eyeoff',17,1.9)}</button>`:'';
 async function rolesHideAz(){const on=rolesOff(),go=async hide=>{try{const j=await rpc('staff_owner_roles_hide',{hide});S.pt.rolesHidden=!!j.rolesHidden;render();avviso(hide?'Ruoli nascosti a tutto lo staff':'Ruoli di nuovo visibili')}catch(x){errore(x)}};
  if(on)return go(false);
  conferma('Nascondere i ruoli?','Tutto lo staff smette di vedere il proprio ruolo, le sezioni del ruolo in Per te e le notifiche del team, come se fosse stato tolto. Le assegnazioni restano salvate: ripremendo l’occhio torna tutto com’era.',()=>go(true),'Nascondi')}
 function ruoliTab(){const all=sorted(),cur=all.find(e=>e.id===sel.ruoli);
  const seg=`<div class="seg-w"><div class="seg"><button type="button" data-act="rsel" data-id="" aria-selected="${!cur}">Generale</button><button type="button" data-act="rpick" aria-selected="${!!cur}" aria-expanded="${!!sel.menu}" aria-controls="evmenu"><span class="seg-l">${cur?esc(cur.name):'Eventi'}</span><svg class="car" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
  ${sel.menu?`<div class="pop" id="evmenu" role="menu">${all.map(e=>`<button type="button" role="menuitemradio" aria-checked="${cur&&e.id===cur.id}" class="pop-i" data-act="rsel" data-id="${esc(e.id)}"><span class="x">${esc(e.name)}<small>${esc(range(e))}</small></span>${cur&&e.id===cur.id?'<span class="dot"></span>':''}</button>`).join('')}</div>`:''}</div>`;
- if(!cur)return `<div class="app">${duo('ruoli')}${seg}${rolesBar()}${genBlock()}<button class="btn2 r" data-act="gnew">${ic('plus',18,2)}Nuovo ruolo</button>${note}</div>${nav('r')}`;
- return `<div class="app">${duo('ruoli')}${seg}
+ if(!cur)return `<div class="app">${ruoliHead()}${seg}${genBlock()}<button class="btn2 r" data-act="gnew">${ic('plus',18,2)}Nuovo ruolo</button>${note}</div>${nav('r')}`;
+ return `<div class="app">${ruoliHead()}${seg}
  ${ruoliBlock(cur,true)||'<div class="card"><p class="m" style="margin:0">Nessun ruolo per questo evento.</p></div>'}
  <div class="btns"><button class="btn2 r" data-act="rnew">${ic('plus',18,2)}Nuovo ruolo</button><button class="btn2" data-act="imp">${ic('imp',18,1.9)}Importa ruoli generali</button></div>
  ${note}</div>${nav('r')}`}
@@ -1654,10 +1657,10 @@ function perte(){const l=ptRoles(),me=S.me.staffId;
 /* Pagina del ruolo: panoramica, avvisi del team, strumenti */
 function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();const t=toolsOf(rid),team=genTeam(rid),man=MANAGE();
  return `<div class="app pt-page">${back('perte','Per te')}
- <div><div class="m pt-rl">${star(15,2)}Ruolo</div><h1>${esc(r.name)}</h1></div>
+ <div class="top" style="align-items:flex-end"><div><div class="m pt-rl">${star(15,2)}Ruolo</div><h1>${esc(r.name)}</h1></div>${man?occhioRuolo(rid,r.name):''}</div>
  <h2 class="sec">${ic('info',22,1.6)}Panoramica</h2>
  <div class="card rp-c">${r.desc?`<p style="margin:0;white-space:pre-line">${esc(r.desc)}</p>`:'<p class="m" style="margin:0">Nessuna descrizione del ruolo.</p>'}
-  <div class="rp-team">${team.length?team.map(p=>`<button type="button" class="rp-p" data-act="staffp" data-id="${esc(p)}">${av(p,40,isLead(p,rid)?'b':'')}<span class="x"><b>${esc(nome(p))}</b>${isLead(p,rid)?'<span class="ref">Referente</span>':''}</span></button>`).join(''):'<p class="m" style="margin:0">Nessuno nel team.</p>'}</div></div>
+  ${rolesOff()&&!man?'':`<div class="rp-team">${teamCoperto(rid)?'<p class="m rv-hid" style="margin:0">Persone nascoste</p>':team.length?team.map(p=>`<button type="button" class="rp-p" data-act="staffp" data-id="${esc(p)}">${av(p,40,isLead(p,rid)?'b':'')}<span class="x"><b>${esc(nome(p))}</b>${isLead(p,rid)?'<span class="ref">Referente</span>':''}</span></button>`).join(''):'<p class="m" style="margin:0">Nessuno nel team.</p>'}</div>`}</div>
  ${teamAlerts(rid).map(alertCard).join('')}
  <h2 class="sec">${star(20,1.8)}Strumenti</h2>
  ${toolGrid(t,'Nessuno strumento per questo ruolo.',rid)}
@@ -2066,7 +2069,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(b.dataset.act==='pend-out')return esci();
  if(!S)return;
  if(b.dataset.act==='accessi'){ACC=null;location.hash='accessi';render();return}
- if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
+ if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();if(b.dataset.act==='rshow'){const r=b.dataset.id;RSHOW.has(r)?RSHOW.delete(r):RSHOW.add(r);return render()}const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
  if(act==='out')return esci();
  if(act==='pw')return pwSheet();
  if(act==='upd-check')return cercaAgg();
