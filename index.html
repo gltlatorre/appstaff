@@ -687,6 +687,18 @@ body[data-g] .app .grid>a.card{min-height:150px;justify-content:space-between}
 html.night body[data-g] .app .card.tc.dk,html.night body[data-g] .app a.card.pt-c.dk{background:#F4F4F5!important;color:#0A0A0A!important}
 html.night body[data-g] .app a.card.pt-c.dk .pt-t,html.night body[data-g] .app .card.tc.dk .hev-r b{color:#0A0A0A!important}
 html.night body[data-g] .res-sum{background:#F4F4F5!important;color:#0A0A0A!important}
+
+/* 2.14 programma nello stile B */
+.pg-days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.pg-days::-webkit-scrollbar{display:none}
+.pg-days button{flex:none;width:64px;height:82px;border:0;border-radius:20px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:inherit}
+.pg-days button small{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#8A8A90}
+.pg-days button b{font-family:'Inter Tight','Inter',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.pg-days button[aria-pressed=true]{background:#0A0A0A;color:#fff}.pg-days button[aria-pressed=true] small{color:#A0A0A6}
+html.night .pg-days button{background:#1B1B1F}html.night .pg-days button[aria-pressed=true]{background:#F4F4F5;color:#0A0A0A}
+body[data-g] .app .card.tc.pg-c{min-height:132px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:100%;text-align:left;border:0;font:inherit;color:var(--ink);cursor:default}
+body[data-g] .app button.card.tc.pg-c{cursor:pointer}
+body[data-g] .app .card.tc.pg-c .tc-t{font-size:30px;letter-spacing:-1px}
+.pg-s{font-size:12.5px;font-weight:600;color:var(--red)}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1186,13 +1198,17 @@ function evento(e){const _b=isSum(e)&&sorted().filter(isSum).length>1;const ds=e
    <div class="bar" style="margin-top:8px"><span style="width:${l.length?done/l.length*100:0}%"></span></div><span class="m">${e.edit?(l.length-done)+' da fare':'Sola lettura'}</span></a>
  </div>${note}</div>${nav('e')}`}
 
+/* Programma nello stile B: giorni come tessere, ogni momento è una card alta con orario piccolo e titolo grande; quello in corso (o il prossimo, oggi) è nero */
 function programma(e){const ds=evDays(e),n=ds.length,sd=n>1?Math.min(sel[e.id]??0,n-1):0,it=progOf(e).filter(p=>p.g===sd),adm=ADM();
- const row=p=>{const inner=`<time>${hh(p.a)}</time><i class="k-${p.t}"></i><span><span style="font-weight:600">${esc(p.m.title)}</span><br><span class="m">${p.t==='s'?'Sessione · ':''}fino alle ${hh(p.b)}</span></span>`;
-  return adm?`<button class="it" data-act="mom" data-id="${esc(p.m.id)}">${inner}<span class="pen">${ic('pen',16)}</span></button>`:`<div class="it">${inner}<span></span></div>`};
+ const oggi=n&&ds[sd]===iso(today()),ora=new Date().getHours()+new Date().getMinutes()/60;
+ const cur=oggi?(it.find(p=>p.a<=ora&&ora<p.b)||it.find(p=>p.a>ora)):null;
+ const card=p=>{const dk=p===cur,lb=dk?(p.a<=ora?'Adesso':'Prossimo'):'';
+  const inner=`<div class="tc-top"><span class="tc-k">${hh(p.a)} – ${hh(p.b)}</span>${lb?`<span class="tc-q">${lb}</span>`:p.t==='s'?'<span class="pg-s">Sessione</span>':''}</div><div class="tc-b"><div class="tc-t">${esc(p.m.title)}</div>${dk&&p.t==='s'?'<div class="tc-s">Sessione</div>':''}</div>`;
+  return adm?`<button class="card tc pg-c${dk?' dk':''}" data-act="mom" data-id="${esc(p.m.id)}" aria-label="Modifica ${esc(p.m.title)}">${inner}</button>`:`<div class="card tc pg-c${dk?' dk':''}">${inner}</div>`};
  return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>Programma</h1>${adm?'':'<span class="ro">Sola lettura</span>'}</div>
+ ${n>1?`<div class="pg-days">${ds.map((d,i)=>{const x=pd(d);return `<button data-act="day" data-id="${i}" aria-pressed="${i===sd}"><small>${cap(GG[x.getDay()]).slice(0,3)}</small><b>${x.getDate()}</b><small>${MESI[x.getMonth()].slice(0,3)}</small></button>`}).join('')}</div>`:''}
  ${adm?`<button class="btn2 r" data-act="addMom">${ic('plus',18,2)}Aggiungi momento</button>`:''}
- ${n>1?`<div class="days">${ds.map((d,i)=>`<button data-act="day" data-id="${i}" aria-pressed="${i===sd}">${dayLbl(d)}</button>`).join('')}</div>`:''}
- <div class="card" style="gap:12px">${it.length?it.map(row).join(''):`<p class="m" style="margin:0">${e.start?'Nessun momento in questo giorno.':'Date dell’evento da definire.'}</p>`}</div>
+ ${it.length?it.map(card).join(''):`<div class="card tc"><div class="tc-top"><span class="tc-k">${n?esc(dayLbl(ds[sd])):'Programma'}</span></div><div class="tc-b"><div class="tc-s" style="font-size:16px">${e.start?'Nessun momento in questo giorno.':'Date dell’evento da definire.'}</div></div></div>`}
  </div>${nav('e')}`}
 
 function ruoliBlock(e,edit,only){const ps=pairs(e);
