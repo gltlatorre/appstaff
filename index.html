@@ -695,10 +695,19 @@ html.night body[data-g] .res-sum{background:#F4F4F5!important;color:#0A0A0A!impo
 .pg-days button b{font-family:'Inter Tight','Inter',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1.05}
 .pg-days button[aria-pressed=true]{background:#0A0A0A;color:#fff}.pg-days button[aria-pressed=true] small{color:#A0A0A6}
 html.night .pg-days button{background:#1B1B1F}html.night .pg-days button[aria-pressed=true]{background:#F4F4F5;color:#0A0A0A}
-body[data-g] .app .card.tc.pg-c{min-height:132px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:100%;text-align:left;border:0;font:inherit;color:var(--ink);cursor:default}
-body[data-g] .app button.card.tc.pg-c{cursor:pointer}
-body[data-g] .app .card.tc.pg-c .tc-t{font-size:30px;letter-spacing:-1px}
-.pg-s{font-size:12.5px;font-weight:600;color:var(--red)}
+.pg-list{display:flex;flex-direction:column;margin-top:4px}
+.pg-r{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:14px;align-items:start;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));background:none;color:var(--ink);font:inherit;text-align:left}
+.pg-r:last-child{border-bottom:0}button.pg-r{cursor:pointer}button.pg-r:active{opacity:.55}
+.pg-h{display:flex;flex-direction:column;gap:2px;padding-top:4px;font-variant-numeric:tabular-nums}
+.pg-h b{font-size:15px;font-weight:700;letter-spacing:-.2px}.pg-h span{font-size:12.5px;font-weight:500;color:#8A8A90}
+.pg-t{font-family:'Inter Tight','Inter',sans-serif;font-size:23px;line-height:1.15;font-weight:700;letter-spacing:-.6px;overflow-wrap:anywhere}
+.pg-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.pg-live,.pg-chip{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#8A8A90}
+.pg-live{display:inline-flex;align-items:center;gap:6px;color:var(--red)}.pg-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.pg-r.is-now .pg-h b{color:var(--red)}
+.pg-r.is-past .pg-t,.pg-r.is-past .pg-h b{color:#A0A0A6}
+.pg-vuoto{padding:28px 0;font-size:16px;color:#8A8A90}
+html.night .pg-r{border-bottom-color:rgba(255,255,255,.09)}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1202,13 +1211,15 @@ function evento(e){const _b=isSum(e)&&sorted().filter(isSum).length>1;const ds=e
 function programma(e){const ds=evDays(e),n=ds.length,sd=n>1?Math.min(sel[e.id]??0,n-1):0,it=progOf(e).filter(p=>p.g===sd),adm=ADM();
  const oggi=n&&ds[sd]===iso(today()),ora=new Date().getHours()+new Date().getMinutes()/60;
  const cur=oggi?(it.find(p=>p.a<=ora&&ora<p.b)||it.find(p=>p.a>ora)):null;
- const card=p=>{const dk=p===cur,lb=dk?(p.a<=ora?'Adesso':'Prossimo'):'';
-  const inner=`<div class="tc-top"><span class="tc-k">${hh(p.a)} – ${hh(p.b)}</span>${lb?`<span class="tc-q">${lb}</span>`:p.t==='s'?'<span class="pg-s">Sessione</span>':''}</div><div class="tc-b"><div class="tc-t">${esc(p.m.title)}</div>${dk&&p.t==='s'?'<div class="tc-s">Sessione</div>':''}</div>`;
-  return adm?`<button class="card tc pg-c${dk?' dk':''}" data-act="mom" data-id="${esc(p.m.id)}" aria-label="Modifica ${esc(p.m.title)}">${inner}</button>`:`<div class="card tc pg-c${dk?' dk':''}">${inner}</div>`};
+ const riga=p=>{const now=p===cur,past=oggi&&p.b<=ora,lb=now?(p.a<=ora?'Adesso':'Prossimo'):'';
+  const meta=[lb?`<span class="pg-live">${lb}</span>`:'',p.t==='s'?'<span class="pg-chip">Sessione</span>':''].join('');
+  const inner=`<div class="pg-h"><b>${hh(p.a)}</b><span>${hh(p.b)}</span></div><div class="pg-m"><div class="pg-t">${esc(p.m.title)}</div>${meta?`<div class="pg-meta">${meta}</div>`:''}</div>`;
+  const cl=`pg-r${now?' is-now':''}${past?' is-past':''}`;
+  return adm?`<button class="${cl}" data-act="mom" data-id="${esc(p.m.id)}" aria-label="Modifica ${esc(p.m.title)}">${inner}</button>`:`<div class="${cl}">${inner}</div>`};
  return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>Programma</h1>${adm?'':'<span class="ro">Sola lettura</span>'}</div>
  ${n>1?`<div class="pg-days">${ds.map((d,i)=>{const x=pd(d);return `<button data-act="day" data-id="${i}" aria-pressed="${i===sd}"><small>${cap(GG[x.getDay()]).slice(0,3)}</small><b>${x.getDate()}</b><small>${MESI[x.getMonth()].slice(0,3)}</small></button>`}).join('')}</div>`:''}
+ ${it.length?`<div class="pg-list">${it.map(riga).join('')}</div>`:`<div class="pg-vuoto">${e.start?'Nessun momento in questo giorno.':'Date dell’evento da definire.'}</div>`}
  ${adm?`<button class="btn2 r" data-act="addMom">${ic('plus',18,2)}Aggiungi momento</button>`:''}
- ${it.length?it.map(card).join(''):`<div class="card tc"><div class="tc-top"><span class="tc-k">${n?esc(dayLbl(ds[sd])):'Programma'}</span></div><div class="tc-b"><div class="tc-s" style="font-size:16px">${e.start?'Nessun momento in questo giorno.':'Date dell’evento da definire.'}</div></div></div>`}
  </div>${nav('e')}`}
 
 function ruoliBlock(e,edit,only){const ps=pairs(e);
