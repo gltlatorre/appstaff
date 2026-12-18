@@ -1,0 +1,2 @@
+-- staff_24_slitta_squadre: dopo un party alternativo slittano anche le squadre (non solo gli studi).
+-- Vedi la migrazione applicata con lo stesso nome: staff_turni_slitta(day_, study_, team_).
