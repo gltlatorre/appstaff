@@ -914,10 +914,10 @@ function buildRes(raw,labs,staff,me){raw=raw||{};
   const lr=raw.leaderReports||[],rk=k=>lr.filter(r=>r.key===k);
   return {admin:true,staff:staff.map(p=>({id:p.id,lab:labPub(labDi(labs,p.n,p.c)),reports:(raw.reports||[]).filter(r=>r.staffId===p.id),leaders:Object.keys(resp).filter(k=>resp[k].owner===p.id)})),
    leaders:Object.fromEntries(Object.keys(resp).map(k=>{const x=resp[k];return [k,{key:k,name:x.name,lab:labPub(x.lab),owner:x.owner,reports:rk(k)}]})),
-   direct:Object.keys(resp).filter(k=>resp[k].owner==='top'),signals:raw.signals||[],read:raw.read||[]}}
+   direct:Object.keys(resp).filter(k=>resp[k].owner==='top'),signals:raw.signals||[],read:raw.read||[],hidden:!!raw.resHidden}}
  return {mine:{lab:labPub(labDi(labs,me.n,me.c)),reports:raw.reports||[]},
   assigned:(raw.assigned||[]).map(a=>{const l=a.key.startsWith('lab:')?labs.find(x=>'lab:'+x.id===a.key):null;return {key:a.key,name:a.name||(l?(l.leader.n+' '+l.leader.c).trim():'Responsabile'),lab:labPub(l),reports:a.reports||[]}}),
-  signals:raw.signals||[]}}
+  signals:raw.signals||[],hidden:!!raw.resHidden}}
 async function supaApi(action,b){
  if(action==='login'){const {error}=await sb.auth.signInWithPassword({email:String(b.username).trim().toLowerCase(),password:b.password});
   if(error)throw new Error(/invalid login/i.test(error.message)?'Email o password non corretti.':/not confirmed/i.test(error.message)?'Conferma prima la tua email, poi accedi.':error.message);token=true;
@@ -1272,7 +1272,7 @@ function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
 
 /* ===== Impostazioni ===== */
-const APP_V='2.14.0',APP_D='2026-12-16';
+const APP_V='2.15.0',APP_D='2026-12-18';
 let VER=null,OACC=null;
 const tema=()=>{try{return localStorage.getItem('staff-theme')||'light'}catch(e){return 'light'}};
 function applicaTema(){const t=tema(),d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);
@@ -1381,6 +1381,11 @@ function ruoliHead(){const on=rolesOff();return `<div class="rh-top">${duo('ruol
 const RSHOW=new Set();
 const teamCoperto=rid=>rolesOff()&&!RSHOW.has(rid);
 const occhioRuolo=(rid,name)=>rolesOff()?`<button class="icon-btn rv-b ${RSHOW.has(rid)?'':'on'}" data-act="rshow" data-id="${esc(rid)}" aria-pressed="${!RSHOW.has(rid)}" aria-label="${RSHOW.has(rid)?'Nascondi chi c’è in '+esc(name):'Mostra chi c’è in '+esc(name)}" title="${RSHOW.has(rid)?'Nascondi le persone':'Mostra le persone'}">${ic(RSHOW.has(rid)?'eye':'eyeoff',17,1.9)}</button>`:'';
+/* Occhio dei resoconti: nasconde allo staff i responsabili assegnati, la struttura resta salvata */
+const btnResOcchio=()=>{if(!OWN())return '';const on=!!S.res.hidden;return `<button class="icon-btn rh-b ${on?'on':''}" data-act="res-hide" aria-pressed="${on}" aria-label="${on?'Assegnati nascosti allo staff: tocca per mostrarli':'Nascondi allo staff i responsabili assegnati'}" title="${on?'Assegnati nascosti: tocca per mostrarli':'Nascondi gli assegnati'}">${ic(on?'eyeoff':'eye',20,1.9)}</button>`};
+async function resHideAz(){const on=!!S.res.hidden,go=async hide=>{try{const j=await rpc('staff_owner_res_hide',{hide});S.res.hidden=!!j.resHidden;render();avviso(hide?'Assegnati nascosti allo staff':'Assegnati di nuovo visibili')}catch(x){errore(x)}};
+ if(on)return conferma('Mostrare gli assegnati?','Ogni membro dello staff torna a vedere i responsabili che gli hai assegnato e può scrivere i loro resoconti.',()=>go(false),'Mostra');
+ conferma('Nascondere gli assegnati?','Lo staff non vede più i responsabili che gli hai assegnato né i loro Grace Lab, e non può scrivere i loro resoconti. Tu continui a vedere tutta la struttura. Ripremendo l’occhio torna tutto com’era.',()=>go(true),'Nascondi')}
 async function rolesHideAz(){const on=rolesOff(),go=async hide=>{try{const j=await rpc('staff_owner_roles_hide',{hide});S.pt.rolesHidden=!!j.rolesHidden;render();avviso(hide?'Ruoli nascosti a tutto lo staff':'Ruoli di nuovo visibili')}catch(x){errore(x)}};
  if(on)return go(false);
  conferma('Nascondere i ruoli?','Tutto lo staff smette di vedere il proprio ruolo, le sezioni del ruolo in Per te e le notifiche del team, come se fosse stato tolto. Le assegnazioni restano salvate: ripremendo l’occhio torna tutto com’era.',()=>go(true),'Nascondi')}
@@ -1496,7 +1501,7 @@ function resHome(){const due=ioDovuto(),n=S.res.assigned.length,senza=S.res.assi
  <div class="grid" style="margin-top:6px">
   <a class="card ${due?'due':''}" href="#res-io"><div class="lab">Io${arr}</div>
    ${!S.res.mine.lab?'<div class="big">—</div><span class="m">Nessun Grace Lab</span>':due?`<div class="big">!</div><span class="chip">Resoconto di ${meseDi(today())} da fare</span>`:`<div class="big">${giorniA1()}<small>${giorniA1()===1?'giorno':'giorni'}</small></div><span class="m">al prossimo resoconto</span>`}</a>
-  <a class="card" href="#res-assegnati"><div class="lab">Assegnati${arr}</div><div class="big">${n}<small>${n===1?'responsabile':'responsabili'}</small></div><span class="m">${n?(senza?`${senza} senza resoconto`:'tutti con resoconto'):'Nessuno sotto di te'}</span></a>
+  ${S.res.hidden?'':`<a class="card" href="#res-assegnati"><div class="lab">Assegnati${arr}</div><div class="big">${n}<small>${n===1?'responsabile':'responsabili'}</small></div><span class="m">${n?(senza?`${senza} senza resoconto`:'tutti con resoconto'):'Nessuno sotto di te'}</span></a>`}
  </div>${note}</div>${nav('s')}`}
 
 function resIo(){const m=S.res.mine,due=ioDovuto(),t=today();
@@ -1551,7 +1556,7 @@ function resAdmin(){const R=S.res,L=k=>R.leaders[k];
  /* lo staff che non segue altri responsabili (con o senza Grace Lab) sta direttamente sotto Gianluca e Alessandra */
  const soli=R.staff.filter(n=>!n.leaders.length),altri=R.staff.filter(n=>!soli.includes(n));
  const staffRow=n=>`<div class="res-l" data-n="${esc(norm(nome(n.id)))}">`+prow('#res-p-'+esc(n.id),av(n.id,34,'b'),'s:'+n.id,nome(n.id),n.lab?`Staff · ${n.lab.members.length} membri`:'Staff · senza Grace Lab')+'</div>';
- return `<div class="app"><div class="top"><h1>Resoconti</h1><div class="btns">${btnAzzera()}${btnTrascrivi()}</div></div>
+ return `<div class="app"><div class="top"><h1>Resoconti</h1><div class="btns">${btnResOcchio()}${btnAzzera()}${btnTrascrivi()}</div></div>
  ${(()=>{const tot=R.staff.reduce((n,x)=>n+nonLetti('s:'+x.id).length,0)+Object.keys(R.leaders).reduce((n,k)=>n+nonLetti(k).length,0);
   return tot?`<p class="toread"><span class="bdg">${tot}</span>${tot===1?'Un resoconto da leggere: cerca il numero giallo qui sotto':`${tot} resoconti o segnalazioni da leggere: cerca i numeri gialli qui sotto`}</p>`:'<p class="toread ok">Hai letto tutto</p>'})()}
  ${(()=>{const mk=meseK(),man=t=>t&&t.lab&&!t.reports.some(r=>String(r.date).slice(0,7)===mk);const m={tot:Object.keys(R.leaders).filter(k=>statoDi(targetOf(k))==='due').length+R.staff.filter(n=>statoDi(targetOf('s:'+n.id))==='due').length},tot=Object.values(R.leaders).filter(l=>l.lab).length+R.staff.filter(n=>n.lab).length;return `<div class="card tc dk res-sum"><div class="tc-top"><span class="tc-k">${esc(MESI[today().getMonth()])}</span></div><div class="tc-b"><div class="res-sn"><span class="tc-t" style="color:${m.tot?'var(--red)':'#fff'}">${m.tot}</span><span class="tc-s">${m.tot===1?'resoconto mancante':'resoconti mancanti'}${tot?' su '+tot:''}</span></div></div></div>`})()}
@@ -1695,7 +1700,10 @@ const childrenOf=fid=>PT().tools.filter(t=>t.parent===fid);
 const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);if(c.kind==='richieste'&&inRole(c.url))return reqOpen(id).length;if(c.kind==='materiali')return ptItems(id,'mat').filter(matBuy).length;return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
 const roleN=rid=>toolsOf(rid).reduce((n,t)=>n+ptN(t.id),0);
 const ptRoles=()=>{const me=S.me.staffId,mine=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)).map(r=>r.id);
- return GR().filter(r=>MANAGE()||mine.includes(r.id)||toolsOf(r.id).length).sort((a,b)=>(mine.includes(b.id)-mine.includes(a.id)))};
+ return GR().filter(r=>MANAGE()||mine.includes(r.id)).sort((a,b)=>(mine.includes(b.id)-mine.includes(a.id)))};
+/* Strumenti di altri ruoli condivisi con te: in Per te compaiono da soli, senza il ruolo a cui appartengono */
+const ptAltri=()=>{if(MANAGE())return [];const me=S.me.staffId,mine=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)).map(r=>r.id),dentro=new Set(mine.flatMap(r=>toolsOf(r).map(t=>t.id)));
+ return PT().tools.filter(t=>!t.parent&&!viaLink(t)&&!dentro.has(t.id)&&GR().some(r=>r.id===t.roleId||(t.kind==='richieste'&&t.url===r.id)))};
 const ptNuovi=()=>PT().tools.reduce((n,t)=>n+ptN(t.id),0);
 const ptItems=(id,kind)=>((ptCard(id)||{}).items||[]).filter(x=>!kind||x.kind===kind);
 const ptIns=st=>ptItems(PTT,'ins').filter(x=>(x.data.stato||'attesa')===st);
@@ -1753,7 +1761,8 @@ function perte(){const l=ptRoles(),me=S.me.staffId;
  ${MANAGE()?'<p class="m" style="margin:-6px 2px 4px">Vedi tutti i ruoli. Dentro ogni ruolo aggiungi gli strumenti e decidi chi li vede.</p>':''}
  ${l.length?`<div class="pt-list">${l.map((r,i)=>{const t=toolsOf(r.id),n=roleN(r.id),mio=svc(me).some(x=>x.roleId===r.id),dk=mio&&l.findIndex(x=>svc(me).some(y=>y.roleId===x.id))===i;
   return `<a class="card pt-c${dk?' dk':''}" href="#perte-r-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(20,2)}</span>${mio?(isLead(me,r.id)?'Referente':'Il tuo ruolo'):'Ruolo'}${n?nb(n):''}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${t.length?esc(t.map(x=>x.title).join(' · ')):'Nessuno strumento ancora'}</p></a>`}).join('')}</div>`
- :'<div class="card"><p class="m" style="margin:0">Per ora non hai ruoli con strumenti. Quando Gian te ne assegna uno, qui trovi tutto per svolgerlo.</p></div>'}
+ :ptAltri().length?'':'<div class="card"><p class="m" style="margin:0">Per ora non hai ruoli con strumenti. Quando Gian te ne assegna uno, qui trovi tutto per svolgerlo.</p></div>'}
+ ${ptAltri().length?`<h2 class="sec">Altri strumenti</h2>${toolGrid(ptAltri(),'',null)}`:''}
  ${note}</div>${nav('t')}`}
 
 /* Pagina del ruolo: panoramica, avvisi del team, strumenti */
@@ -2177,7 +2186,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(b.dataset.act==='pend-out')return esci();
  if(!S)return;
  if(b.dataset.act==='accessi'){ACC=null;location.hash='accessi';render();return}
- if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();if(b.dataset.act==='rshow'){const r=b.dataset.id;RSHOW.has(r)?RSHOW.delete(r):RSHOW.add(r);return render()}const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
+ if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();if(b.dataset.act==='res-hide')return resHideAz();if(b.dataset.act==='rshow'){const r=b.dataset.id;RSHOW.has(r)?RSHOW.delete(r):RSHOW.add(r);return render()}const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
  if(act==='out')return esci();
  if(act==='pw')return pwSheet();
  if(act==='upd-check')return cercaAgg();
