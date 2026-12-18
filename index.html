@@ -712,6 +712,19 @@ button.g-mom-main{cursor:pointer}button.g-mom-main:active{opacity:.55}
 .g-day{display:flex;flex-direction:column;gap:6px}.g-day+.g-day{margin-top:6px}
 .g-day-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .g-day-h b{font-size:22px;font-weight:800;letter-spacing:-.6px}
+
+.tu-c.tc{gap:0;padding:18px 18px 14px!important}
+.tc-row{display:flex;align-items:center;gap:10px}.tc-mid{flex:1;min-width:0}
+.tc .tu-dt{border-right:1px solid rgba(0,0,0,.08);padding-right:12px;width:56px}html.night .tc .tu-dt{border-color:rgba(255,255,255,.12)}
+.tc-k{font-size:13px;font-weight:600;color:var(--mute);text-transform:none!important;letter-spacing:0!important}
+.tc-t{font-family:'Inter Tight','Inter',sans-serif;font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-top:2px}
+.tc-mu{font-size:14px;color:var(--mute);margin-top:8px}
+.tc-ib{width:40px;height:40px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.05);border:0;color:inherit;padding:0;cursor:pointer}html.night .tc-ib{background:rgba(255,255,255,.1)}
+.tc-pr{margin-top:12px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:12px;background:rgba(0,0,0,.05);font-weight:600;font-size:14px}.tc-pr svg{color:var(--red)}html.night .tc-pr{background:rgba(255,255,255,.1)}
+.tc-pr.io{background:var(--red);color:#fff;font-weight:700}.tc-pr.io svg{color:#fff}
+.tc-tg{margin-top:12px;padding:10px 0 0;border:0;border-top:1px solid rgba(0,0,0,.07);background:none;width:100%;display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;text-align:left}html.night .tc-tg{border-color:rgba(255,255,255,.1)}
+.tc-cv svg{transform:rotate(90deg);transition:transform .2s}.tu-c.open .tc-cv svg{transform:rotate(-90deg)}
+.tc-ex{display:none}.tu-c.open .tc-ex{display:block}.tc-ex .tu-team{margin-top:10px}.tc-ex .tu-all{margin-top:10px}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -2224,15 +2237,14 @@ const tuDom=n=>{const d=today();d.setDate(d.getDate()+(7-d.getDay())%7);return A
 const tuData=d=>{const x=pd(d);return `${cap(GG[x.getDay()])} ${x.getDate()} ${MESI[x.getMonth()]}`};
 const tuTeam=id=>((TU&&TU.teams)||[]).find(t=>t.id===id);
 const tuWeek=d=>{const g=Math.round((pd(d)-today())/864e5);return g>=0&&g<=6};
-function turnoCard(t){const me=S.me.staffId,qw=tuWeek(t.day),io=t.preacher&&t.preacher===me,g=Math.round((pd(t.day)-today())/864e5),alt=t.kind==='alt';
- const quando=g===0?'Oggi':qw?'':`Tra ${g} giorni`,tit=alt?t.message:(t.studyTitle?(t.study?t.study+'. ':'')+t.studyTitle:t.message);
- return `<div class="card tu-c${qw?' dk':''}">
- <div class="tu-top"><span class="tu-k">${qw?'Questa settimana sei di turno':'Il tuo prossimo turno'}</span><span class="tu-q">${quando}</span></div>
- <div class="tu-d">${tuData(t.day)}</div><div class="tu-s">${alt?'Grace Party alternativo · tutto lo staff è di turno':'Grace Party 11+ · '+esc(t.team?t.team.name:'')}</div>
- ${tit||t.preacher?`<div class="tu-msg${io?' io':''}"><span class="tu-ml">${io?'Porti tu il messaggio':alt?'Il party':'Messaggio'}</span>${tit?`<b>«${esc(tit)}»</b>`:'<b>Titolo da definire</b>'}${t.preacher&&!io?`<span class="tu-who">${ic('mic',15,2)}${esc(nome(t.preacher))}</span>`:''}</div>`:''}
- ${io&&t.studyFile&&!alt?`<div class="tu-pdf"><button class="cta" data-act="tu-pdf" data-id="${esc(t.studyFile)}">${ic('doc',17,2)}Apri studio</button><button class="ghost" data-act="tu-pdf-dl" data-id="${esc(t.studyFile)}" data-n="${esc(tit)}">${ic('down',17,2)}Scarica</button></div>`:''}
- ${alt||!t.team?'':`<div class="tu-team">${(t.team.members||[]).filter(id=>S.staff.some(p=>p.id===id)).map(id=>`<span class="${id===t.preacher?'pr':''}${id===me?' me':''}">${esc(nome(id))}</span>`).join('')}</div>`}
- <a class="tu-all" href="#turni-prossimi">Tutti i turni e le squadre ${ic('chev2',16,2)}</a></div>`}
+function turnoCard(t){const me=S.me.staffId,io=t.preacher&&t.preacher===me,alt=t.kind==='alt',d=pd(t.day),g=Math.round((d-today())/864e5);
+ const tit=alt?(t.message||'Grace Party alternativo'):(t.studyTitle||t.message||'Studio da definire'),mem=alt||!t.team?[]:(t.team.members||[]).filter(id=>S.staff.some(p=>p.id===id));
+ const btn=io&&t.studyFile&&!alt?`<button class="tc-ib" data-act="tu-pdf" data-id="${esc(t.studyFile)}" aria-label="Apri lo studio">${ic('doc',19,2)}</button><button class="tc-ib" data-act="tu-pdf-dl" data-id="${esc(t.studyFile)}" data-n="${esc(tit)}" aria-label="Scarica lo studio">${ic('down',19,2)}</button>`:'';
+ const chi=io?`<div><span class="tc-pr io">${ic('mic',16,2)}Porti tu il messaggio</span></div>`:t.preacher?`<div><span class="tc-pr">${ic('mic',16,2)}${esc(nome(t.preacher))}</span></div>`:'';
+ const lab=alt?'Party alternativo · tutto lo staff':`${esc(t.team?t.team.name:'')} · ${mem.length} ${mem.length===1?'persona':'persone'}`;
+ return `<div class="card tu-c tc"><div class="tc-row"><div class="tu-dt"><b>${d.getDate()}</b><small>${MESI[d.getMonth()].slice(0,3)}</small></div><div class="tc-mid"><div class="tc-k">${g===0?'Oggi':tuWeek(t.day)?'Questa domenica':`Tra ${g} giorni`}</div><div class="tc-t">${esc(tit)}</div></div>${btn}</div>${chi}
+ <button type="button" class="tc-tg" onclick="this.closest('.tu-c').classList.toggle('open')" aria-label="Mostra i dettagli">${lab}<span class="tc-cv">${ic('chev2',16,2)}</span></button>
+ <div class="tc-ex">${mem.length?`<div class="tu-team">${mem.map(id=>`<span class="${id===t.preacher?'pr':''}${id===me?' me':''}">${esc(nome(id))}</span>`).join('')}</div>`:''}${!alt&&t.study?`<div class="tc-mu">Studio ${t.study}</div>`:''}<a class="tu-all" href="#turni-prossimi">Tutti i turni e le squadre ${ic('chev2',16,2)}</a></div></div>`}
 function turniProssimi(sqd){tuCarica();const U=(TU&&TU.upcoming)||null,me=S.me.staffId,oggi=iso(today()),TV=(TU&&(TU.teamsView||TU.teams))||[];
  const seg=`<div class="seg tu-seg"><button type="button" data-act="tu-ptab" data-id="" aria-selected="${!sqd}">Turni</button><button type="button" data-act="tu-ptab" data-id="squadre" aria-selected="${!!sqd}">Squadre</button></div>`;
  let body;
