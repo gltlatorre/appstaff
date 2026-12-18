@@ -2259,12 +2259,12 @@ function tuSubSheet(d){const U=TU.upcoming||[],x=U.find(y=>y.day===d);if(!x)retu
  let opts;
  if(pred){const L=U.filter(y=>y.kind==='normal'&&y.preacher&&y.preacher!==me&&y.day!==d&&y.day>=iso(today()));
   if(!L.length)return sheet('Sostituzione',`<p class="m" style="margin:0">Porti tu il messaggio: puoi scambiarti solo con chi porta un messaggio in un’altra domenica, e al momento non ce ne sono.</p>`,null);
-  opts=L.map(y=>`<option value="${esc(y.preacher)}">${esc(nome(y.preacher))} · ${esc(tuData(y.day))}${y.study?' · '+y.study+'. '+esc(y.studyTitle):''}</option>`).join('')}
+  opts=L.map(y=>`<option value="${esc(y.preacher)}|${y.day}">${esc(nome(y.preacher))} · ${esc(tuData(y.day))}${y.study?' · '+y.study+'. '+esc(y.studyTitle):''}</option>`).join('')}
  else{const dentro=new Set(x.members||[]);opts=[...S.staff].filter(p=>p.id!==me&&!dentro.has(p.id)).sort((a,b)=>nome(a.id).localeCompare(nome(b.id),'it')).map(p=>`<option value="${esc(p.id)}">${esc(nome(p.id))}</option>`).join('')}
  sheet('Chi ti sostituisce?',`<p class="m" style="margin:0 0 10px">${esc(dt)} · ${esc(x.team)}. Prima mettiti d’accordo in privato, poi indica qui chi ti sostituisce: sarà di turno al posto tuo solo per questa domenica e riceverà la notifica.</p>`
   +(pred?`<p class="m" style="margin:0 0 10px"><b>Porti il messaggio</b>: scegli chi porta un messaggio in un’altra domenica. Vi scambiate domenica e studio; il resto dei turni non cambia.</p>`:'')
   +fld(pred?'Scambia con':'Sostituto',`<select name="in"><option value="">Scegli…</option>${opts}</select>`),
-  async f=>{const v=f.get('in');if(!v)return 'Scegli una persona.';const j=await rpc('staff_turni_sub',{day_:d,in_:v});await tuCarica(true);avviso(j.swap?`Scambio fatto: tu vai ${tuData(j.swap)}`:'Sostituzione salvata')},[],'Conferma')}
+  async f=>{const v=f.get('in');if(!v)return 'Scegli una persona.';const [inp,sw]=v.split('|'),j=await rpc('staff_turni_sub',sw?{day_:d,in_:inp,swap_:sw}:{day_:d,in_:inp});await tuCarica(true);avviso(j.swap?`Scambio fatto: tu vai ${tuData(j.swap)}`:'Sostituzione salvata')},[],'Conferma')}
 async function tuPdf(file,nomeF){const w=window.open('','_blank');try{const {data,error}=await sb.storage.from('studi').createSignedUrl(file,3600,nomeF?{download:nomeF+'.pdf'}:undefined);if(error)throw error;if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}catch(x){if(w)w.close();errore({message:'Non riesco ad aprire lo studio. Riprova.'})}}
 async function tuCaricaPdf(files){let ok=0,no=[];for(const f of files){const n=parseInt(String(f.name).trim(),10);if(!n||!(TU.studies||[]).some(x=>x.num===n)){no.push(f.name);continue}
   avviso(`Carico ${ok+1}/${files.length}…`);const {error}=await sb.storage.from('studi').upload(n+'.pdf',f,{upsert:true,contentType:'application/pdf'});if(error){no.push(f.name);continue}
