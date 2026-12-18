@@ -725,6 +725,46 @@ html.night #splash .sp-bar{background:rgba(255,255,255,.12)}
 @keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+
+/* ---------- turni ---------- */
+.tu-c{display:flex;flex-direction:column;gap:4px;padding:22px!important}
+.tu-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tu-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.tu-q{font-size:13px;font-weight:600;color:var(--mute)}
+.tu-d{font-family:'Inter Tight','Inter',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.6px;margin-top:6px}
+.tu-s{font-size:14px;color:var(--mute)}
+.tu-msg{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(224,0,27,.07);display:flex;flex-direction:column;gap:3px}
+.tu-msg .tu-ml{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.tu-msg b{font-size:17px;line-height:1.3;font-weight:700}
+.tu-who{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--red)}
+.tu-msg.io{background:var(--red)}.tu-msg.io .tu-ml,.tu-msg.io b{color:#fff}
+.tu-team{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tu-team span{font-size:13px;font-weight:500;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.05)}
+.tu-team span.pr{background:rgba(224,0,27,.1);color:var(--red);font-weight:700}
+.tu-team span.me{outline:1.5px solid currentColor}
+.tu-team .vuota{color:var(--mute)}
+.tu-c.dk{background:#0A0A0A!important;color:#fff}html.night .tu-c.dk{background:#fff!important;color:#0A0A0A}html.night .tu-c.dk .tu-msg{background:rgba(224,0,27,.07)}html.night .tu-c.dk .tu-team span{background:rgba(0,0,0,.06)}html.night .tu-c.dk .tu-k,html.night .tu-c.dk .tu-who,html.night .tu-c.dk .tu-msg .tu-ml{color:var(--red)}html.night .tu-c.dk .tu-s{color:#6E6E73}html.night .tu-c.dk .tu-d,html.night .tu-c.dk .tu-msg b,html.night .tu-c.dk .tu-team span{color:#0A0A0A}html.night .tu-c.dk .tu-team span.pr{color:var(--red)}html.night .tu-c.dk .tu-msg.io{background:var(--red)}html.night .tu-c.dk .tu-msg.io b,html.night .tu-c.dk .tu-msg.io .tu-ml{color:#fff}
+.tu-c.dk .tu-k{color:#FF5A6B}.tu-c.dk .tu-q,.tu-c.dk .tu-s{color:#A3A3A9}
+.tu-c.dk .tu-msg{background:rgba(255,255,255,.08)}.tu-c.dk .tu-msg .tu-ml,.tu-c.dk .tu-who{color:#FF5A6B}.tu-c.dk .tu-msg.io{background:var(--red)}.tu-c.dk .tu-msg.io .tu-ml{color:#fff}
+.tu-c.dk .tu-team span{background:rgba(255,255,255,.1)}.tu-c.dk .tu-team span.pr{background:rgba(255,90,107,.18);color:#FF8592}
+html.night .tu-team span{background:rgba(255,255,255,.08)}
+.tu-seg{margin:4px 0 14px}
+.tu-intro{margin:0 2px 10px}
+.tu-list{display:flex;flex-direction:column;background:var(--card,#fff);border-radius:22px;padding:6px 16px}
+html.night .tu-list{background:#1B1B1F}
+.tu-r{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid rgba(0,0,0,.06);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tu-r:last-child{border-bottom:0}.tu-r:active{opacity:.55}html.night .tu-r{border-bottom-color:rgba(255,255,255,.08)}
+.tu-dt{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;line-height:1}
+.tu-dt b{font-family:'Inter Tight','Inter',sans-serif;font-size:24px;font-weight:800}.tu-dt small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.tu-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tu-rb b{font-size:17px;font-weight:700}.tu-rb .vuota{color:#A0A0A6;font-weight:600}
+.tu-rb .m{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu-r.now .tu-dt b{color:var(--red)}
+.tu-badge{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.tu-team-c{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;margin-bottom:12px}
+.tu-th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tu-th b{font-family:'Inter Tight','Inter',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.tu-fuori{margin-top:0}
+.tu-ck{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;margin-top:6px}
+.tu-ck .ck small{color:var(--mute)}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fpvmvkjsvhanmoeagaxk.supabase.co" crossorigin>
@@ -1756,8 +1796,8 @@ function alertSheet(){const pp=S.staff.slice().sort((a,b)=>nome(a.id).localeComp
   l.onchange=()=>{const c=[...l.querySelectorAll('input:checked')].map(i=>i.nextElementSibling.textContent);t.textContent=c.length?c.length<=2?c.join(', '):c.length+' scelti':t.dataset.ph;b.classList.toggle('has',!!c.length)}})}
 
 /* Per te: elenco dei ruoli */
-function perte(){const l=ptRoles(),me=S.me.staffId;
- return `<div class="app"><div class="top"><h1>Per te</h1></div>
+function perte(){const l=ptRoles(),me=S.me.staffId;tuCarica();const tm=TU&&TU.mine&&TU.mine.find(t=>t.day>=iso(today()));
+ return `<div class="app"><div class="top"><h1>Per te</h1></div>${tm?turnoCard(tm):''}
  ${MANAGE()?'<p class="m" style="margin:-6px 2px 4px">Vedi tutti i ruoli. Dentro ogni ruolo aggiungi gli strumenti e decidi chi li vede.</p>':''}
  ${l.length?`<div class="pt-list">${l.map((r,i)=>{const t=toolsOf(r.id),n=roleN(r.id),mio=svc(me).some(x=>x.roleId===r.id),dk=mio&&l.findIndex(x=>svc(me).some(y=>y.roleId===x.id))===i;
   return `<a class="card pt-c${dk?' dk':''}" href="#perte-r-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(20,2)}</span>${mio?(isLead(me,r.id)?'Referente':'Il tuo ruolo'):'Ruolo'}${n?nb(n):''}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${t.length?esc(t.map(x=>x.title).join(' · ')):'Nessuno strumento ancora'}</p></a>`}).join('')}</div>`
@@ -2112,6 +2152,52 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
 const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
+
+/* ---------- Turni della domenica (Grace Party 11+): squadre, turni e il tuo prossimo turno ---------- */
+let TU=null,tuT=0,tuBusy=false;
+async function tuCarica(force){if(!S||tuBusy||(!force&&TU&&Date.now()-tuT<60000))return;tuBusy=true;try{TU=await rpc('staff_turni');tuT=Date.now();render()}catch(x){}finally{tuBusy=false}}
+const tuDom=n=>{const d=today();d.setDate(d.getDate()+(7-d.getDay())%7);return Array.from({length:n},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+7*i);return iso(x)})};
+const tuData=d=>{const x=pd(d);return `${cap(GG[x.getDay()])} ${x.getDate()} ${MESI[x.getMonth()]}`};
+const tuTeam=id=>((TU&&TU.teams)||[]).find(t=>t.id===id);
+const tuWeek=d=>{const g=Math.round((pd(d)-today())/864e5);return g>=0&&g<=6};
+function turnoCard(t){const me=S.me.staffId,qw=tuWeek(t.day),io=t.preacher&&t.preacher===me,g=Math.round((pd(t.day)-today())/864e5);
+ const quando=g===0?'Oggi':qw?'':`Tra ${g} giorni`;
+ return `<div class="card tu-c${qw?' dk':''}">
+ <div class="tu-top"><span class="tu-k">${qw?'Questa settimana sei di turno':'Il tuo prossimo turno'}</span><span class="tu-q">${quando}</span></div>
+ <div class="tu-d">${tuData(t.day)}</div><div class="tu-s">Grace Party 11+ · ${esc(t.team.name)}</div>
+ ${t.preacher||t.message?`<div class="tu-msg${io?' io':''}"><span class="tu-ml">${io?'Porti tu il messaggio':'Messaggio'}</span>${t.message?`<b>«${esc(t.message)}»</b>`:'<b>Titolo da definire</b>'}${t.preacher&&!io?`<span class="tu-who">${ic('mic',15,2)}${esc(nome(t.preacher))}</span>`:''}</div>`:''}
+ <div class="tu-team">${(t.team.members||[]).filter(id=>S.staff.some(p=>p.id===id)).map(id=>`<span class="${id===t.preacher?'pr':''}${id===me?' me':''}">${esc(nome(id))}</span>`).join('')}</div></div>`}
+function turni(sq){if(!TU||!TU.admin){tuCarica(true);return `<div class="app">${back('profilo','Home')}<div class="top"><h1>Turni</h1></div><div class="card"><p class="m" style="margin:0">Carico i turni…</p></div></div>${nav('p')}`}
+ tuCarica();const T=TU.teams,sh=Object.fromEntries(TU.shifts.map(x=>[x.day,x]));
+ const seg=`<div class="seg tu-seg"><button type="button" data-act="tu-tab" data-id="" aria-selected="${!sq}">Turni</button><button type="button" data-act="tu-tab" data-id="squadre" aria-selected="${!!sq}">Squadre</button></div>`;
+ let body;
+ if(sq){const tutti=new Set(T.flatMap(t=>t.members)),fuori=S.staff.filter(p=>!tutti.has(p.id));
+  body=`${T.map(t=>`<button class="card tu-team-c" data-act="tu-team" data-id="${esc(t.id)}"><div class="tu-th"><b>${esc(t.name)}</b><span class="m">${t.members.length} ${t.members.length===1?'persona':'persone'}</span></div><div class="tu-team">${t.members.map(id=>`<span>${esc(nome(id))}</span>`).join('')||'<span class="vuota">Nessuno</span>'}</div></button>`).join('')}
+  <button class="btn2 r" data-act="tu-team" data-id="">${ic('plus',18,2)}Nuova squadra</button>
+  ${fuori.length?`<h2 class="sec">Senza squadra · ${fuori.length}</h2><div class="tu-team tu-fuori">${fuori.map(p=>`<span>${esc(nome(p.id))}</span>`).join('')}</div>`:''}`}
+ else{const days=[...new Set([...tuDom(20),...TU.shifts.map(x=>x.day).filter(d=>d>=iso(today()))])].sort();
+  body=`<p class="m tu-intro">Grace Party 11+ · ogni domenica. Tocca una data per scegliere la squadra e il messaggio.</p><div class="tu-list">${days.map(d=>{const x=sh[d],t=x&&tuTeam(x.team),qw=tuWeek(d);
+   return `<button class="tu-r${qw?' now':''}" data-act="tu-shift" data-id="${d}"><span class="tu-dt"><b>${pd(d).getDate()}</b><small>${MESI[pd(d).getMonth()].slice(0,3)}</small></span><span class="tu-rb">${t?`<b>${esc(t.name)}</b>`:'<b class="vuota">Da assegnare</b>'}${x&&(x.message||x.preacher)?`<span class="m">${x.preacher?esc(nome(x.preacher)):''}${x.preacher&&x.message?' · ':''}${x.message?'«'+esc(x.message)+'»':''}</span>`:''}</span>${qw?'<span class="tu-badge">Questa settimana</span>':''}</button>`}).join('')}</div>`}
+ return `<div class="app">${back('profilo','Home')}<div class="top"><h1>Turni</h1></div>${seg}${body}${note}</div>${nav('p')}`}
+function tuTeamSheet(t){const altri=id=>(TU.teams.find(x=>x.id!==(t&&t.id)&&x.members.includes(id))||{}).name;
+ const ppl=[...S.staff].sort((a,b)=>nome(a.id).localeCompare(nome(b.id),'it'));
+ sheet(t?'Modifica squadra':'Nuova squadra',inp('Nome della squadra','name',t?t.name:'','text','maxlength="60" placeholder="Es. Squadra A"')
+  +`<div class="f"><span>Membri</span><div class="tu-ck">${ppl.map(p=>{const o=altri(p.id);return `<label class="ck"><input type="checkbox" name="m" value="${esc(p.id)}" ${t&&t.members.includes(p.id)?'checked':''}><span>${esc(nome(p.id))}${o?`<small> · ora in ${esc(o)}</small>`:''}</span></label>`}).join('')}</div><small class="m">Chi è già in un’altra squadra viene spostato qui.</small></div>`,
+  async f=>{const name=String(f.get('name')||'').trim();if(!name)return 'Scrivi il nome della squadra.';await rpc('staff_turni_team_save',{id_:t?t.id:'',name_:name,members_:f.getAll('m')});await tuCarica(true);avviso('Squadra salvata')},
+  t?[{l:'Elimina squadra',danger:true,fn:()=>conferma('Eliminare la squadra?','I turni già assegnati a questa squadra resteranno senza squadra.',async()=>{try{await rpc('staff_turni_team_del',{id_:t.id});await tuCarica(true)}catch(x){errore(x)}})}]:[])}
+function tuShiftSheet(d){const x=TU.shifts.find(y=>y.day===d)||{},T=TU.teams;
+ const pOpts=tid=>{const t=T.find(y=>y.id===tid),ids=t?t.members:[];return `<option value="">Nessuno per ora</option>`+ids.map(id=>`<option value="${esc(id)}" ${id===x.preacher?'selected':''}>${esc(nome(id))}</option>`).join('')};
+ sheet(tuData(d),fld('Squadra di turno',`<select name="team"><option value="">Nessuna</option>${T.map(t=>`<option value="${esc(t.id)}" ${t.id===x.team?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`)
+  +fld('Chi porta il messaggio',`<select name="preacher">${pOpts(x.team)}</select>`)
+  +inp('Titolo del messaggio','message',x.message||'','text','maxlength="200" placeholder="Es. Il buon pastore"')
+  +(T.length?'':'<p class="m">Crea prima le squadre nella scheda «Squadre».</p>'),
+  async f=>{await rpc('staff_turni_shift_save',{day_:d,team_:f.get('team')||'',preacher_:f.get('preacher')||'',message_:String(f.get('message')||'').trim()});await tuCarica(true);avviso('Turno salvato')},
+  x.day?[{l:'Svuota',danger:true,fn:async()=>{try{await rpc('staff_turni_shift_save',{day_:d,team_:'',preacher_:'',message_:''});await tuCarica(true)}catch(e){errore(e)}}}]:[]);
+ const dl=document.getElementById('dlg'),ts=dl.querySelector('[name=team]'),ps=dl.querySelector('[name=preacher]');ts.onchange=()=>{ps.innerHTML=pOpts(ts.value)}}
+function tuAzione(act,id){if(act==='tu-tab'){location.hash=id?'#turni-squadre':'#turni';return}
+ if(!TU||!TU.admin)return;if(act==='tu-team')return tuTeamSheet(TU.teams.find(t=>t.id===id));if(act==='tu-shift')return tuShiftSheet(id)}
+function homeTurni(){tuCarica();const x=TU&&TU.shifts&&TU.shifts.find(y=>y.day>=iso(today())),t=x&&tuTeam(x.team);
+ return tcard('#turni','Turni','',  'Grace Party 11+',x?`${tuData(x.day)} · ${t?esc(t.name):'da assegnare'}`:'Squadre e turni della domenica',false)}
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  const evRow=(e,i)=>{const miei=pairs(e).filter(x=>x[0]===me).map(x=>x[1]);
   return tcard('#evento-'+esc(e.id),esc(range(e)),esc(quando(e)),esc(e.name),esc(e.place||''),i===0,`
@@ -2120,7 +2206,7 @@ function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.rol
  <div><div class="m">${dataOggi()}</div><h1>Ciao, ${esc(S.me.n)}</h1></div>
  <button class="card me-c me-btn" data-act="scheda" aria-label="Apri la tua scheda personale">${me?av(me,60,'b'):`<span class="av b" style="width:60px;height:60px;font-size:20px">${esc(iniOf(S.me.n,S.me.c).toUpperCase())}</span>`}<span class="t" style="font-size:22px;flex:1">${esc(S.me.n+' '+S.me.c)}</span>${arr}</button>
  ${avvisiHome()}
- ${adm?`<div class="grid" style="margin-top:12px"><a class="card" href="#staff"><div class="lab">Staff${arr}</div><div class="big">${S.staff.length}<small>persone</small></div></a><a class="card" href="#ruoli"><div class="lab">Ruoli${arr}</div><div class="big">${GR().length}<small>ruoli</small></div></a></div>`:''}
+ ${adm?`<div class="grid" style="margin-top:12px"><a class="card" href="#staff"><div class="lab">Staff${arr}</div><div class="big">${S.staff.length}<small>persone</small></div></a><a class="card" href="#ruoli"><div class="lab">Ruoli${arr}</div><div class="big">${GR().length}<small>ruoli</small></div></a></div>${homeTurni()}`:''}
  ${mieiG.length?`<h2 class="sec">${ic('badge',22,1.6)}${mieiG.length>1?'I tuoi ruoli':'Il tuo ruolo'}</h2>${mieiG.map(r=>tcard('#perte-r-'+esc(r.id),isLead(me,r.id)?'Referente':'Ruolo','',esc(r.name),'',false)).join('')}`:''}
  <h2 class="sec">${ic('cal',22,1.6)}Eventi in arrivo</h2>
  ${up.length?up.map((e,i)=>evRow(e,i)).join(''):'<div class="card"><p class="m" style="margin:0">Nessun evento in programma.</p></div>'}
@@ -2146,7 +2232,7 @@ function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
  if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
- else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
+ else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();requestAnimationFrame(adattaTitoli);if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
@@ -2186,7 +2272,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(b.dataset.act==='pend-out')return esci();
  if(!S)return;
  if(b.dataset.act==='accessi'){ACC=null;location.hash='accessi';render();return}
- if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();if(b.dataset.act==='res-hide')return resHideAz();if(b.dataset.act==='rshow'){const r=b.dataset.id;RSHOW.has(r)?RSHOW.delete(r):RSHOW.add(r);return render()}const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
+ if(/^tu-/.test(b.dataset.act||''))return tuAzione(b.dataset.act,b.dataset.id);if(/^acc-/.test(b.dataset.act||''))return accAzione(b.dataset.act,b.dataset.id);if(/^ntf-/.test(b.dataset.act||''))return ntfAzione(b.dataset.act,b.dataset.id);if(/^resmute-/.test(b.dataset.act||''))return resMuteAz(b.dataset.act);if(b.dataset.act==='roles-hide')return rolesHideAz();if(b.dataset.act==='res-hide')return resHideAz();if(b.dataset.act==='rshow'){const r=b.dataset.id;RSHOW.has(r)?RSHOW.delete(r):RSHOW.add(r);return render()}const act=b.dataset.act,id=b.dataset.id,[e]=route();if(PT_ACTS.has(act))return ptAzione(act,id,b);
  if(act==='out')return esci();
  if(act==='pw')return pwSheet();
  if(act==='upd-check')return cercaAgg();
