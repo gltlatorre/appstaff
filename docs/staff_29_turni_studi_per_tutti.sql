@@ -1,0 +1,4 @@
+-- staff_29: staff_turni restituisce l'elenco degli studi (num, titolo, file) anche a chi non è responsabile,
+-- così tutti possono aprire e scaricare gli studi dalla pagina Turni (scheda Studi).
+-- La lettura del bucket 'studi' era già consentita a tutti gli attivi (policy "studi lettura").
+-- Corpo identico a staff_27 con: stu := elenco studi; 'studies', stu sia per admin che per non admin.
