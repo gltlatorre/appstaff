@@ -1,0 +1,2 @@
+-- staff_26_turni_annullato: tipo «off» (Grace Party annullato); il promemoria parte il lunedì della settimana del turno («Questa settimana sei di turno").
+-- Applicata come migrazione con lo stesso nome (vedi Supabase).
