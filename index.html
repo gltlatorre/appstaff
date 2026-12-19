@@ -732,6 +732,8 @@ button.g-mom-main{cursor:pointer}button.g-mom-main:active{opacity:.55}
 .bd-h{display:flex;gap:6px;align-items:center}.bd-h select{flex:1;min-width:0;height:40px;padding:0 8px;font:inherit;font-size:15px;font-weight:600}.bd-h [data-mv="-1"] svg{transform:rotate(180deg)}
 .bd-w,.bd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.bd-w{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mute)}
 .bd-g button{height:38px;border:0;border-radius:50%;background:none;font:inherit;font-size:15px;color:inherit;padding:0;cursor:pointer}.bd-g button.on{background:var(--red);color:#fff;font-weight:700}
+.tu-introw{display:flex;align-items:flex-start;gap:12px}.tu-introw .tu-intro{flex:1}.btn2.sm{flex:none;width:auto;height:36px;padding:0 16px;font-size:14px;margin:0}.btn2.sm.on{background:var(--ink);color:var(--bg)}
+.tu-r.ed{cursor:default}.tu-r.ed:active{opacity:1}.tu-clr{margin-left:auto;color:var(--red)!important}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -2313,10 +2315,10 @@ function turni(sq){if(!TU||!TU.admin){tuCarica(true);return `<div class="app">${
   <button class="btn2 r" data-act="tu-team" data-id="">${ic('plus',18,2)}Nuova squadra</button>
   <div class="card tu-team-c tu-out" data-team=""><div class="tu-th"><b>Senza squadra</b><span class="m">${fuori.length}</span></div><div class="tu-ms">${fuori.map(riga).join('')||'<p class="m tu-vuota">Tutti hanno una squadra</p>'}</div></div>`}
  else{const days=[...new Set([...tuDom(14),...TU.shifts.map(x=>x.day).filter(d=>d>=iso(today()))])].sort(),stT=n=>((TU.studies||[]).find(y=>y.num===n)||{}).title||'';
-  body=`<p class="m tu-intro">Grace Party 11+ · ogni domenica. Tocca una data per scegliere squadra, messaggio e studio.</p><div class="tu-list">${days.map(d=>{const x=sh[d],alt=x&&x.kind==='alt',off=x&&x.kind==='off',t=x&&!alt&&!off&&tuTeam(x.team),qw=tuWeek(d);
+  body=`<div class="tu-introw"><p class="m tu-intro">${TUED?'Tocca la × per ripulire una domenica: torna «Da assegnare».':'Grace Party 11+ · ogni domenica. Tocca una data per scegliere squadra, messaggio e studio.'}</p><button type="button" class="btn2 sm${TUED?' on':''}" data-act="tu-ed">${TUED?'Fine':'Modifica'}</button></div><div class="tu-list">${days.map(d=>{const x=sh[d],alt=x&&x.kind==='alt',off=x&&x.kind==='off',t=x&&!alt&&!off&&tuTeam(x.team),qw=tuWeek(d);
    const sub=off?'':alt?[x.message?'«'+esc(x.message)+'»':'',x.preacher?esc(nome(x.preacher)):''].filter(Boolean).join(' · '):[x&&x.study?x.study+'. '+esc(stT(x.study)):'',x&&x.preacher?esc(nome(x.preacher)):''].filter(Boolean).join(' · ');
-   return `<button class="tu-r${qw?' now':''}${alt?' alt':''}" data-act="tu-shift" data-id="${d}"><span class="tu-dt"><b>${pd(d).getDate()}</b><small>${MESI[pd(d).getMonth()].slice(0,3)}</small></span><span class="tu-rb">${off?'<b class="vuota">Grace Party annullato</b>':alt?'<b class="tu-alt">Grace Party alternativo · tutti</b>':t?`<b>${esc(t.name)}</b>`:'<b class="vuota">Da assegnare</b>'}${sub?`<span class="m">${sub}</span>`:''}</span>${qw?'<span class="tu-badge">Questa settimana</span>':''}</button>`}).join('')}</div>
-  <button class="btn2 r" data-act="tu-genera">${ic('cal',18,2)}Compila le prossime domeniche</button><button class="btn2 r" data-act="tu-mese">${ic('plus',18,2)}Aggiungi un mese di turni</button>`}
+   const tg=TUED?'div':'button';return `<${tg} class="tu-r${qw?' now':''}${alt?' alt':''}${TUED?' ed':''}"${TUED?'':` data-act="tu-shift" data-id="${d}"`}><span class="tu-dt"><b>${pd(d).getDate()}</b><small>${MESI[pd(d).getMonth()].slice(0,3)}</small></span><span class="tu-rb">${off?'<b class="vuota">Grace Party annullato</b>':alt?'<b class="tu-alt">Grace Party alternativo · tutti</b>':t?`<b>${esc(t.name)}</b>`:'<b class="vuota">Da assegnare</b>'}${sub?`<span class="m">${sub}</span>`:''}</span>${qw&&!TUED?'<span class="tu-badge">Questa settimana</span>':''}${TUED&&x?`<button type="button" class="tc-ib tu-clr" data-act="tu-clr" data-id="${d}" aria-label="Ripulisci ${tuData(d)}">${ic('x',18,2.2)}</button>`:''}</${tg}>`}).join('')}</div>
+  ${TUED?'':`<button class="btn2 r" data-act="tu-genera">${ic('cal',18,2)}Compila le prossime domeniche</button><button class="btn2 r" data-act="tu-mese">${ic('plus',18,2)}Aggiungi un mese di turni</button>`}`}
  return `<div class="app">${back('profilo','Home')}<div class="top"><h1>Turni</h1></div>${seg}${body}${note}</div>${nav('p')}`}
 
 document.addEventListener('click',ev=>{const c=ev.target.closest&&ev.target.closest('.tu-c');if(c&&!ev.target.closest('button,a'))location.hash='#turni-prossimi'});
@@ -2376,6 +2378,9 @@ function tuGeneraSheet(){const T=TU.teams,L=TU.studies||[],dom=tuDom(14),vuote=d
   for(const d of dom.filter(d=>d>=da)){if(TU.shifts.some(x=>x.day===d))continue;
    await rpc('staff_turni_shift_save',{day_:d,kind_:'normal',team_:T[ti%T.length].id,preacher_:'',study_:si>=0?nums[si%nums.length]:null,message_:''});ti++;if(si>=0)si++;n++}
   await tuCarica(true);avviso(`${n} domeniche compilate`)},[],'Compila')}
+let TUED=false;
+async function tuPulisci(d){const x=TU.shifts.find(y=>y.day===d);if(!x)return;const b=document.querySelector(`[data-act="tu-clr"][data-id="${d}"]`);if(b)b.disabled=true;
+ try{await rpc('staff_turni_shift_clear',{days_:[d]});TU.shifts=TU.shifts.filter(y=>y.day!==d);render();avviso(`${tuData(d)} ripulita`)}catch(e){if(b)b.disabled=false;avviso(e.message||'Errore')}}
 function tuMeseSheet(){const T=TU.teams,L=(TU.studies||[]).map(x=>x.num).sort((a,b)=>a-b);if(!T.length)return avviso('Crea prima le squadre');
  const ult=[...TU.shifts].map(x=>x.day).sort().pop(),b=ult?pd(ult):today(),mesi=[];
  for(let i=1;i<=6;i++){const m=new Date(b.getFullYear(),b.getMonth()+i,1);mesi.push(m)}
@@ -2395,7 +2400,7 @@ function tuMeseSheet(){const T=TU.teams,L=(TU.studies||[]).map(x=>x.num).sort((a
   await tuCarica(true);avviso(`${p.length} domeniche aggiunte · ${nomeM(mesi[+f.get('m')])}`)},[],'Aggiungi');
  const d=document.getElementById('dlg');d.querySelector('#tu-mm').onchange=e=>{d.querySelector('#tu-mp').innerHTML=anteprima(mesi[+e.target.value])}}
 function tuAzione(act,id,b){if(act==='tu-ptab'){location.hash=id?'#turni-prossimi-'+id:'#turni-prossimi';return}if(act==='tu-sub')return tuSubSheet(id);if(act==='tu-pdf')return tuPdf(id);if(act==='tu-pdf-dl')return tuPdf(id,(b&&b.dataset.n)||'Studio');if(act==='tu-tab'){location.hash=id?'#turni-'+id:'#turni';return}
- if(!TU||!TU.admin)return;if(act==='tu-team')return tuTeamSheet(TU.teams.find(t=>t.id===id));if(act==='tu-shift')return tuShiftSheet(id);if(act==='tu-studi')return tuStudiSheet();if(act==='tu-genera')return tuGeneraSheet();if(act==='tu-mese')return tuMeseSheet()}
+ if(!TU||!TU.admin)return;if(act==='tu-team')return tuTeamSheet(TU.teams.find(t=>t.id===id));if(act==='tu-shift')return tuShiftSheet(id);if(act==='tu-studi')return tuStudiSheet();if(act==='tu-genera')return tuGeneraSheet();if(act==='tu-mese')return tuMeseSheet();if(act==='tu-ed'){TUED=!TUED;render();return}if(act==='tu-clr')return tuPulisci(id)}
 function homeTurni(){tuCarica();const x=TU&&TU.shifts&&TU.shifts.find(y=>y.day>=iso(today())),t=x&&tuTeam(x.team);
  return tcard('#turni','Turni','',  'Grace Party 11+',x?`${tuData(x.day)} · ${t?esc(t.name):'da assegnare'}`:'Squadre e turni della domenica',false)}
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
@@ -2520,7 +2525,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
   conferma(n===1?'Eliminare 1 cosa?':`Eliminare ${n} cose?`,(n===1?'Verrà tolta dalla lista: ':'Verranno tolte dalla lista: ')+e.todo.filter(x=>ids.includes(x.id)).map(x=>x.text).join(', ')+'. Non si può annullare.',async()=>{
    const prima=e.todo.slice();e.todo=e.todo.filter(x=>!ids.includes(x.id));sel.del=null;sel.delSel=[];render();
    try{for(const id of ids)await api('todoDel',{evento:e.id,id})}catch(x){e.todo=prima;render();errore(x);ricarica()}})}});
-addEventListener('hashchange',()=>{sel.menu=sel.pmenu=sel.kmenu=false;sel.draft='';sel.kind='';sel.del=null;sel.delSel=[];render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{sel.menu=sel.pmenu=sel.kmenu=false;TUED=false;sel.draft='';sel.kind='';sel.del=null;sel.delSel=[];render();scrollTo(0,0)});
 document.addEventListener('click',ev=>{if((sel.menu||sel.pmenu||sel.kmenu)&&!ev.target.closest('.seg-w')){sel.draft=document.getElementById('nt')?.value||sel.draft;sel.menu=sel.pmenu=sel.kmenu=false;render()}});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.card.tap')){ev.preventDefault();ev.target.click();return}if(ev.key==='Escape'&&(sel.menu||sel.pmenu||sel.kmenu)){sel.draft=document.getElementById('nt')?.value||sel.draft;sel.menu=sel.pmenu=sel.kmenu=false;render();document.querySelector('[data-act=rpick],[data-act=ppick]')?.focus()}});
 
