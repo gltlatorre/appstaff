@@ -2316,7 +2316,7 @@ function turni(sq){if(!TU||!TU.admin){tuCarica(true);return `<div class="app">${
   body=`<p class="m tu-intro">Grace Party 11+ · ogni domenica. Tocca una data per scegliere squadra, messaggio e studio.</p><div class="tu-list">${days.map(d=>{const x=sh[d],alt=x&&x.kind==='alt',off=x&&x.kind==='off',t=x&&!alt&&!off&&tuTeam(x.team),qw=tuWeek(d);
    const sub=off?'':alt?[x.message?'«'+esc(x.message)+'»':'',x.preacher?esc(nome(x.preacher)):''].filter(Boolean).join(' · '):[x&&x.study?x.study+'. '+esc(stT(x.study)):'',x&&x.preacher?esc(nome(x.preacher)):''].filter(Boolean).join(' · ');
    return `<button class="tu-r${qw?' now':''}${alt?' alt':''}" data-act="tu-shift" data-id="${d}"><span class="tu-dt"><b>${pd(d).getDate()}</b><small>${MESI[pd(d).getMonth()].slice(0,3)}</small></span><span class="tu-rb">${off?'<b class="vuota">Grace Party annullato</b>':alt?'<b class="tu-alt">Grace Party alternativo · tutti</b>':t?`<b>${esc(t.name)}</b>`:'<b class="vuota">Da assegnare</b>'}${sub?`<span class="m">${sub}</span>`:''}</span>${qw?'<span class="tu-badge">Questa settimana</span>':''}</button>`}).join('')}</div>
-  <button class="btn2 r" data-act="tu-genera">${ic('cal',18,2)}Compila le prossime domeniche</button>`}
+  <button class="btn2 r" data-act="tu-genera">${ic('cal',18,2)}Compila le prossime domeniche</button><button class="btn2 r" data-act="tu-mese">${ic('plus',18,2)}Aggiungi un mese di turni</button>`}
  return `<div class="app">${back('profilo','Home')}<div class="top"><h1>Turni</h1></div>${seg}${body}${note}</div>${nav('p')}`}
 
 document.addEventListener('click',ev=>{const c=ev.target.closest&&ev.target.closest('.tu-c');if(c&&!ev.target.closest('button,a'))location.hash='#turni-prossimi'});
@@ -2376,8 +2376,26 @@ function tuGeneraSheet(){const T=TU.teams,L=TU.studies||[],dom=tuDom(14),vuote=d
   for(const d of dom.filter(d=>d>=da)){if(TU.shifts.some(x=>x.day===d))continue;
    await rpc('staff_turni_shift_save',{day_:d,kind_:'normal',team_:T[ti%T.length].id,preacher_:'',study_:si>=0?nums[si%nums.length]:null,message_:''});ti++;if(si>=0)si++;n++}
   await tuCarica(true);avviso(`${n} domeniche compilate`)},[],'Compila')}
+function tuMeseSheet(){const T=TU.teams,L=(TU.studies||[]).map(x=>x.num).sort((a,b)=>a-b);if(!T.length)return avviso('Crea prima le squadre');
+ const ult=[...TU.shifts].map(x=>x.day).sort().pop(),b=ult?pd(ult):today(),mesi=[];
+ for(let i=1;i<=6;i++){const m=new Date(b.getFullYear(),b.getMonth()+i,1);mesi.push(m)}
+ const domDi=m=>{const r=[],d=new Date(m);d.setDate(1+(7-d.getDay())%7);while(d.getMonth()===m.getMonth()){r.push(iso(d));d.setDate(d.getDate()+7)}return r.filter(x=>x>=iso(today()))};
+ const nomeM=m=>MESI[m.getMonth()][0].toUpperCase()+MESI[m.getMonth()].slice(1)+' '+m.getFullYear();
+ const piano=m=>{const days=domDi(m).filter(d=>!TU.shifts.some(x=>x.day===d));if(!days.length)return[];
+  const prev=[...TU.shifts].filter(x=>x.day<days[0]&&(x.kind||'normal')==='normal').sort((x,y)=>x.day<y.day?-1:1);
+  const pt=[...prev].reverse().find(x=>x.team),ps=[...prev].reverse().find(x=>x.study);
+  let ti=pt?(T.findIndex(t=>t.id===pt.team)+1):0,si=ps&&L.includes(ps.study)?L.indexOf(ps.study)+1:0;
+  return days.map(d=>({d,t:T[((ti++)%T.length+T.length)%T.length],s:L.length?L[(si++)%L.length]:null}))};
+ const stT=n=>((TU.studies||[]).find(y=>y.num===n)||{}).title||'';
+ const anteprima=m=>{const p=piano(m);return p.length?`<div class="tu-list tu-ro" style="margin:0">${p.map(x=>`<div class="tu-r"><span class="tu-dt"><b>${pd(x.d).getDate()}</b><small>${MESI[pd(x.d).getMonth()].slice(0,3)}</small></span><span class="tu-rb"><b>${esc(x.t.name)}</b>${x.s?`<span class="m">${x.s}. ${esc(stT(x.s))}</span>`:''}</span></div>`).join('')}</div>`:'<p class="m" style="margin:0">Le domeniche di questo mese sono già tutte compilate.</p>'};
+ sheet('Aggiungi un mese di turni',`<p class="m" style="margin:0 0 8px">Squadre e studi continuano la rotazione dall’ultima domenica già compilata${ult?` (${tuData(ult).toLowerCase()})`:''}. Poi puoi modificare ogni domenica, anche per segnare un Grace Party alternativo o annullato.</p>`
+  +fld('Mese',`<select name="m" id="tu-mm">${mesi.map((m,i)=>`<option value="${i}">${nomeM(m)}</option>`).join('')}</select>`)+`<div id="tu-mp">${anteprima(mesi[0])}</div>`,
+ async f=>{const p=piano(mesi[+f.get('m')]);if(!p.length)return 'Non ci sono domeniche da aggiungere in questo mese.';
+  for(const x of p)await rpc('staff_turni_shift_save',{day_:x.d,kind_:'normal',team_:x.t.id,preacher_:'',study_:x.s,message_:''});
+  await tuCarica(true);avviso(`${p.length} domeniche aggiunte · ${nomeM(mesi[+f.get('m')])}`)},[],'Aggiungi');
+ const d=document.getElementById('dlg');d.querySelector('#tu-mm').onchange=e=>{d.querySelector('#tu-mp').innerHTML=anteprima(mesi[+e.target.value])}}
 function tuAzione(act,id,b){if(act==='tu-ptab'){location.hash=id?'#turni-prossimi-'+id:'#turni-prossimi';return}if(act==='tu-sub')return tuSubSheet(id);if(act==='tu-pdf')return tuPdf(id);if(act==='tu-pdf-dl')return tuPdf(id,(b&&b.dataset.n)||'Studio');if(act==='tu-tab'){location.hash=id?'#turni-'+id:'#turni';return}
- if(!TU||!TU.admin)return;if(act==='tu-team')return tuTeamSheet(TU.teams.find(t=>t.id===id));if(act==='tu-shift')return tuShiftSheet(id);if(act==='tu-studi')return tuStudiSheet();if(act==='tu-genera')return tuGeneraSheet()}
+ if(!TU||!TU.admin)return;if(act==='tu-team')return tuTeamSheet(TU.teams.find(t=>t.id===id));if(act==='tu-shift')return tuShiftSheet(id);if(act==='tu-studi')return tuStudiSheet();if(act==='tu-genera')return tuGeneraSheet();if(act==='tu-mese')return tuMeseSheet()}
 function homeTurni(){tuCarica();const x=TU&&TU.shifts&&TU.shifts.find(y=>y.day>=iso(today())),t=x&&tuTeam(x.team);
  return tcard('#turni','Turni','',  'Grace Party 11+',x?`${tuData(x.day)} · ${t?esc(t.name):'da assegnare'}`:'Squadre e turni della domenica',false)}
 function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)),adm=ADM(),U=upcoming().filter(e=>!e.excluded[me]),main=U.find(e=>!e.gp&&(e.id==='wintercamp'||e.id==='conf'||isSum(e))),up=(main?[main]:[]).concat(U.filter(e=>e.gp)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
