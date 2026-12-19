@@ -1714,8 +1714,7 @@ function resSheet(key){const t=targetOf(key);if(!t)return;
  sheet(key==='me'?`Resoconto di ${meseDi(today())}`:'Resoconto · '+t.name,inp('Data','date',iso(today()),'date')
   +fld('Resoconto',`<textarea name="text" rows="7" placeholder="Com’è andato il mese: presenze, clima, persone da seguire…"></textarea>`)
   +`<div class="rec" data-rec><div class="rec-or"><span>oppure</span></div>
-   <div class="rec-ctl"><button type="button" class="rec-btn" data-r="start">${ic('mic',20,2)}<span>Registra una nota audio</span></button>
-   <label class="rec-file">${ic('imp',16,2)}Carica un audio<input type="file" accept="audio/*" data-r="file" hidden></label></div>
+   <div class="rec-ctl"><button type="button" class="rec-btn" data-r="start">${ic('mic',20,2)}<span>Registra una nota audio</span></button></div>
    <div class="rec-live" hidden><div class="rec-head"><span class="rec-dot"></span><b data-r="time">0:00</b><span class="m">sto registrando… (max 5 minuti)</span><button type="button" class="btn2 r" data-r="stop">Stop</button></div></div>
    <div class="rec-done" hidden><div class="rec-play"><div data-r="player" style="flex:1;min-width:0">${player('',0,'rec')}</div><button type="button" class="del" data-r="clear" aria-label="Elimina la nota audio">${ic('trash',18,1.8)}</button></div></div>
    ${API_URL?'':'<button type="button" class="rec-sim" data-r="sim">Simula una registrazione (solo anteprima)</button>'}
@@ -1739,7 +1738,7 @@ function avviaRec(){const d=document.getElementById('dlg'),q=k=>d.querySelector(
  d.addEventListener('close',()=>{clearInterval(REC.sim);REC.sim=null;fermaRec()},{once:true});
  q('start').onclick=async()=>{q('msg').textContent='';
   try{if(!navigator.mediaDevices||!window.MediaRecorder)throw 0;REC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch(e){q('msg').textContent='Il microfono non è disponibile qui. Puoi caricare un file audio o scrivere il resoconto.';return}
+  catch(e){q('msg').textContent='Il microfono non è disponibile qui: consenti l’accesso al microfono oppure scrivi il resoconto.';return}
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   const ch=[],t0=Date.now();REC.mr=new MediaRecorder(REC.stream,mime?{mimeType:mime}:undefined);
   REC.mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
