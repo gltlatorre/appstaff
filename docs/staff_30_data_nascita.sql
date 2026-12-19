@@ -1,0 +1,2 @@
+-- staff_30: staff_me_update controlla che la data di nascita esista davvero (niente 31 febbraio) e che dia un'età tra 8 e 100 anni.
+-- Stesso corpo di staff_22 con il blocco di controllo della data sostituito (vedi migrazione applicata staff_30_data_nascita_reale).

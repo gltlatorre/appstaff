@@ -725,6 +725,13 @@ button.g-mom-main{cursor:pointer}button.g-mom-main:active{opacity:.55}
 .tc-tg{margin-top:12px;padding:10px 0 0;border:0;border-top:1px solid rgba(0,0,0,.07);background:none;width:100%;display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;text-align:left}html.night .tc-tg{border-color:rgba(255,255,255,.1)}
 .tc-cv svg{transform:rotate(90deg);transition:transform .2s}.tu-c.open .tc-cv svg{transform:rotate(-90deg)}
 .tc-ex{display:none}.tu-c.open .tc-ex{display:block}.tc-ex .tu-team{margin-top:10px}.tc-ex .tu-all{margin-top:10px}
+
+.bd-row{display:flex;gap:8px;align-items:center}.bd-row input{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.bd-msg{display:block;min-height:16px;margin-top:6px;font-size:13px;color:var(--mute)}.bd-msg.no{color:var(--red)}
+.bd-cal{margin-top:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.04)}html.night .bd-cal{background:rgba(255,255,255,.07)}
+.bd-h{display:flex;gap:6px;align-items:center}.bd-h select{flex:1;min-width:0;height:40px;padding:0 8px;font:inherit;font-size:15px;font-weight:600}.bd-h [data-mv="-1"] svg{transform:rotate(180deg)}
+.bd-w,.bd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.bd-w{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mute)}
+.bd-g button{height:38px;border:0;border-radius:50%;background:none;font:inherit;font-size:15px;color:inherit;padding:0;cursor:pointer}.bd-g button.on{background:var(--red);color:#fff;font-weight:700}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -1141,6 +1148,29 @@ const inp=(l,n,v='',t='text',x='')=>fld(l,`<input name="${n}" type="${t}" value=
 const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('');
 const staffOpts=v=>opts({'':'Nessuno',...Object.fromEntries(S.staff.map(p=>[nome(p.id),nome(p.id)]))},v);
 
+/* Data di nascita: si scrive gg/mm/aaaa oppure si sceglie dal calendario con mese e anno */
+function bdFmt(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''}
+function bdParse(v){v=String(v||'').trim();if(!v)return{iso:''};const m=/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/.exec(v);
+ if(!m)return{err:'Scrivi la data di nascita come gg/mm/aaaa, per esempio 07/03/2004.'};
+ const g=+m[1],me=+m[2],a=+m[3],d=new Date(a,me-1,g);
+ if(me<1||me>12||d.getFullYear()!==a||d.getMonth()!==me-1||d.getDate()!==g)return{err:`Il ${g}/${me}/${a} non esiste: controlla giorno e mese.`};
+ const t=today();let e=t.getFullYear()-a-((t.getMonth()<me-1||(t.getMonth()===me-1&&t.getDate()<g))?1:0);
+ if(d>t)return{err:'La data di nascita non può essere nel futuro.'};if(e<8||e>100)return{err:`Con questa data avresti ${e} anni: controlla l’anno.`};
+ return{iso:`${a}-${String(me).padStart(2,'0')}-${String(g).padStart(2,'0')}`,eta:e}}
+function bdField(v){return `<div class="f bd"><span>Data di nascita</span><div class="bd-row"><input name="birth" id="bd-in" inputmode="numeric" autocomplete="bday" placeholder="gg/mm/aaaa" maxlength="10" value="${esc(bdFmt(v))}"><button type="button" class="tc-ib" id="bd-btn" aria-label="Scegli dal calendario">${ic('cal',19,2)}</button></div><div class="bd-cal" id="bd-cal" hidden></div><small class="bd-msg" id="bd-msg"></small></div>`}
+function bdInit(d){const inp=d.querySelector('#bd-in');if(!inp)return;const cal=d.querySelector('#bd-cal'),msg=d.querySelector('#bd-msg'),t=today();let vy,vm;
+ const chk=()=>{const r=bdParse(inp.value);msg.className='bd-msg'+(r.err&&inp.value.length>=10?' no':'');msg.textContent=!inp.value?'':r.err?(inp.value.length>=10?r.err:''):`${r.eta} anni`};
+ inp.addEventListener('input',ev=>{let x=inp.value.replace(/[^\d]/g,'').slice(0,8);if(ev.inputType&&ev.inputType.startsWith('delete')){chk();return}
+  inp.value=x.length>4?`${x.slice(0,2)}/${x.slice(2,4)}/${x.slice(4)}`:x.length>2?`${x.slice(0,2)}/${x.slice(2)}`:x;chk();if(!cal.hidden)disegna()});
+ const anni=[];for(let a=t.getFullYear()-8;a>=t.getFullYear()-100;a--)anni.push(a);
+ const disegna=()=>{const r=bdParse(inp.value),sel=r.iso?pd(r.iso):null;const pr=new Date(vy,vm,1),off=(pr.getDay()+6)%7,n=new Date(vy,vm+1,0).getDate();
+  let g='';for(let i=0;i<off;i++)g+='<span></span>';for(let k=1;k<=n;k++){const on=sel&&sel.getFullYear()===vy&&sel.getMonth()===vm&&sel.getDate()===k;g+=`<button type="button" data-g="${k}"${on?' class="on"':''}>${k}</button>`}
+  cal.innerHTML=`<div class="bd-h"><button type="button" class="tc-ib" data-mv="-1" aria-label="Mese precedente">${ic('chev2',16,2)}</button><select data-s="m" aria-label="Mese">${MESI.map((x,i)=>`<option value="${i}"${i===vm?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select><select data-s="y" aria-label="Anno">${anni.map(a=>`<option${a===vy?' selected':''}>${a}</option>`).join('')}</select><button type="button" class="tc-ib" data-mv="1" aria-label="Mese successivo">${ic('chev2',16,2)}</button></div><div class="bd-w">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="bd-g">${g}</div>`};
+ d.querySelector('#bd-btn').onclick=()=>{if(!cal.hidden){cal.hidden=true;return}const r=bdParse(inp.value),b=r.iso?pd(r.iso):new Date(t.getFullYear()-18,0,1);vy=Math.min(Math.max(b.getFullYear(),anni[anni.length-1]),anni[0]);vm=b.getMonth();cal.hidden=false;disegna()};
+ cal.addEventListener('change',ev=>{const s=ev.target.dataset.s;if(s==='m')vm=+ev.target.value;if(s==='y')vy=+ev.target.value;disegna()});
+ cal.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.mv){vm+=+b.dataset.mv;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}vy=Math.min(Math.max(vy,anni[anni.length-1]),anni[0]);disegna();return}
+  if(b.dataset.g){inp.value=`${String(b.dataset.g).padStart(2,'0')}/${String(vm+1).padStart(2,'0')}/${vy}`;cal.hidden=true;chk()}});
+ chk()}
 function schedaSheet(){const m=S.me,b=m.birth?pd(m.birth):null;let eta='';
  if(b){const t=today();eta=t.getFullYear()-b.getFullYear()-((t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))?1:0)}
  const RL={responsabile:'Responsabile',assistente:'Assistente'},SX={M:'Maschio',F:'Femmina'};
@@ -1152,13 +1182,14 @@ function schedaSheet(){const m=S.me,b=m.birth?pd(m.birth):null;let eta='';
  let nuova=null,via=false;
  sheet('Scheda personale',`<div class="sch"><label class="sch-ph" title="Cambia foto"><span id="sch-av">${avHtml}</span><span class="sch-cam">${ic('camera',16,2)}</span><input type="file" accept="image/*" id="sch-file" hidden></label><div class="t" style="font-size:24px">${esc(m.n+' '+m.c)}</div>
  <div class="sch-pa"><button type="button" class="link" id="sch-pick">Cambia foto</button>${foto(m.staffId)?'<button type="button" class="link danger" id="sch-del">Togli foto</button>':''}</div></div>
- ${inp('Data di nascita','birth',m.birth||'','date',`max="${iso(today())}"`)}${inp('Telefono','phone',m.phone||'','tel','inputmode="tel" autocomplete="tel" placeholder="Es. 333 123 4567"')}
+ ${bdField(m.birth||'')}${inp('Telefono','phone',m.phone||'','tel','inputmode="tel" autocomplete="tel" placeholder="Es. 333 123 4567"')}
  ${riga('Ruolo',RL[m.role]||'')}${riga('Sesso',SX[m.sex]||'')}
  <p class="m" style="margin:4px 0 0">Nome, ruolo e sesso li cambia Gianluca.</p>`,
  async f=>{let ph=via?'':(nuova||foto(m.staffId)||'');
-  const j=await rpc('staff_me_update',{photo_:ph,birth_:String(f.get('birth')||''),phone_:String(f.get('phone')||'').trim()});
+  const bd=bdParse(f.get('birth'));if(bd.err)return bd.err;
+  const j=await rpc('staff_me_update',{photo_:ph,birth_:bd.iso,phone_:String(f.get('phone')||'').trim()});
   m.birth=j.birth;m.phone=j.phone;const pp=S.pm[m.staffId];if(pp)pp.photo=j.photo;avviso('Scheda aggiornata');render()},[],'Salva');
- const d=document.getElementById('dlg'),fi=d.querySelector('#sch-file'),box=d.querySelector('#sch-av');
+ const d=document.getElementById('dlg'),fi=d.querySelector('#sch-file'),box=d.querySelector('#sch-av');bdInit(d);
  d.querySelector('#sch-pick').onclick=()=>fi.click();
  const del=d.querySelector('#sch-del');if(del)del.onclick=()=>{via=true;nuova=null;box.innerHTML=`<span class="av b" style="width:88px;height:88px;font-size:30px">${esc(iniOf(m.n,m.c).toUpperCase())}</span>`;del.remove()};
  fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;try{nuova=await fotoQuadrata(file,360);via=false;box.innerHTML=`<span class="av b" style="width:88px;height:88px"><img src="${nuova}" alt=""></span>`}catch(x){avviso('Non riesco a leggere questa foto')}}}
