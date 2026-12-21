@@ -1,0 +1,4 @@
+-- staff_34: persone esterne negli eventi (stesso formato di App Gian).
+-- staff_data: ogni evento restituisce anche 'ext' (= staff.external [{id,name,note}]) e 'xroles' (ruoli con chiave 'x:'||id, senza prefisso).
+-- staff_ev_patch: accetta 'ext' (pulito: max 200, nome max 80, nota max 120) e 'xroles' (solo per esterni esistenti);
+--   le chiavi 's:' dei ruoli dello staff restano intatte, e togliendo un esterno spariscono anche i suoi ruoli.

@@ -734,6 +734,13 @@ button.g-mom-main{cursor:pointer}button.g-mom-main:active{opacity:.55}
 .bd-g button{height:38px;border:0;border-radius:50%;background:none;font:inherit;font-size:15px;color:inherit;padding:0;cursor:pointer}.bd-g button.on{background:var(--red);color:#fff;font-weight:700}
 .tu-introw{display:flex;align-items:flex-start;gap:12px}.tu-introw .tu-intro{flex:1}.btn2.sm{flex:none;width:auto;height:36px;padding:0 16px;font-size:14px;margin:0}.btn2.sm.on{background:var(--ink);color:var(--bg)}
 .tu-r.ed{cursor:default}.tu-r.ed:active{opacity:1}.tu-clr{margin-left:auto;color:var(--red)!important}
+.ev-flt{display:flex;flex-direction:column;gap:10px}.ev-flt .as-f{margin:0}
+.ev-ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ev-ch::-webkit-scrollbar{display:none}
+.ev-ch button{flex:none;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer}
+.ev-ch button b{font-weight:700;color:var(--mute);margin-left:2px}.ev-ch button.on{background:var(--ink);color:var(--bg)}.ev-ch button.on b{color:inherit;opacity:.7}
+html.night .ev-ch button{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+small.ext-t{display:inline!important;font-size:11px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)!important;margin-left:4px}
+.pr[hidden],.ev-pr[hidden],.ev-rc[hidden]{display:none!important}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#EEEEF1;transition:opacity .38s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
@@ -979,7 +986,11 @@ const quando=e=>{if(!e.start)return 'Da programmare';const d=days(e.start);retur
 const progOf=e=>{const ds=evDays(e);return (e.program||[]).filter(m=>m.title).map(m=>{let a=ore(m.start)??0,b=m.end?ore(m.end):a+1;
  if(m.night){if(a<7)a+=24;if(b<7)b+=24}if(b<=a&&b<7)b+=24;if(b<=a)b=a+1;
  return {m,g:Math.max(0,ds.indexOf(m.date)),a,b,t:/^sessione\b/i.test(m.title)?'s':a>=20?'n':'a'}}).sort((x,y)=>x.g-y.g||x.a-y.a)};
-const pairs=e=>{const out=[];S.staff.forEach(p=>{if(e.excluded[p.id])return;(e.sroles[p.id]||[]).forEach(rid=>{const r=e.roles.find(x=>x.id===rid);if(r)out.push([p.id,r])})});return out};
+const pairs=e=>{const out=[];S.staff.forEach(p=>{if(e.excluded[p.id])return;(e.sroles[p.id]||[]).forEach(rid=>{const r=e.roles.find(x=>x.id===rid);if(r)out.push([p.id,r])})});
+ (e.ext||[]).forEach(x=>{((e.xroles||{})[x.id]||[]).forEach(rid=>{const r=e.roles.find(y=>y.id===rid);if(r)out.push(['x:'+x.id,r])})});return out};
+/* Persone esterne di un evento: stanno in S.pm con chiave 'x:'+id, così nomi e avatar funzionano come per lo staff */
+const isExt=p=>String(p).startsWith('x:');
+function extPm(){(S.events||[]).forEach(e=>(e.ext||[]).forEach(x=>{S.pm['x:'+x.id]={id:'x:'+x.id,n:x.name,c:'',role:'',ext:true,note:x.note||''}}))}
 const people=e=>[...new Set(pairs(e).map(x=>x[0]))];
 const infoOf=(e,r)=>{const k=norm(r.name);return S.info.find(x=>norm(x.r)===k&&x.e&&norm(x.e)===norm(e.name))||{}};
 const GR=()=>S.genRoles||[];
@@ -1261,7 +1272,7 @@ function animaPagina(){const h=location.hash.split('-').slice(0,2).join('-')||'#
  const a=document.querySelector('#app>.app');if(a&&nuovo){a.classList.add('enter');setTimeout(()=>a.classList.remove('enter'),400)}}
 const note=API_URL?'':'<p class="note">Modalità prova con dati di esempio: le modifiche non vengono salvate.</p>';
 const back=(h,t)=>`<a class="back" href="#${h}">${ic('back',20,2)}${esc(t)}</a>`;
-const person=(e,p,r)=>{const isRef=p===refOf(e,r);return `<div class="pr">${av(p,36,isRef?'b':'')}<span class="x">${esc(nome(p))}${p===S.me.staffId?' <small>tu</small>':''}</span>${isRef?'<span class="ref">Referente</span>':''}</div>`};
+const person=(e,p,r)=>{const isRef=p===refOf(e,r);return `<div class="pr" data-n="${esc(norm(nome(p)))}">${av(p,36,isRef?'b':'')}<span class="x">${esc(nome(p))}${p===S.me.staffId?' <small>tu</small>':''}${isExt(p)?' <small class="ext-t">esterno</small>':''}</span>${isRef?'<span class="ref">Referente</span>':''}</div>`};
 const dataOggi=()=>{const t=today();return `${cap(GG[t.getDay()])} ${t.getDate()} ${MESI[t.getMonth()]}`};
 const headTop=()=>`<div class="top"><img class="logo-s" src="${LOGO}" alt="PDG Young"><div class="btns">${ADM()&&!OWN()?`<button class="icon-btn" data-act="accessi" aria-label="Accessi dello staff">${ic('team',20)}</button>`:''}${S&&S.pt?`<a class="icon-btn gear-b bell-b" href="#notifiche" aria-label="Notifiche${NN()?', '+NN()+' da leggere':''}">${ic('bell',21,1.8)}${NN()?`<i class="nbn">${NN()>99?'99+':NN()}</i>`:''}</a>`:''}<a class="icon-btn gear-b" href="#impostazioni" aria-label="Impostazioni${S&&S.pendN?', '+S.pendN+' richieste in attesa':''}">${ic('gear',21,1.8)}${S&&S.pendN?'<i class="nb"></i>':''}</a></div></div>`;
 const OWN=()=>!!(S&&S.me&&S.me.owner);
@@ -1380,9 +1391,36 @@ function programma(e){const ds=evDays(e),n=ds.length,adm=ADM(),all=progOf(e);
 
 function ruoliBlock(e,edit,only){const ps=pairs(e);
  return (only||e.roles).map(r=>{const ref=refOf(e,r),inf=infoOf(e,r);const l=ps.filter(x=>x[1].id===r.id).map(x=>x[0]);l.sort((a,b)=>(b===ref)-(a===ref));
-  const adm=ADM();return `<div class="card ${adm?'tap':''}" style="gap:2px" ${adm?`data-act="rassign" data-ev="${esc(e.id)}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Assegna persone a ${esc(r.name)}"`:''}><div class="lab"><span class="t">${esc(r.name)} <span class="m" style="font-weight:500">· ${l.length}</span></span>${edit?`<button class="icon-btn" style="background:var(--bg);width:38px;height:38px" data-act="redit" data-id="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">${ic('pen',16)}</button>`:''}</div>${inf.d?`<p class="m" style="margin:2px 0 8px">${esc(inf.d)}</p>`:''}${l.map(p=>person(e,p,r)).join('')||'<p class="m" style="margin:0">Nessuno assegnato.</p>'}${adm?`<span class="assign">${ic('plus',16,2.2)}Assegna persone</span>`:''}</div>`}).join('')}
-function componenti(e){return `<div class="card" style="gap:0;padding-block:8px">${S.staff.map(p=>{const ex=e.excluded[p.id],rs=(e.sroles[p.id]||[]).map(id=>(e.roles.find(r=>r.id===id)||{}).name).filter(Boolean);
- return `<button class="rowb" data-act="per" data-id="${esc(p.id)}">${av(p.id,36,ex?'':'')}<span class="x">${esc(nome(p.id))}<small>${esc(ex?'Non presente':rs.join(' · ')||'Nessun ruolo')}</small></span><span class="pen" style="color:var(--mute)">${ic('pen',16)}</span></button>`}).join('')}</div>`}
+  const adm=ADM();return `<div class="card ev-rc ${adm?'tap':''}" data-rn="${esc(norm(r.name))}" style="gap:2px" ${adm?`data-act="rassign" data-ev="${esc(e.id)}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Assegna persone a ${esc(r.name)}"`:''}><div class="lab"><span class="t">${esc(r.name)} <span class="m" style="font-weight:500">· ${l.length}</span></span>${edit?`<button class="icon-btn" style="background:var(--bg);width:38px;height:38px" data-act="redit" data-id="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">${ic('pen',16)}</button>`:''}</div>${inf.d?`<p class="m" style="margin:2px 0 8px">${esc(inf.d)}</p>`:''}${l.map(p=>person(e,p,r)).join('')||'<p class="m" style="margin:0">Nessuno assegnato.</p>'}${adm?`<span class="assign">${ic('plus',16,2.2)}Assegna persone</span>`:''}</div>`}).join('')}
+function componenti(e){const rn=l=>l.map(id=>(e.roles.find(r=>r.id===id)||{}).name).filter(Boolean);
+ const st=S.staff.map(p=>{const ex=!!e.excluded[p.id],rs=rn(e.sroles[p.id]||[]),k=ex?'assente':rs.length?'presente':'senza';
+  return `<button class="rowb ev-pr" data-k="${k}" data-n="${esc(norm(nome(p.id)))}" data-act="per" data-id="${esc(p.id)}">${av(p.id,36)}<span class="x">${esc(nome(p.id))}<small>${esc(ex?'Non presente':rs.join(' · ')||'Nessun ruolo')}</small></span><span class="pen" style="color:var(--mute)">${ic('pen',16)}</span></button>`}).join('');
+ const xt=(e.ext||[]).map(x=>{const rs=rn((e.xroles||{})[x.id]||[]);
+  return `<button class="rowb ev-pr" data-k="esterno${rs.length?'':' senza'}" data-n="${esc(norm(x.name))}" data-act="xper" data-id="${esc(x.id)}">${av('x:'+x.id,36)}<span class="x">${esc(x.name)} <small class="ext-t">esterno</small><small>${esc([rs.join(' · ')||'Nessun ruolo',x.note].filter(Boolean).join(' · '))}</small></span><span class="pen" style="color:var(--mute)">${ic('pen',16)}</span></button>`}).join('');
+ return `<div class="card" style="gap:0;padding-block:8px">${st}${xt}<p class="m ev-none" hidden style="margin:8px 0">Nessuno corrisponde al filtro.</p></div>
+ <button class="btn2" data-act="xadd" style="margin-top:2px">${ic('plus',17,2.2)}Aggiungi una persona esterna</button>`}
+function evFiltri(e){const adm=ADM(),f=evFilt[e.id]||'tutti';
+ const n=k=>k==='assenti'?S.staff.filter(p=>e.excluded[p.id]).length:k==='senza'?S.staff.filter(p=>!e.excluded[p.id]&&!(e.sroles[p.id]||[]).length).length+(e.ext||[]).filter(x=>!((e.xroles||{})[x.id]||[]).length).length:k==='esterni'?(e.ext||[]).length:0;
+ const chips=adm?`<div class="ev-ch" role="group" aria-label="Filtra le persone">${[['tutti','Tutti'],['assenti','Assenti'],['senza','Senza ruolo'],['esterni','Esterni']].map(([k,l])=>`<button type="button" class="${f===k?'on':''}" aria-pressed="${f===k}" data-act="evf" data-id="${k}">${l}${k==='tutti'?'':` <b>${n(k)}</b>`}</button>`).join('')}</div>`:'';
+ return `<div class="ev-flt"><input type="search" class="as-f" placeholder="Cerca un nome o un ruolo" aria-label="Cerca un nome o un ruolo" data-evq value="${esc(evQ[e.id]||'')}">${chips}</div>`}
+const evFilt={},evQ={};
+/* Applica ricerca e filtro senza ridisegnare la pagina */
+function evApplica(e){const q=norm(evQ[e.id]||''),f=evFilt[e.id]||'tutti';
+ document.querySelectorAll('.ev-rc').forEach(c=>{const rm=!q||c.dataset.rn.includes(q);let vis=0;
+  c.querySelectorAll('.pr').forEach(r=>{const ok=rm||r.dataset.n.includes(q);r.hidden=!ok;if(ok)vis++});
+  c.hidden=f!=='tutti'||(!!q&&!rm&&!vis)});
+ let k=0;document.querySelectorAll('.ev-pr').forEach(r=>{const kk=r.dataset.k.split(' '),okF=f==='tutti'||(f==='assenti'&&kk.includes('assente'))||(f==='senza'&&kk.includes('senza'))||(f==='esterni'&&kk.includes('esterno'));
+  const ok=okF&&(!q||r.dataset.n.includes(q));r.hidden=!ok;if(ok)k++});
+ const no=document.querySelector('.ev-none');if(no)no.hidden=!!k||!document.querySelectorAll('.ev-pr').length;
+ const rs=document.querySelector('.ev-roles-sec');if(rs)rs.hidden=f!=='tutti'&&!q?false:false}
+function xperSheet(e,id){const x=id?(e.ext||[]).find(y=>y.id===id):null,mine=x?((e.xroles||{})[x.id]||[]):[];
+ sheet(x?x.name:'Persona esterna',`<p class="m" style="margin:0">${esc(e.name)} · collaboratore esterno, non fa parte dello staff e non ha l’app.</p>`+inp('Nome e cognome','name',x?x.name:'')+inp('Nota (facoltativa)','note',x?x.note||'':'','text','placeholder="Es. tecnico audio, fotografo"')
+  +(e.roles.length?`<div class="sch-h" style="margin-top:6px">Ruoli</div>`+e.roles.map(r=>`<label class="ck"><input type="checkbox" name="r_${r.id}" ${mine.includes(r.id)?'checked':''}>${esc(r.name)}</label>`).join(''):'<p class="m">Nessun ruolo: crealo con “Gestisci ruoli”.</p>'),
+ f=>{const name=tcase(f.get('name').trim()),note=f.get('note').trim();if(!name)return 'Scrivi il nome.';
+  e.ext=e.ext||[];e.xroles=e.xroles||{};let y=x;if(!y){y={id:Math.random().toString(36).slice(2,10)};e.ext.push(y)}Object.assign(y,{name,note});
+  const l=e.roles.filter(r=>f.get('r_'+r.id)==='on').map(r=>r.id);if(l.length)e.xroles[y.id]=l;else delete e.xroles[y.id];
+  extPm();patch(e,['ext','xroles'])},
+ x?[{l:'Togli',danger:true,fn:()=>setTimeout(()=>conferma('Togliere?',`${x.name} verrà tolto da questo evento.`,()=>{e.ext=e.ext.filter(y=>y!==x);delete e.xroles[x.id];patch(e,['ext','xroles'])}),0)}]:undefined)}
 
 /* Per lo staff: prima i ruoli assegnati a te, poi tutti gli altri */
 function ruoliOrdinati(e){const vuoto='<div class="card"><p class="m" style="margin:0">Ruoli non ancora definiti.</p></div>';
@@ -1394,6 +1432,7 @@ function ruoliOrdinati(e){const vuoto='<div class="card"><p class="m" style="mar
 function staff(e){const adm=ADM();
  return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>Staff e ruoli</h1>${adm?'':'<span class="ro">Sola lettura</span>'}</div>
  ${adm?`<div class="btns"><button class="btn2 r" data-act="roles">${ic('pen',17,2)}Gestisci ruoli</button><button class="btn2" data-act="imp">${ic('imp',18,1.9)}Importa ruoli generali</button></div>`:''}
+ ${evFiltri(e)}
  ${ruoliOrdinati(e)}
  ${adm?`<h2 class="sec">${ic('team',22,1.6)}Persone</h2>${componenti(e)}`:''}
  </div>${nav('e')}`}
@@ -1584,11 +1623,13 @@ function importSheet(e){const g=GR();if(!g.length){avviso('Non ci sono ruoli gen
 function assignSheet(e,r){const inf=infoOf(e,r),refN=norm(inf.ref||'');
  const altri=p=>(e.sroles[p]||[]).filter(x=>x!==r.id).map(x=>(e.roles.find(y=>y.id===x)||{}).name).filter(Boolean).join(', ');
  const righe=S.staff.map(p=>{const on=(e.sroles[p.id]||[]).includes(r.id),isRef=norm(nome(p.id))===refN,o=altri(p.id);
-  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${on?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${e.excluded[p.id]?'<small>non presente all’evento</small>':o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="radio" name="ref" value="${esc(nome(p.id))}" ${isRef?'checked':''}>Referente</label></div>`}).join('');
+  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${on?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${e.excluded[p.id]?'<small>non presente all’evento</small>':o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="radio" name="ref" value="${esc(nome(p.id))}" ${isRef?'checked':''}>Referente</label></div>`}).join('')
+  +(e.ext||[]).map(x=>{const on=((e.xroles||{})[x.id]||[]).includes(r.id);return `<div class="as-r" data-n="${esc(norm(x.name))}"><label class="ck"><input type="checkbox" name="wx_${esc(x.id)}" ${on?'checked':''}>${av('x:'+x.id,32)}<span>${esc(x.name)}<small>esterno</small></span></label></div>`}).join('');
  sheet(r.name+' · '+e.name,`<input class="as-f" type="search" placeholder="Cerca una persona" aria-label="Cerca una persona" data-cerca>${righe}<label class="ck" style="font-size:14px;color:var(--mute)"><input type="radio" name="ref" value="" ${refN?'':'checked'}>Nessun referente</label>`,
  f=>{S.staff.forEach(p=>{const l=(e.sroles[p.id]||[]).filter(x=>x!==r.id);if(f.get('w_'+p.id)==='on')l.push(r.id);if(l.length)e.sroles[p.id]=l;else delete e.sroles[p.id]});
+  e.xroles=e.xroles||{};(e.ext||[]).forEach(x=>{const l=(e.xroles[x.id]||[]).filter(y=>y!==r.id);if(f.get('wx_'+x.id)==='on')l.push(r.id);if(l.length)e.xroles[x.id]=l;else delete e.xroles[x.id]});
   const ref=f.get('ref')||'';const pr=S.staff.find(p=>nome(p.id)===ref);if(pr&&!(e.sroles[pr.id]||[]).includes(r.id))(e.sroles[pr.id]=e.sroles[pr.id]||[]).push(r.id);
-  patch(e,['sroles']);
+  patch(e,(e.ext||[]).length?['sroles','xroles']:['sroles']);
   if(ref!==(inf.ref||'')){const it={r:r.name,d:inf.d||'',ref};const i=S.info.findIndex(x=>norm(x.r)===norm(r.name)&&norm(x.e)===norm(e.name));const v={e:e.name,...it};if(i>=0)S.info[i]=v;else S.info.push(v);render();if(!API_URL)demoInfo(e.name,[it]);else api('info',{evento:e.name,items:[it]}).catch(errore)}});
  cercaInScheda()}
 function genAssignSheet(r){
@@ -2419,6 +2460,7 @@ function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.rol
  ${note}</div>${nav('p')}`}
 
 const app=document.getElementById('app');
+app.addEventListener('input',ev=>{const eq=ev.target.closest&&ev.target.closest('[data-evq]');if(eq){const [e2]=route();if(e2){evQ[e2.id]=eq.value;evApplica(e2)}return}});
 app.addEventListener('input',ev=>{const q=ev.target.closest&&ev.target.closest('.res-q');if(!q)return;const t=norm(q.value);let tot=0;
  app.querySelectorAll('.res-b').forEach(b=>{const own=!!t&&b.dataset.n.includes(t);let n=0;b.querySelectorAll('.res-l').forEach(l=>{const ok=!t||own||l.dataset.n.includes(t);l.hidden=!ok;if(ok&&l.dataset.n.includes(t))n++});
   const show=!t||own||n>0;b.hidden=!show;if(t&&show)tot++});
@@ -2437,11 +2479,11 @@ addEventListener('resize',()=>requestAnimationFrame(adattaTitoli));
 function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
- if(e)app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);
+ if(e){app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);if(s==='staff')evApplica(e)}
  else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni-prossimi'?turniProssimi(false):s==='turni-prossimi-squadre'?turniProssimi(true):s==='turni-prossimi-studi'?turniProssimi('studi'):s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='turni-studi'&&ADM()?turni('studi'):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();requestAnimationFrame(adattaTitoli);if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
-function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
- S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
+function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},ext:e.ext||[],xroles:e.xroles||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
+ S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));extPm();if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
 
 /* ===== Eventi della pagina ===== */
 app.addEventListener('submit',async ev=>{ev.preventDefault();
@@ -2519,6 +2561,9 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='mom'&&e){const m=e.program.find(x=>x.id===id);if(m)momentoSheet(e,m)}
  if(act==='roles'){const ev2=e||S.events.find(x=>x.id===id);if(ev2)ruoliSheet(ev2)}
  if(act==='per'){const ev2=e||S.events.find(x=>x.id===sel.ruoli);if(ev2)personaSheet(ev2,id)}
+ if(act==='xper'&&e)xperSheet(e,id);
+ if(act==='xadd'&&e)xperSheet(e,null);
+ if(act==='evf'&&e){evFilt[e.id]=id;document.querySelectorAll('.ev-ch button').forEach(x=>{const on=x.dataset.id===id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});evApplica(e)}
  if(act==='edTodo'&&e){const t=e.todo.find(x=>x.id===id);if(t)todoSheet(e,t)}
  if(act==='delOn'&&e){sel.del=e.id;sel.delSel=[];render()}
  if(act==='delOff'){sel.del=null;sel.delSel=[];render()}
