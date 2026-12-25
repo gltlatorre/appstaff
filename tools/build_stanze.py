@@ -122,3 +122,10 @@ out = ("/* Gestione stanze Winter Camp dentro Staff PDG Young. FILE GENERATO da 
        + js + "\n})();\n")
 (here / 'stanze.js').write_text(out)
 print('stanze.js generato:', len(out), 'caratteri')
+# versione nel link dello script, così telefoni e browser scaricano subito il file nuovo
+import hashlib
+ix = here / 'index.html'
+v = hashlib.sha1(out.encode()).hexdigest()[:8]
+h = re.sub(r'<script src="/stanze\.js(\?v=[0-9a-f]+)?"></script>', f'<script src="/stanze.js?v={v}"></script>', ix.read_text())
+ix.write_text(h)
+print('index.html → stanze.js?v=' + v)

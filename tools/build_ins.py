@@ -94,3 +94,9 @@ window.GLMount = function (host, opts) {
 """ % (json.dumps(css), json.dumps(nav), js)
 (here / 'inserimenti.js').write_text(out)
 print('inserimenti.js generato:', len(out), 'caratteri')
+# versione nel link dello script, così telefoni e browser scaricano subito il file nuovo
+import hashlib, re as _re
+ix = here / 'index.html'
+v = hashlib.sha1(out.encode()).hexdigest()[:8]
+ix.write_text(_re.sub(r'<script src="/inserimenti\.js(\?v=[0-9a-f]+)?"></script>', f'<script src="/inserimenti.js?v={v}"></script>', ix.read_text()))
+print('index.html → inserimenti.js?v=' + v)
