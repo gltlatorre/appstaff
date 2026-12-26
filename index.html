@@ -597,6 +597,10 @@ html body .app a.card.tl-c{gap:6px;text-decoration:none;color:var(--ink);min-hei
 .tl-c b{font-size:17px;line-height:1.2;margin-top:auto}.tl-c small{font-size:12.5px;color:var(--mute)}
 .tl-n{position:absolute;top:14px;right:14px}
 .tl-b{display:flex;gap:8px;align-items:center;flex:none}
+.pin-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.pin-h h2.sec{flex:1}
+.pin-b.on{background:var(--ink)!important;color:var(--card,#fff)!important}
+.pin-g{display:flex;flex-direction:column}.pin-g>b{font-size:13px;color:var(--mute);margin:8px 0 2px}
+.pin-r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px solid var(--line);font-weight:600;cursor:pointer}.pin-r .x{flex:1;min-width:0;display:flex;flex-direction:column}.pin-r small{font-size:12px;font-weight:500;color:var(--mute)}.pin-r i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
 .ag-dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.ag-dot.ok{background:#1E9E52;border-color:#1E9E52}
 html body .app .card.ag-done b{text-decoration:line-through;color:var(--mute)}
 .k-{--k:var(--ink)}
@@ -877,6 +881,7 @@ next:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 tbd:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
 chev2:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',mega:'<path d="M4 10v4l11 5V5z"/><path d="M15 9a3 3 0 0 1 0 6M7 15.2 8.5 20h3l-1.3-4"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+IC.fissa='<path d="M9 3h6l-1 6 3.5 3.5v1.5h-11v-1.5L10 9z"/><path d="M12 14v7"/>';
 const arr=''; /* 2.13: niente più freccette in alto a destra nelle card */
 const TODO_KINDS={compra:'Da comprare',porta:'Da portare'};
 
@@ -1902,14 +1907,14 @@ const evName=id=>{const e=S.events.find(x=>x.id===id);return e?e.name:''};
 const evOpts=v=>opts({'':'Nessun evento',...Object.fromEntries(sorted().filter(e=>e.start&&days(endOf(e))>=-7).map(e=>[e.id,e.name+' · '+range(e)]))},v);
 const nb=(n,l)=>n?`<span class="bdg" aria-label="${n} ${l||'novità'}">${n}</span>`:'';
 const nuovoTag=x=>x.new?'<span class="pt-new">Nuovo</span>':'';
-function ptApplica(j){tcBy(j&&j.tools,0);const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,notifN:+j.notifN||0,resMute:j.resMute||'',rolesHidden:!!j.rolesHidden,alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
+function ptApplica(j){tcBy(j&&j.tools,0);const tools=j.tools||[];S.pt={owner:j.owner,manage:!!j.manage,notifN:+j.notifN||0,resMute:j.resMute||'',rolesHidden:!!j.rolesHidden,pins:j.pins||[],alerts:j.alerts||[],tools,cards:Object.fromEntries(tools.map(c=>[c.id,c]))};
   const gp=(j.gpEvents||[]).map(e=>({...e,roles:[],sroles:{},excluded:{},edit:false,program:e.program||[],todo:e.todo||[]}));
   S.events=S.events.filter(e=>!e.gp).concat(gp)}
 /* Per te si aggiorna da solo: entrando nelle pagine, tornando nell'app e ogni 30 secondi mentre sei lì */
 let ptLast=0,ptBusy=false;
 async function ptAggiorna(force){if(ptBusy||!S||!sb||(!force&&Date.now()-ptLast<4000))return;ptBusy=true;
- try{const prima=JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[])+((S.pt||{}).notifN||0);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
-  const dopo=JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts)+(S.pt.notifN||0);
+ try{const prima=JSON.stringify((S.pt||{}).pins||[])+JSON.stringify((S.pt||{}).tools||[])+JSON.stringify((S.pt||{}).alerts||[])+((S.pt||{}).notifN||0);ptApplica(await rpc('staff_perte2'));ptLast=Date.now();
+  const dopo=JSON.stringify(S.pt.pins)+JSON.stringify(S.pt.tools)+JSON.stringify(S.pt.alerts)+(S.pt.notifN||0);
   if(prima!==dopo&&!document.querySelector('dialog[open]')&&!document.querySelector('iframe.pt-frame')&&!document.getElementById('stz-main')&&!document.getElementById('gl-host'))render()}catch(e){}ptBusy=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptAggiorna(true)});
 setInterval(()=>{const h=location.hash;if(document.visibilityState==='visible'&&(h.startsWith('#perte')||h===''||h==='#'||h==='#home'))ptAggiorna(true)},30000);
@@ -1945,9 +1950,25 @@ function alertSheet(){const pp=S.staff.slice().sort((a,b)=>nome(a.id).localeComp
   b.onclick=()=>{const o=l.hidden;d.querySelectorAll('.ms-l').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});l.hidden=!o;b.setAttribute('aria-expanded',String(o))};
   l.onchange=()=>{const c=[...l.querySelectorAll('input:checked')].map(i=>i.nextElementSibling.textContent);t.textContent=c.length?c.length<=2?c.join(', '):c.length+' scelti':t.dataset.ph;b.classList.toggle('has',!!c.length)}})}
 
+/* Strumenti fissati in cima a Per te: solo Gian e i responsabili, ognuno ha i suoi */
+const pinsOf=()=>(PT().pins||[]).map(ptCard).filter(Boolean);
+function fissati(){const l=pinsOf();
+ return `<div class="pin-h"><h2 class="sec">In primo piano</h2>${l.length?`<button class="icon-btn" data-act="pin-ed" aria-label="Scegli gli strumenti in primo piano">${ic('pen',18,1.8)}</button>`:''}</div>
+ ${l.length?toolGrid(l,'',null,true):`<button class="card add-c" data-act="pin-ed">${ic('fissa',20,1.8)}<span>Fissa gli strumenti che usi di più</span></button>`}
+ <h2 class="sec">Ruoli</h2>`}
+async function pinSalva(ids){const j=await rpc('staff_pins_save',{ids});S.pt.pins=j.pins||[];render()}
+function pinSheet(){let sc=pinsOf().map(t=>t.id);
+ const gruppi=GR().map(r=>[r,PT().tools.filter(t=>t.roleId===r.id&&t.kind!=='collegamento')]).filter(g=>g[1].length);
+ sheet('In primo piano',`<p class="m" style="margin:0;font-size:13px">Compaiono in cima a Per te nell’ordine in cui li scegli. Li vedi solo tu.</p>${gruppi.map(([r,l])=>`<div class="pin-g"><b>${esc(r.name)}</b>${l.map(t=>`<label class="pin-r"><input type="checkbox" value="${esc(t.id)}" ${sc.includes(t.id)?'checked':''}><span class="x">${esc(t.title)}${t.parent&&ptCard(t.parent)?`<small>In ${esc(ptCard(t.parent).title)}</small>`:''}</span><i></i></label>`).join('')}</div>`).join('')||'<p class="m" style="margin:0">Nei ruoli non ci sono ancora strumenti.</p>'}`,
+  async()=>{await pinSalva(sc);avviso('Salvato')});
+ const box=[...document.querySelectorAll('#dlg .pin-r input')],num=()=>box.forEach(i=>{const n=sc.indexOf(i.value);i.parentNode.querySelector('i').textContent=n<0?'':n+1});
+ box.forEach(i=>i.onchange=()=>{sc=sc.filter(x=>x!==i.value);if(i.checked)sc.push(i.value);num()});num()}
+const pinBtn=id=>{const on=(PT().pins||[]).includes(id);return `<button class="icon-btn pin-b${on?' on':''}" data-act="pin-t" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Togli da in primo piano':'Fissa in primo piano in Per te'}">${ic('fissa',18,1.8)}</button>`};
+
 /* Per te: elenco dei ruoli */
 function perte(){const l=ptRoles(),me=S.me.staffId;tuCarica();const tm=TU&&TU.mine&&TU.mine.find(t=>t.day>=iso(today()));
  return `<div class="app"><div class="top"><h1>Per te</h1></div>${tm?turnoCard(tm):''}
+ ${MANAGE()?fissati():''}
  ${MANAGE()?'<p class="m" style="margin:-6px 2px 4px">Vedi tutti i ruoli. Dentro ogni ruolo aggiungi gli strumenti e decidi chi li vede.</p>':''}
  ${l.length?`<div class="pt-list">${l.map((r,i)=>{const t=toolsOf(r.id),n=roleN(r.id),mio=svc(me).some(x=>x.roleId===r.id),dk=mio&&l.findIndex(x=>svc(me).some(y=>y.roleId===x.id))===i;
   return `<a class="card pt-c${dk?' dk':''}" href="#perte-r-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(20,2)}</span>${mio?(isLead(me,r.id)?'Referente':'Il tuo ruolo'):'Ruolo'}${n?nb(n):''}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${t.length?esc(t.map(x=>x.title).join(' · ')):'Nessuno strumento ancora'}</p></a>`}).join('')}</div>`
@@ -1968,7 +1989,7 @@ function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();c
  ${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(rid)}">${ic('plus',20,2)}<span>Aggiungi uno strumento</span></button>`:''}
  ${note}</div>${nav('t')}`}
 
-const toolGrid=(t,vuoto,rid)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='richieste'?(x.url===rid?'Richieste da '+roleName(x.roleId):'Richieste a '+roleName(x.url)):x.kind==='materiali'?(n?n+' da comprare':ptItems(x.id,'mat').length+' materiali'):x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):x.kind==='inserimenti'||(x.kind==='pagina'&&/stanze-gestione/.test(x.url||''))?'':[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}${x.kind==='richieste'&&x.url===rid?'~'+esc(rid):''}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
+const toolGrid=(t,vuoto,rid,pin)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='richieste'?(x.url===rid?'Richieste da '+roleName(x.roleId):'Richieste a '+roleName(x.url)):x.kind==='materiali'?(n?n+' da comprare':ptItems(x.id,'mat').length+' materiali'):x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):x.kind==='inserimenti'||(x.kind==='pagina'&&/stanze-gestione/.test(x.url||''))?'':[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}${pin?'~pin':x.kind==='richieste'&&x.url===rid?'~'+esc(rid):''}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(pin?roleName(x.roleId):sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
 /* Cartella: altri strumenti dentro */
 function ptCartella(c){const man=MANAGE();return `${toolGrid(childrenOf(c.id),'Cartella vuota.',c.roleId)}${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(c.roleId)}" data-day="${esc(c.id)}">${ic('plus',20,2)}<span>Aggiungi uno strumento qui</span></button>`:''}`}
 /* Gestione strumenti (Gian e responsabili) */
@@ -2000,7 +2021,7 @@ function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S
  d.querySelectorAll('[data-auto]').forEach(k=>k.onchange=()=>{const w=k.closest('.cfg-c').querySelector('.cfg-s'),sl=w.querySelector('select');w.classList.toggle('off',k.checked);if(k.checked){sl.value=sl.dataset.def;sl.dispatchEvent(new Event('change',{bubbles:true}))}})}
 
 /* Pagina di uno strumento */
-function perteCard(id0){const [id,via]=String(id0).split('~'),c0=ptCard(id);if(!c0)return perte();
+function perteCard(id0){const [id,v0]=String(id0).split('~'),daPin=v0==='pin',via=daPin?undefined:v0,c0=ptCard(id);if(!c0)return perte();
  if(c0.kind==='collegamento'){const t=ptCard(c0.url),pf=c0.parent&&ptCard(c0.parent);
   if(t){PTT=t.id;ptVisto(t.id)}
   const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[t&&t.kind];
@@ -2013,8 +2034,8 @@ function perteCard(id0){const [id,via]=String(id0).split('~'),c0=ptCard(id);if(!
  ptVisto(id);
  const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[c.kind];
  const pf=c.parent&&ptCard(c.parent);
- return `<div class="app pt-page">${pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
- <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
+ return `<div class="app pt-page">${daPin?back('perte','Per te'):pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
+ <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b">${pinBtn(id)}<button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
  ${body?body(c,ed):''}
  ${note}</div>${nav('t')}`}
 
@@ -2268,6 +2289,8 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='pt-cfg')return cfgSheet(id);
  if(act==='tool-new')return toolSheet('',id,b.dataset.day||'');
  if(act==='tool-ed')return toolSheet(id);
+ if(act==='pin-ed')return pinSheet();
+ if(act==='pin-t'){if(b.disabled)return;b.disabled=true;const l=PT().pins||[],on=l.includes(id);try{await pinSalva(on?l.filter(x=>x!==id):[...l,id]);avviso(on?'Tolto da in primo piano':'Fissato in cima a Per te')}catch(x){errore(x);b.disabled=false}return}
  if(act==='al-new')return alertSheet();
  if(act==='al-del')return conferma('Eliminare l’avviso?','Sparisce per tutti quelli che lo hanno ricevuto.',async()=>{try{await rpc('staff_owner_alert_del',{alert_id:+id});await ptCarica()}catch(x){errore(x)}});
  if(act==='al-x'){const l=alertOff();l.push(+id);try{localStorage.setItem('staff-alerts-off',JSON.stringify(l.slice(-200)))}catch(e){}render();return}
@@ -2299,7 +2322,7 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='req-new')return reqSheet('');
  if(act==='req-o')return reqApri(id);
  if(act==='req-st'){if(b.disabled)return;b.disabled=true;try{await reqDo('stato',id,{stato:b.dataset.day});avviso(b.dataset.day==='fatta'?'Segnata come fatta':'Presa in carico')}catch(x){errore(x);b.disabled=false}return}}
-const PT_ACTS=new Set(['tool-new','tool-ed','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
+const PT_ACTS=new Set(['tool-new','tool-ed','pin-ed','pin-t','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
 
