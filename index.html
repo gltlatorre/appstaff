@@ -624,7 +624,9 @@ html.night body .bell-b .nbn{box-shadow:0 0 0 2px #161618}
 .mat-b{width:34px;height:34px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:20px;font-weight:600;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 .mat-n{min-width:34px;height:30px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-size:16px}
 .mat-n.y{background:#FFC21A;color:#0A0A0A}.mat-n.r{background:var(--red);color:#fff}
-.mat-buy .lab{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;font-weight:700;text-align:left}.mat-buy .lab .bdg{margin-left:auto}.mat-buy p{color:var(--ink);font-size:15px}
+.mat-buy .lab{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;font-weight:700;text-align:left}.mat-buy .lab .bdg{margin-left:auto}.mat-buy .mat-r:first-of-type{border-top:0}.mat-bn{flex:none;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.app .mat-ok{flex:none;align-self:center;height:40px;padding:0 12px;gap:6px}.app .mat-add{align-self:flex-start}
+.toast button{margin:-6px -8px -6px 10px;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}.toast.act{display:flex;align-items:center;width:max-content}.toast.act button{flex:none}.toast.on.act{pointer-events:auto}
 .mat-f{display:flex;gap:6px;flex-wrap:wrap}.mat-f button{border:0;border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}.mat-f button[aria-selected=true]{background:var(--ink);color:var(--card)}
 .req-m{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .req-st{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--line);color:var(--ink);align-self:flex-start}
@@ -1142,8 +1144,9 @@ function demoInfo(evName,items){items.forEach(it=>{const i=DEMO.info.findIndex(x
 
 function salva(t){token=t||true}
 function esci(){token=null;S=null;pend=null;ACC=null;loginTab='accedi';ls.del('staff-token');if(sb)sb.auth.signOut().catch(()=>{});history.replaceState(null,'',location.pathname);render()}
-function avviso(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
- t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500)}
+function avviso(msg,annulla){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+ t.textContent=msg;t.classList.toggle('act',!!annulla);if(annulla){const b=document.createElement('button');b.type='button';b.textContent='Annulla';b.onclick=()=>{t.classList.remove('on');annulla()};t.appendChild(b)}
+ t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),annulla?7000:3500)}
 function errore(err){if(err.code==='auth'){avviso(err.message);esci()}else avviso(err.message||'Qualcosa è andato storto. Riprova.')}
 async function ricarica(){try{entra(await api('data'),true)}catch(x){errore(x)}}
 async function patch(e,keys){render();const p={};keys.forEach(k=>p[k]=e[k]);try{await api('evPatch',{evento:e.id,patch:p})}catch(x){errore(x);ricarica()}}
@@ -1889,7 +1892,11 @@ const inRole=rid=>!!rid&&svc(S.me.staffId).some(x=>x.roleId===rid);
 /* Richieste: chi è nel team destinatario riceve; gli altri che lo vedono inviano. Gian e i responsabili fanno entrambe le cose */
 const reqRecv=c=>MANAGE()||inRole(c.url),reqSend=c=>MANAGE()||!inRole(c.url)||inRole(c.roleId);
 const reqOpen=id=>ptItems(id,'req').filter(x=>x.data.stato!=='fatta');
-const matBuy=x=>{const d=x.data,q=+d.q||0;return isStar(d)?q<=+d.min:!!d.buy&&q===0};
+/* Da comprare: una voce sola per materiale, con la quantità (need). Gli essenziali entrano da soli quando arrivano al minimo */
+const matBuy=x=>{const d=x.data,q=+d.q||0;return +d.need>0||(isStar(d)?q<=+d.min:!!d.buy&&q===0)};
+const matNeed=d=>+d.need>0?+d.need:isStar(d)?Math.max(1,+d.min+1-(+d.q||0)):1;
+/* Mai avuto: sta solo in «Da comprare» e passa nei materiali quando si compra */
+const matSolo=x=>!(+x.data.q)&&!isStar(x.data)&&matBuy(x);
 const isStar=d=>d.min!==''&&d.min!=null;
 const childrenOf=fid=>PT().tools.filter(t=>t.parent===fid);
 const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);if(c.kind==='richieste'&&inRole(c.url))return reqOpen(id).length;if(c.kind==='materiali')return ptItems(id,'mat').filter(matBuy).length;return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
@@ -2198,32 +2205,45 @@ function gfxSheet(id,folder){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.d
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',d.title||'',()=>ptElimina(x.id)),0)}]:[])}
 
 /* Materiali: inventario con quantità e note. Con la stella c'è un minimo: il numero diventa giallo al minimo e rosso a zero */
-function ptMat(c,ed0){const ed=ed0&&sel.matEd===PTT,all=ptItems(PTT,'mat').slice().sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'it')),f=sel.matF||'all',
-  buy=all.filter(matBuy),l=all.filter(x=>f==='all'||(f==='buy'&&matBuy(x))||(f==='ess'&&isStar(x.data)));
+function ptMat(c,ed0){const ed=ed0&&sel.matEd===PTT,all=ptItems(PTT,'mat').slice().sort((a,b)=>String(a.data.name||'').localeCompare(String(b.data.name||''),'it')),f=sel.matF==='ess'?'ess':'all',
+  buy=all.filter(matBuy),inv=all.filter(x=>!matSolo(x)),l=inv.filter(x=>f==='all'||isStar(x.data));
  const qc=d=>{if(!isStar(d))return '';const q=+d.q||0;return q===0?'r':q<=+d.min?'y':''};
  const row=x=>{const d=x.data;return `<div class="mat-r ${x.new?'is-new':''}"><button type="button" class="mat-s ${isStar(d)?'on':''}" data-act="mat-s" data-id="${esc(x.id)}" ${ed?'':'disabled'} aria-label="${isStar(d)?'Essenziale: togli la stella':'Segna come essenziale'}" aria-pressed="${isStar(d)}">${star(20,1.9)}</button>
-  <button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed0?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[isStar(d)?'Minimo '+d.min:'',d.buy&&!(+d.q)&&!isStar(d)?'Da comprare':'',d.used?'Usato '+dataBreve(d.used):'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button>
+  <button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed0?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[isStar(d)?'Minimo '+d.min:'',+d.need>0?'Da comprare '+d.need:'',d.used?'Usato '+dataBreve(d.used):'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button>
   <div class="mat-q">${ed?`<button type="button" class="mat-b" data-act="mat-d" data-id="${esc(x.id)}" aria-label="Meno">−</button>`:''}<span class="mat-n ${qc(d)}">${+d.q||0}</span>${ed?`<button type="button" class="mat-b" data-act="mat-u" data-id="${esc(x.id)}" aria-label="Più">+</button>`:''}</div></div>`};
- return `${ed0?`<div class="mat-top"><button class="card add-c" data-act="mat-ed">${ic('plus',20,2)}<span>Aggiungi un materiale</span></button>${all.length?`<button type="button" class="btn2 mat-mod ${ed?'on':''}" data-act="mat-mod" aria-pressed="${ed}">${ed?ic('check2',16,2)+'Fine':ic('pen',16,2)+'Modifica'}</button>`:''}</div>`:''}
- ${buy.length?`<div class="card mat-buy"><div class="lab">${ic('box',18,1.9)}Da comprare <span class="bdg">${buy.length}</span></div><p style="margin:0">${buy.map(x=>esc(x.data.name)).join(', ')}</p></div>`:''}
- ${all.length?`<div class="mat-f" role="tablist">${[['all','Tutti'],['buy','Da comprare'],['ess','Essenziali']].map(([k,t])=>`<button type="button" role="tab" data-act="mat-f" data-id="${k}" aria-selected="${f===k}">${t}</button>`).join('')}</div>`:''}
- ${l.length?`<div class="card mat-l">${l.map(row).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${all.length?'Niente qui.':'Nessun materiale ancora.'}</p></div>`}`}
+ return `${ed0?`<div class="mat-top"><button class="card add-c" data-act="mat-ed">${ic('plus',20,2)}<span>Aggiungi un materiale</span></button>${inv.length?`<button type="button" class="btn2 mat-mod ${ed?'on':''}" data-act="mat-mod" aria-pressed="${ed}">${ed?ic('check2',16,2)+'Fine':ic('pen',16,2)+'Modifica'}</button>`:''}</div>`:''}
+ ${ed0||buy.length?`<div class="card mat-buy"><div class="lab">${ic('box',18,1.9)}Da comprare ${buy.length?`<span class="bdg">${buy.length}</span>`:''}</div>
+  ${buy.map(x=>{const d=x.data,n=matNeed(d);return `<div class="mat-r"><button type="button" class="mat-x" data-act="mat-ed" data-id="${esc(x.id)}" ${ed0?'':'disabled'}><b>${esc(d.name||'')}</b><small class="m">${[+d.q?'Ne avete '+d.q:'',isStar(d)?'Essenziale':'',d.note||''].filter(Boolean).map(esc).join(' · ')}</small></button><span class="mat-bn" aria-label="Quantità ${n}">×${n}</span>${ed0?`<button type="button" class="btn2 mat-ok" data-act="mat-ok" data-id="${esc(x.id)}" aria-label="Segna come comprato: ${esc(d.name||'')}">${ic('check2',16,2)}Comprato</button>`:''}</div>`}).join('')||'<p class="m" style="margin:0">Niente da comprare.</p>'}
+  ${ed0?`<button type="button" class="btn2 mat-add" data-act="mat-new">${ic('plus',16,2)}Aggiungi alla lista</button>`:''}</div>`:''}
+ ${inv.length?`<div class="mat-f" role="tablist">${[['all','Tutti'],['ess','Essenziali']].map(([k,t])=>`<button type="button" role="tab" data-act="mat-f" data-id="${k}" aria-selected="${f===k}">${t}</button>`).join('')}</div>`:''}
+ ${l.length?`<div class="card mat-l">${l.map(row).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${inv.length?'Niente qui.':'Nessun materiale ancora.'}</p></div>`}`}
 const dataBreve=s=>{const d=pd(s);return d.getDate()+' '+MESI[d.getMonth()].slice(0,3)};
-function matSheet(id){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{q:1,min:''};
- sheet(x?'Materiale':'Nuovo materiale',`${inp('Nome','name',d.name,'text','maxlength="80" placeholder="Es. Prolunghe, nastro americano"')}
-  ${inp('Quantità','q',+d.q||0,'number','min="0" step="1" inputmode="numeric"')}
+function matSheet(id,compra){const x=id&&ptItems(PTT).find(i=>i.id===id),d=x?x.data:{q:1,min:''};
+ sheet(x?'Materiale':compra?'Da comprare':'Nuovo materiale',`${inp('Nome','name',d.name,'text','maxlength="80" placeholder="Es. Prolunghe, nastro americano"')}
+  ${x?`<div class="two-f">${inp('Quantità che avete','q',+d.q||0,'number','min="0" step="1" inputmode="numeric"')}${inp('Da comprare','need',+d.need||(matBuy(x)?matNeed(d):0),'number','min="0" step="1" inputmode="numeric"')}</div>`:inp(compra?'Quantità da comprare':'Quantità','q',1,'number','min="0" step="1" inputmode="numeric"')}
   <label class="chk"><input type="checkbox" name="st" ${isStar(d)?'checked':''}> Essenziale (da avere sempre)</label>
   <div class="mat-min" ${isStar(d)?'':'hidden'}>${inp('Minimo','min',isStar(d)?d.min:1,'number','min="0" step="1" inputmode="numeric"')}<p class="m" style="margin:4px 0 0;font-size:13px">Il numero diventa giallo quando arriva al minimo e rosso quando è finito.</p></div>
-  ${x?'':'<label class="chk mat-bc"><input type="checkbox" name="buy"> Non lo abbiamo ancora: da comprare</label>'}
-  <div class="two-f">${inp('Ultimo utilizzo','used',d.used||'','date')}<button type="button" class="btn2 mat-oggi" style="align-self:flex-end">Oggi</button></div>
+  ${x||compra?'':'<label class="chk mat-bc"><input type="checkbox" name="buy"> Non lo abbiamo ancora: da comprare</label>'}
+  ${compra?'':`<div class="two-f">${inp('Ultimo utilizzo','used',d.used||'','date')}<button type="button" class="btn2 mat-oggi" style="align-self:flex-end">Oggi</button></div>`}
   ${fld('Note','<textarea name="note" rows="3" maxlength="500" placeholder="Dove si trova, in che stato è…">'+esc(d.note||'')+'</textarea>')}`,
   async f=>{const v=k=>String(f.get(k)||'').trim();if(!v('name'))return 'Scrivi il nome del materiale.';const q=Math.max(0,Math.round(+v('q')||0)),st=!!f.get('st'),mn=Math.max(0,Math.round(+v('min')||0));
-   const buy=x?(!!d.buy&&q===0):(!!f.get('buy'));
-   await ptSalva(PTT,x&&x.id,'mat',{name:v('name'),q:buy&&!x?0:q,min:st?mn:'',buy,used:v('used'),note:v('note')});avviso(x?'Salvato':'Aggiunto')},
+   const base={name:v('name'),min:st?mn:'',buy:false,used:v('used'),note:v('note')};
+   if(x){const n=Math.max(0,Math.round(+v('need')||0)),auto=isStar(d)&&!(+d.need)&&matBuy(x)&&n===matNeed(d);/* suggerita dal minimo: resta automatica */
+    await ptSalva(PTT,x.id,'mat',{...base,q,need:auto?0:n});avviso('Salvato');return}
+   if(!compra&&!f.get('buy')){await ptSalva(PTT,'','mat',{...base,q,need:0});avviso('Aggiunto');return}
+   if(!q)return 'Scrivi quanti ne servono.';
+   /* se il materiale c'è già, si aggiorna la sua voce invece di crearne un'altra */
+   const y=ptItems(PTT,'mat').find(i=>norm(i.data.name)===norm(v('name')));
+   if(y){const e=y.data,n=(+e.need>0||matSolo(y)?matNeed(e):0)+q;await ptSalva(PTT,y.id,'mat',{...e,need:n,buy:false,note:e.note||v('note'),min:st&&!isStar(e)?mn:e.min});avviso(`${e.name}: da comprare ${n}`);return}
+   await ptSalva(PTT,'','mat',{...base,q:0,need:q});avviso('Aggiunto alla lista da comprare')},
   x?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare il materiale?',`«${d.name}» sparisce dall’elenco.`,()=>ptElimina(x.id)),0)}]:[]);
  const g=document.getElementById('dlg'),st=g.querySelector('[name=st]');st.onchange=()=>g.querySelector('.mat-min').hidden=!st.checked;
- g.querySelector('.mat-oggi').onclick=()=>{g.querySelector('[name=used]').value=iso(today())};
- const b=g.querySelector('[name=buy]');if(b)b.onchange=()=>{const qi=g.querySelector('[name=q]');if(b.checked)qi.value=0}}
+ const og=g.querySelector('.mat-oggi');if(og)og.onclick=()=>{g.querySelector('[name=used]').value=iso(today())};
+ const b=g.querySelector('[name=buy]');if(b)b.onchange=()=>{g.querySelector('[name=q]').closest('label').querySelector('span').textContent=b.checked?'Quantità da comprare':'Quantità'}}
+/* Comprato: la quantità passa nei materiali. Per qualche secondo si può annullare */
+async function matComprato(id){const x=ptItems(PTT,'mat').find(i=>i.id===id);if(!x||!matBuy(x))return;const card=PTT,prima={...x.data},n=matNeed(prima),dopo={...prima,q:(+prima.q||0)+n,need:0,buy:false};
+ x.data=dopo;render();
+ try{await ptSalva(card,id,'mat',dopo);avviso(`Comprato: ${prima.name} ×${n}`,async()=>{try{await ptSalva(card,id,'mat',prima);avviso('Annullato')}catch(e){errore(e)}})}catch(e){errore(e);ptCarica()}}
 
 /* Richieste da un ruolo a un team: chi invia scrive cosa serve e la scadenza; chi riceve la prende in carico e la segna fatta.
    Tutto passa da staff_req, che manda le notifiche; i promemoria 3 giorni e 1 giorno prima partono dal server ogni mattina. */
@@ -2314,6 +2334,8 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='gfx-ed')return gfxSheet(id,b.dataset.day);
  if(act==='gfx-t')return flip(PTT,'gfx',d=>d.done=!d.done);
  if(act==='mat-ed')return matSheet(id);
+ if(act==='mat-new')return matSheet('',true);
+ if(act==='mat-ok')return matComprato(id);
  if(act==='mat-f'){sel.matF=id;render();return}
  if(act==='mat-mod'){sel.matEd=sel.matEd===PTT?'':PTT;render();return}
  if(act==='mat-u')return flip(PTT,'mat',d=>{d.q=(+d.q||0)+1;if(d.q>0)d.buy=false});
@@ -2322,7 +2344,7 @@ async function ptAzione(act,id,b){const it=id&&Object.values(PT().cards).flatMap
  if(act==='req-new')return reqSheet('');
  if(act==='req-o')return reqApri(id);
  if(act==='req-st'){if(b.disabled)return;b.disabled=true;try{await reqDo('stato',id,{stato:b.dataset.day});avviso(b.dataset.day==='fatta'?'Segnata come fatta':'Presa in carico')}catch(x){errore(x);b.disabled=false}return}}
-const PT_ACTS=new Set(['tool-new','tool-ed','pin-ed','pin-t','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
+const PT_ACTS=new Set(['tool-new','tool-ed','pin-ed','pin-t','ins-tab','ins-hold','ins-del','q-ins','q-x','pt-cfg','al-new','al-del','al-x','ins-ed','ins-ok','ins-no','op-ed','op-t','svc-ed','idea-ed','need-t','soc-m','soc-d','soc-ed','com-ed','fold-ed','fold-o','gfx-ed','gfx-t','mat-ed','mat-new','mat-ok','mat-f','mat-mod','mat-u','mat-d','mat-s','req-new','req-o','req-st']);
 
 /* Home per tutti: scheda, avvisi, ruoli, eventi in arrivo con i tuoi compiti */
 
