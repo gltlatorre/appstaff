@@ -702,7 +702,6 @@ html.night body[data-g] .res-sum{background:#F4F4F5!important;color:#0A0A0A!impo
 .g-tabs button{padding:0 0 6px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-size:12px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:#8A8A90;cursor:pointer}
 .g-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .prs-b{display:flex;align-items:center;justify-content:space-between;gap:12px}.prs-b>:first-child{min-width:0}.prs-i.g-add{flex:none;height:44px;display:inline-flex;align-items:center;gap:8px}
-.prs-p{border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:297/210;box-shadow:0 0 0 1px var(--line)}html.night .prs-p{filter:none}.prs-p img{display:block;width:100%;height:100%}
 .g-add{height:36px;padding:0 16px;border:0;border-radius:12px;background:rgba(0,0,0,.06);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 html.night .g-add{background:rgba(255,255,255,.1)}
 .g-prog{display:flex;flex-direction:column;gap:12px}.g-dl{margin:0}
@@ -715,6 +714,10 @@ button.g-mom-main{cursor:pointer}button.g-mom-main:active{opacity:.55}
 .g-mom-bar{width:3px;border-radius:2px;background:#E3E3E7;flex-shrink:0}html.night .g-mom-bar{background:#3A3A40}
 .g-mom-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.g-mom-t>b{font-size:19px;line-height:23px;font-weight:600;letter-spacing:-.5px;overflow-wrap:anywhere}
 .g-mom.is-s .g-mom-time b,.g-mom.is-s .g-mom-t>b{color:var(--red)}.g-mom.is-s .g-mom-t>b{font-size:22px;font-weight:800}.g-mom.is-s .g-mom-bar{background:var(--red)}
+.g-mom-cart{flex:none;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border:0;background:none;color:#A6A6AC;cursor:pointer}.td-m{display:block;font-size:12px}
+.co-w{display:flex;flex-direction:column;gap:14px}.co-w[hidden],[data-who][hidden]{display:none}.co-p{border-radius:14px;background:var(--soft,#F4F4F5);color:var(--ink)}.co-p summary{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;list-style:none;cursor:pointer;font-size:16px}.co-p summary::-webkit-details-marker{display:none}
+.co-s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.co-n:not(:empty){min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--card,#fff);font-size:12px;display:grid;place-items:center}.co-p summary svg{transform:rotate(90deg);flex:none}.co-p[open] summary svg{transform:rotate(-90deg)}
+#dlg .co-f{margin:0 10px 8px;width:calc(100% - 20px);background:var(--card,#fff)!important}.co-l{max-height:230px;overflow-y:auto;padding:0 14px 8px}.co-l label{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line);font-size:16px;color:var(--ink);cursor:pointer}.co-l label[hidden]{display:none}.co-l input{width:20px;height:20px;accent-color:var(--ink);flex:none}
 .g-mom.is-m .g-mom-bar{background:var(--ink)}.g-mom.is-m .g-mom-t>b{font-weight:800}
 .g-empty{padding:12px 0;font-size:14px;color:#A0A0A6}
 .g-day{display:flex;flex-direction:column;gap:6px}.g-day+.g-day{margin-top:6px}
@@ -850,6 +853,7 @@ html.night .tu-m{border-top-color:rgba(255,255,255,.08);background:#1B1B1F}
 <script>(function(){try{var t=localStorage.getItem('staff-theme')||'light';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('night')}catch(e){}})()</script>
 <div id="splash" role="status" aria-label="Caricamento di Staff PDG Young"><img class="sp-logo" src="/icon-192.png" alt=""><span class="sp-name">Staff PDG Young</span><span class="sp-bar"></span></div>
 <script src="/kit.js"></script>
+<script src="/stampa.js?v=88515397"></script>
 <script src="/push.js"></script>
 <script src="/stanze.js?v=d5466398"></script>
 <script src="/inserimenti.js"></script>
@@ -886,6 +890,7 @@ tbd:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"
 chev2:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',mega:'<path d="M4 10v4l11 5V5z"/><path d="M15 9a3 3 0 0 1 0 6M7 15.2 8.5 20h3l-1.3-4"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 IC.stampa='<path d="M7 9V3h10v6"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>';
+IC.carrello='<path d="M3 4h2l2.4 11h10.2L20 8H6.3"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>';
 IC.fissa='<path d="M9 3h6l-1 6 3.5 3.5v1.5h-11v-1.5L10 9z"/><path d="M12 14v7"/>';
 const arr=''; /* 2.13: niente più freccette in alto a destra nelle card */
 const TODO_KINDS={compra:'Da comprare',porta:'Da portare'};
@@ -993,9 +998,13 @@ const range=e=>{if(!e.start)return 'Date da definire';const a=pd(e.start),b=pd(e
  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MESI[a.getMonth()]}`:`${a.getDate()} ${MESI[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MESI[b.getMonth()].slice(0,3)}`};
 const endOf=e=>e.end||e.start;
 const quando=e=>{if(!e.start)return 'Da programmare';const d=days(e.start);return d>1?`Tra ${d} giorni`:d===1?'Domani':d===0?'Oggi':days(endOf(e))>=0?'In corso':'Concluso'};
-const progOf=e=>{const ds=evDays(e);return (e.program||[]).filter(m=>m.title).map(m=>{let a=ore(m.start)??0,b=m.end?ore(m.end):a+1;
+const progOf=e=>{const ds=evDays(e);return (e.program||[]).filter(m=>m.title&&ds.includes(m.date)).map(m=>{let a=ore(m.start)??23.99,b=m.end?ore(m.end):a+1;
  if(m.night){if(a<7)a+=24;if(b<7)b+=24}if(b<=a&&b<7)b+=24;if(b<=a)b=a+1;
  return {m,g:Math.max(0,ds.indexOf(m.date)),a,b,t:/^sessione\b/i.test(m.title)?'s':a>=20?'n':'a'}}).sort((x,y)=>x.g-y.g||x.a-y.a)};
+const isSess=m=>/^sessione\b/i.test(String(m.title||'').trim());
+/* Coordinatori di un momento: stesse chiavi di App Gian ('s:'+id staff, 'x:'+id esterni) più i nomi scritti a mano */
+const evPersone=e=>[...S.staff.filter(p=>!e.excluded[p.id]).map(p=>({k:'s:'+p.id,n:nome(p.id)})).sort((a,b)=>a.n.localeCompare(b.n,'it')),...(e.ext||[]).map(x=>({k:'x:'+x.id,n:x.name}))];
+const coordTxt=(e,m)=>{const c=m.coordinators||[],n=c.length?evPersone(e).filter(p=>c.includes(p.k)).map(p=>p.n):[];if(m.coordinatorsOther)n.push(m.coordinatorsOther);return n.length?'Coordinatori: '+n.join(', '):''};
 const pairs=e=>{const out=[];S.staff.forEach(p=>{if(e.excluded[p.id])return;(e.sroles[p.id]||[]).forEach(rid=>{const r=e.roles.find(x=>x.id===rid);if(r)out.push([p.id,r])})});
  (e.ext||[]).forEach(x=>{((e.xroles||{})[x.id]||[]).forEach(rid=>{const r=e.roles.find(y=>y.id===rid);if(r)out.push(['x:'+x.id,r])})});return out};
 /* Persone esterne di un evento: stanno in S.pm con chiave 'x:'+id, così nomi e avatar funzionano come per lo staff */
@@ -1225,13 +1234,26 @@ function pwSheet(){sheet('Cambia password',inp('Password attuale','vecchia','','
 function dettagliSheet(e){sheet(e.name,inp('Dal','start',e.start,'date')+inp('Al','end',e.end||e.start,'date')+inp('Luogo','place',e.place),
  f=>{const s=f.get('start'),en=f.get('end')||s;if(en&&!s)return 'Inserisci la data di inizio.';if(s&&en<s)return 'La data di fine è prima di quella di inizio.';
   e.start=s;e.end=en;e.place=f.get('place').trim();patch(e,['start','end','place'])})}
+/* Stessi campi e stessi controlli della scheda «Momento del programma» di App Gian */
 function momentoSheet(e,m){const ds=evDays(e);if(!ds.length){avviso('Imposta prima le date dell’evento');return}
- sheet(m?'Modifica momento':'Nuovo momento',fld('Giorno',`<select name="date">${opts(Object.fromEntries(ds.map(d=>[d,dayLbl(d)])),m?m.date:ds[0])}</select>`)
-  +`<div class="two-f">${inp('Inizio','start',m?m.start:'','time')}${inp('Fine','end',m?m.end:'','time')}</div>`+inp('Titolo','title',m?m.title:'')
-  +`<label class="ck"><input type="checkbox" name="night" ${m&&m.night?'checked':''}>Dopo mezzanotte (notte tra questo giorno e il successivo)</label>`,
- f=>{const t=f.get('title').trim();if(!t)return 'Scrivi il titolo.';const d={date:f.get('date'),start:f.get('start'),end:f.get('end'),title:t,night:f.get('night')==='on'};
-  if(m)Object.assign(m,d);else e.program.push({id:uid(),place:'',details:'',...d});patch(e,['program'])},
- m?[{l:'Elimina',danger:true,fn:()=>{e.program=e.program.filter(x=>x!==m);patch(e,['program'])}}]:[])}
+ const gg=m&&m.date&&!ds.includes(m.date)?[m.date,...ds]:ds,v=sel[e.id],ti=ds.indexOf(iso(today())),g0=m?m.date:ds[v==='all'?0:v??Math.max(0,ti)]||ds[0];
+ const lungo=d=>{const x=pd(d);return `${cap(GG[x.getDay()])} ${x.getDate()} ${MESI[x.getMonth()]}`},ses=!!m&&isSess(m),pp=evPersone(e),sc=(m&&m.coordinators)||[],nomi=()=>pp.filter(p=>sel.co.includes(p.k)).map(p=>p.n);
+ sel.co=sc.filter(k=>pp.some(p=>p.k===k));
+ sheet(m?'Momento del programma':'Nuovo momento',inp('Titolo','title',m?m.title:'','text','placeholder="Es. Colazione, Culto, Escursione" autocomplete="off"')
+  +fld('Giorno',`<select name="date">${opts(Object.fromEntries(gg.map(d=>[d,lungo(d)])),g0)}</select>`)
+  +`<div class="two-f">${inp('Inizio','start',m?m.start:'','time')}${inp('Fine','end',m?m.end:'','time')}</div>`
+  +`<label class="ck"><input type="checkbox" name="night" ${m&&m.night?'checked':''}>Dopo mezzanotte: fa parte della sera di questo giorno</label>`
+  +`<div data-who="s" ${ses?'':'hidden'}>${inp('Oratore','speaker',m&&m.speaker||'','text','placeholder="Chi predica o guida la sessione" autocomplete="off"')}</div>`
+  +`<div data-who="c" class="co-w" ${ses?'hidden':''}><div class="f"><span>Coordinatori</span><details class="co-p"><summary><span class="co-s"></span><b class="co-n"></b>${ic('chev2',16,2.2)}</summary>${pp.length>6?'<input type="search" class="co-f" placeholder="Cerca un nome" aria-label="Cerca tra i coordinatori">':''}<div class="co-l">${pp.map(p=>`<label data-n="${esc(norm(p.n))}"><input type="checkbox" value="${esc(p.k)}" ${sel.co.includes(p.k)?'checked':''}><span>${esc(p.n)}</span></label>`).join('')||'<p class="m" style="margin:8px 0">Nessuno nello staff dell’evento.</p>'}</div></details></div>${inp('Altri coordinatori','altri',m&&m.coordinatorsOther||'','text','placeholder="Nomi non nello staff" autocomplete="off"')}</div>`
+  +inp('Luogo','place',m&&m.place||'','text','autocomplete="off"')+fld('Dettagli',`<textarea name="details" rows="3">${esc(m&&m.details||'')}</textarea>`),
+ f=>{const t=f.get('title').trim(),st=f.get('start'),en=f.get('end'),night=f.get('night')==='on';if(!t)return 'Scrivi il titolo.';if(st&&en&&en<=st&&!night)return 'L’ora di fine deve venire dopo l’inizio.';
+  const S1=isSess({title:t}),d={title:t,date:f.get('date'),start:st,end:en,night,place:f.get('place').trim(),details:f.get('details').trim(),speaker:S1?f.get('speaker').trim():'',coordinators:S1?[]:sel.co.slice(),coordinatorsOther:S1?'':f.get('altri').trim()};
+  if(m)Object.assign(m,d);else e.program.push({id:uid(),...d});const gi=ds.indexOf(d.date);if(sel[e.id]!=='all'&&gi>=0)sel[e.id]=gi;patch(e,['program'])},
+ m?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare questo momento?',`«${m.title}» sparisce dal programma.`,()=>{e.program=e.program.filter(x=>x!==m);const k=['program'];e.todo.forEach(x=>{if(x.momentId===m.id){x.momentId=null;if(!k[1])k.push('todo')}});patch(e,k)}),0)},{l:'To do',fn:()=>setTimeout(()=>todoSheet(e,null,m.id),0)}]:[]);
+ const g=document.getElementById('dlg'),q=x=>g.querySelector(x),agg=()=>{const n=nomi();q('.co-s').textContent=n.join(', ')||'Nessuno scelto';q('.co-n').textContent=n.length||''};agg();
+ q('[name=title]').addEventListener('input',ev=>{const x=isSess({title:ev.target.value});q('[data-who=s]').hidden=!x;q('[data-who=c]').hidden=x});
+ g.querySelectorAll('.co-l input').forEach(i=>i.onchange=()=>{sel.co=sel.co.filter(k=>k!==i.value);if(i.checked)sel.co.push(i.value);agg()});
+ const cf=q('.co-f');if(cf)cf.oninput=()=>g.querySelectorAll('.co-l label').forEach(l=>l.hidden=!l.dataset.n.includes(norm(cf.value)))}
 function ruoliSheet(e){
  const rows=e.roles.map(r=>{const inf=infoOf(e,r);return `<div class="rb">${inp('Nome del ruolo','n_'+r.id,r.name)}${fld('Descrizione',`<textarea name="d_${r.id}" rows="2">${esc(inf.d||'')}</textarea>`)}
   ${fld('Referente',`<select name="ref_${r.id}">${staffOpts(inf.ref||'')}</select>`)}<label class="ck"><input type="checkbox" name="del_${r.id}">Elimina questo ruolo</label></div>`}).join('');
@@ -1250,9 +1272,12 @@ function personaSheet(e,pid){const mine=e.sroles[pid]||[];
   +(e.roles.length?e.roles.map(r=>`<label class="ck"><input type="checkbox" name="r_${r.id}" ${mine.includes(r.id)?'checked':''}>${esc(r.name)}</label>`).join(''):'<p class="m">Nessun ruolo: crealo con “Gestisci ruoli”.</p>'),
  f=>{const l=e.roles.filter(r=>f.get('r_'+r.id)==='on').map(r=>r.id);if(l.length)e.sroles[pid]=l;else delete e.sroles[pid];
   if(f.get('pres')==='on')delete e.excluded[pid];else e.excluded[pid]=true;patch(e,['sroles','excluded'])})}
-function todoSheet(e,t){sheet('Modifica',inp('Cosa','text',t.text)+`<div class="two-f">${fld('Tipo',`<select name="kind">${opts({'':'—',...TODO_KINDS},t.kind||'')}</select>`)}${inp('Quantità','qty',t.qty||'','text','inputmode="numeric"')}</div>`,
- f=>{const x=f.get('text').trim();if(!x)return 'Scrivi cosa c’è da fare.';Object.assign(t,{text:x,kind:f.get('kind'),qty:f.get('qty').trim()});patch(e,['todo'])},
- [{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',`«${t.text}» verrà tolto dalla lista. Non si può annullare.`,()=>{e.todo=e.todo.filter(y=>y!==t);patch(e,['todo'])}),0)}])}
+const momTxt=m=>m.date?`${dayLbl(m.date)} · ${m.title}`:m.title;
+function todoSheet(e,t,mid){const M=t?t.momentId:mid,mo=M&&e.program.find(x=>x.id===M),ord=progOf(e).map(p=>p.m);if(mo&&!ord.includes(mo))ord.unshift(mo);
+ sheet(t?'Modifica':mo?`To do per «${mo.title}»`:'Aggiungi al To do',inp('Cosa','text',t?t.text:'','text','maxlength="120" autocomplete="off" placeholder="Es. Bicchieri, chitarra, cartelloni"')+`<div class="two-f">${fld('Tipo',`<select name="kind">${opts(t&&!t.kind?{'':'—',...TODO_KINDS}:TODO_KINDS,t?t.kind||'':'compra')}</select>`)}${inp('Quantità','qty',t&&t.qty||'','text','inputmode="numeric"')}</div>`
+  +(ord.length?fld('Momento del programma',`<select name="mom"><option value="">Nessuno</option>${ord.map(m=>`<option value="${esc(m.id)}" ${m===mo?'selected':''}>${esc(`${dayLbl(m.date)} ${m.start||''} · ${m.title}`)}</option>`).join('')}</select>`):''),
+ f=>{const x=f.get('text').trim();if(!x)return 'Scrivi cosa c’è da fare.';const d={text:x,kind:f.get('kind'),qty:f.get('qty').trim(),momentId:f.get('mom')||null};if(t)Object.assign(t,d);else{e.todo.push({id:uid(),done:false,areaId:null,...d});avviso('Aggiunto al To do')}patch(e,['todo'])},
+ t?[{l:'Elimina',danger:true,fn:()=>setTimeout(()=>conferma('Eliminare?',`«${t.text}» verrà tolto dalla lista. Non si può annullare.`,()=>{e.todo=e.todo.filter(y=>y!==t);patch(e,['todo'])}),0)}]:[])}
 
 /* ===== Viste ===== */
 /* Barra in basso: solo icone; la voce attiva si allarga e mostra anche il nome */
@@ -1387,9 +1412,10 @@ function programma(e){const ds=evDays(e),n=ds.length,adm=ADM(),all=progOf(e);
  const ti=ds.indexOf(iso(today())),v=sel[e.id]??(ti>=0?ti:0),tutti=v==='all',sd=tutti?0:Math.min(+v||0,Math.max(0,n-1));
  const dn=(d,o)=>cap(pd(d).toLocaleDateString('it-IT',o));
  const sess=p=>/^sessione\b/i.test(p.m.title.trim()),meal=p=>/\b(colazione|pranzo|cena)\b/i.test(p.m.title);
- const sub=p=>sess(p)?(p.m.speaker?`Oratore: ${esc(p.m.speaker)}`:'Oratore da definire'):p.m.details?esc(String(p.m.details).split('\n')[0]):'';
- const riga=p=>{const k=sub(p),inner=`<span class="g-mom-time"><b>${hh(p.a)}</b><span>${p.m.night?'notte':p.m.end?hh(p.b):''}</span></span><i class="g-mom-bar"></i><span class="g-mom-t"><b>${esc(p.m.title)}</b>${k?`<span class="g-k">${k}</span>`:''}</span>`;
-  return `<div class="g-mom${sess(p)?' is-s':meal(p)?' is-m':''}">${adm?`<button class="g-mom-main" data-act="mom" data-id="${esc(p.m.id)}" aria-label="Modifica ${esc(p.m.title)}">${inner}</button>`:`<div class="g-mom-main">${inner}</div>`}</div>`};
+ const sub=p=>sess(p)?(p.m.speaker?`Oratore: ${esc(p.m.speaker)}`:'Oratore da definire'):coordTxt(e,p.m)?esc(coordTxt(e,p.m)):p.m.details?esc(String(p.m.details).split('\n')[0]):'';
+ const riga=p=>{const k=sub(p),inner=`<span class="g-mom-time"><b>${p.m.start?hh(p.a):'—'}</b><span>${p.m.night?'notte':p.m.end?hh(p.b):''}</span></span><i class="g-mom-bar"></i><span class="g-mom-t"><b>${esc(p.m.title)}</b>${k?`<span class="g-k">${k}</span>`:''}</span>`;
+  return `<div class="g-mom${sess(p)?' is-s':meal(p)?' is-m':''}">${adm?`<button class="g-mom-main" data-act="mom" data-id="${esc(p.m.id)}" aria-label="Modifica ${esc(p.m.title)}">${inner}</button>`:`<div class="g-mom-main">${inner}</div>`}${adm?`<button class="g-mom-cart" data-act="momTodo" data-id="${esc(p.m.id)}" aria-label="Aggiungi al To do per ${esc(p.m.title)}">${ic('carrello',18,2)}</button>`:''}</div>`};
+ const fuori=n?(e.program||[]).filter(m=>m.title&&!ds.includes(m.date)):[];
  const lista=(l,vuoto)=>`<div class="g-moms">${l.map(riga).join('')||`<div class="g-empty">${vuoto}</div>`}</div>`;
  let body;
  if(!n)body=`<div class="g-moms"><div class="g-empty">Date dell’evento da definire.</div></div>`;
@@ -1398,84 +1424,15 @@ function programma(e){const ds=evDays(e),n=ds.length,adm=ADM(),all=progOf(e);
  return `<div class="app"><div class="prs-b">${back('evento-'+e.id,e.name)}${all.length?`<button class="g-add prs-i" data-act="progStampa">${ic('stampa',17,1.8)}Stampa</button>`:''}</div><div class="top"><h1>Programma</h1>${adm?`<button class="g-add" data-act="addMom">Aggiungi</button>`:'<span class="ro">Sola lettura</span>'}</div>
  ${n?`<div class="g-tabs" role="group" aria-label="Giorno del programma">${ds.map((d,i)=>{const on=!tutti&&i===sd;return `<button class="${on?'on':''}" aria-pressed="${on}" data-act="day" data-id="${i}">${dn(d,{weekday:'short',day:'numeric'})}</button>`}).join('')}${n>1?`<button class="${tutti?'on':''}" aria-pressed="${tutti}" data-act="day" data-id="all">Tutti</button>`:''}</div>`:''}
  <div class="g-prog">${body}</div>
+ ${adm&&fuori.length?`<div class="card"><p style="margin:0;font-weight:600">${fuori.length} ${fuori.length===1?'momento è':'momenti sono'} fuori dalle date dell’evento: ${fuori.length===1?'aprilo per spostarlo':'aprili per spostarli'}.</p>${fuori.map(m=>`<button class="rowb" data-act="mom" data-id="${esc(m.id)}"><span class="x">${esc(m.title)}<small>${esc(m.date?dayLbl(m.date)+' '+MESI[pd(m.date).getMonth()]:'Senza giorno')}</small></span></button>`).join('')}</div>`:''}
  </div>${nav('e')}`}
 
-/* ===== Stampa del programma: tutto l'evento in un A4 orizzontale =====
-   Una colonna per giorno. Si sceglie il testo più grande che ci sta, poi le righe si allungano fino a riempire il foglio.
-   Il foglio è disegnato a 300 punti per pollice e messo in un PDF, così la stampa è uguale da telefono e computer. */
-const FG={W:3508,H:2480,M:112};
-let logoImg;
-const caricaLogo=()=>logoImg||(logoImg=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=LOGO}));
-const progExtra=m=>[/^sessione\b/i.test(m.title.trim())&&m.speaker?m.speaker:'',m.place,String(m.details||'').split('\n').map(x=>x.trim()).filter(Boolean).join('\u00a0· ')].filter(Boolean);
-async function foglioProgramma(e,extra){
- const F="'Inter Tight','Inter','Helvetica Neue',Arial,sans-serif",{W,H,M}=FG;
- try{await Promise.all([500,600,700,800].map(w=>document.fonts.load(`${w} 40px 'Inter Tight'`)))}catch(x){}
- const logo=await caricaLogo(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
- c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='alphabetic';
- const font=(w,px)=>{c.font=`${w} ${px}px ${F}`};
- const spezza=(t,w)=>{const out=[];let r='';String(t).split(/[ \n\t]+/).filter(Boolean).forEach(p=>{
-   while(c.measureText(p).width>w){let k=p.length;while(k>1&&c.measureText(p.slice(0,k)).width>w)k--;if(r){out.push(r);r=''}out.push(p.slice(0,k));p=p.slice(k)}
-   const n=r?r+' '+p:p;if(p&&c.measureText(n).width>w){out.push(r);r=p}else if(p)r=n});if(r)out.push(r);return out};
- /* intestazione */
- const HD=190;let dx=W-M;if(logo){const lh=118,lw=lh*logo.naturalWidth/logo.naturalHeight;c.drawImage(logo,W-M-lw,M,lw,lh);dx=W-M-lw-60}
- const anno=pd(e.end||e.start).getFullYear(),q=range(e)+' '+anno;c.fillStyle='#0A0A0A';c.textAlign='right';font(700,50);const mw=Math.max(c.measureText(q).width,0);c.fillText(q,dx,M+(e.place?50:76));
- let lw2=mw;if(e.place){font(500,44);c.fillStyle='#55555A';c.fillText(e.place,dx,M+108);lw2=Math.max(mw,c.measureText(e.place).width)}
- c.textAlign='left';c.fillStyle='#0A0A0A';let tp=150;const tit=e.name;do{font(800,tp);tp-=4}while(c.measureText(tit).width>dx-lw2-80-M&&tp>50);c.fillText(tit,M-6,M+112);
- /* giorni con almeno un momento; se è uno solo lo divido in più colonne */
- const all=progOf(e),gg=evDays(e).map((d,i)=>({d,l:all.filter(x=>x.g===i)})).filter(x=>x.l.length);
- const dividi=(g,k)=>{const n=Math.ceil(g.l.length/k);return Array.from({length:k},(_,i)=>({d:g.d,l:g.l.slice(i*n,(i+1)*n),seg:i>0})).filter(x=>x.l.length)};
- const casi=gg.length===1?[1,2,3].map(k=>[dividi(gg[0],k),1]):[1,2,3,4].filter(r=>r<=gg.length).map(r=>[gg,r]);
- const Y0=M+HD,GX=64,GY=50;
- const misura=(x,s,cw)=>{const pad=20*s,TT=47*s,ST=33*s,OR=43*s;font(700,OR);const tw=c.measureText('00:00').width+40*s,w=cw-tw-pad*1.6;
-  const r=x.l.map(p=>{const m=p.m,ses=/^sessione\b/i.test(m.title.trim());font(ses?800:700,TT);const t=spezza(m.title,w);font(500,ST);const u=extra?progExtra(m).flatMap(z=>spezza(z,w)):[];
-   const fine=m.night?'notte':m.end?hh(p.b):'';return {p,ses,t,u,fine,h:Math.max(t.length*TT*1.14+(u.length?6*s+u.length*ST*1.24:0),OR*1.1+(fine?ST*1.2:0))+pad}});
-  return {x,r,tw,pad,TT,ST,OR,hd:92*Math.min(s,1.25),h:r.reduce((a,b)=>a+b.h,0)}};
- let best;casi.forEach(([l,righe])=>{const col=Math.ceil(l.length/righe),cw=(W-2*M-GX*(col-1))/col,bh=(H-M-Y0-GY*(righe-1))/righe;
-  for(let s=1.9;s>=.3;s-=.02){const ms=l.map(x=>misura(x,s,cw));if(ms.every(m=>m.h+m.hd<=bh)||s<.32){if(!best||s>best.s+.01)best={s,ms,col,cw,bh};break}}});
- const {s,ms,col,cw,bh}=best;
- ms.forEach((m,i)=>{const X=M+(i%col)*(cw+GX);let y=Y0+Math.floor(i/col)*(bh+GY);const D=pd(m.x.d);
-  c.fillStyle='#0A0A0A';if(!m.x.seg){const G=cap(GG[D.getDay()]),n=D.getDate(),Me=MESI[D.getMonth()],mm=gg.length===1||e.start.slice(0,7)!==(e.end||e.start).slice(0,7);let k=58*Math.min(s,1.25);font(800,k);
-   const f=mm?[`${G} ${n} ${Me}`,`${G} ${n} ${Me.slice(0,3)}`,`${G.slice(0,3)} ${n} ${Me.slice(0,3)}`]:[`${G} ${n}`,`${G.slice(0,3)} ${n}`],t=f.find(z=>c.measureText(z).width<=cw)||f[f.length-1];
-   while(c.measureText(t).width>cw&&k>20)font(800,--k);c.fillText(t,X,y+m.hd*.58)}
-  y+=m.hd;c.fillRect(X,y-7,cw,7);
-  const peso=r=>r.ses?1.35:1,tot=m.r.reduce((a,r)=>a+peso(r),0),av=Math.max(0,bh-m.hd-m.h);
-  m.r.forEach((r,j)=>{const h=r.h+av*peso(r)/tot;
-   if(r.ses){c.fillStyle='#EFEFF1';c.fillRect(X,y,cw,h)}
-   if(j){c.fillStyle='#C9C9CE';c.fillRect(X,y-1,cw,3)}
-   const tx=X+m.pad*.8,ty=X+m.pad*.8+m.tw,hT=r.t.length*m.TT*1.14+(r.u.length?6*s+r.u.length*m.ST*1.24:0),hO=m.OR*1.1+(r.fine?m.ST*1.2:0),bl=Math.max(hT,hO);
-   let a=y+(h-bl)/2+(bl-hO)/2*(r.t.length+r.u.length>2?0:1);c.fillStyle='#0A0A0A';font(700,m.OR);c.fillText(hh(r.p.a),tx,a+m.OR*.86);
-   if(r.fine){font(500,m.ST);c.fillStyle='#55555A';c.fillText(r.fine,tx,a+m.OR*1.1+m.ST*.9)}
-   let b=y+(h-bl)/2+(bl-hT)/2;c.fillStyle='#0A0A0A';font(r.ses?800:700,m.TT);r.t.forEach(t=>{c.fillText(t,ty,b+m.TT*.9);b+=m.TT*1.14});
-   if(r.u.length){b+=6*s;font(500,m.ST);c.fillStyle='#3A3A3F';r.u.forEach(t=>{c.fillText(t,ty,b+m.ST*.92);b+=m.ST*1.24})}
-   y+=h})});
- cv._s=s;return cv}
-/* PDF di una pagina A4 orizzontale con il foglio dentro */
-async function foglioPdf(cv){const jpg=new Uint8Array(await (await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.93))).arrayBuffer());
- const T=new TextEncoder(),parti=[],off=[];let n=0;const add=x=>{const b=typeof x==='string'?T.encode(x):x;parti.push(b);n+=b.length},obj=(i,x)=>{off[i]=n;add(`${i} 0 obj\n${x}\nendobj\n`)};
- add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
- obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</F 4 0 R>>>>/Contents 5 0 R>>');
- off[4]=n;add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
- const k='q 841.89 0 0 595.28 0 0 cm /F Do Q';obj(5,`<</Length ${k.length}>>\nstream\n${k}\nendstream`);
- const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
- return new Blob(parti,{type:'application/pdf'})}
-const paginaStampa=u=>`<!doctype html><meta charset="utf-8"><title>Programma</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0}img{display:block;width:297mm;height:209.5mm}</style><img src="${u}" alt="">`;
-function stampaSheet(e){let file,url,giro=0;const tocco=matchMedia('(pointer:coarse)').matches,nomeF=`Programma ${e.name}`.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';
- const cond=()=>{try{return tocco&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})}catch(x){return false}},sh=cond();
- const scarica=()=>{if(!file)return;const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=nomeF;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
- const haX=progOf(e).some(p=>progExtra(p.m).length);
- sheet('Stampa il programma',`<div class="prs-p" aria-busy="true"><img alt="Anteprima del foglio con il programma di ${esc(e.name)}" hidden></div>
-  ${haX?'<label class="chk"><input type="checkbox" name="x" checked> Oratori, luoghi e dettagli</label>':''}
-  <p class="m" style="margin:0;font-size:13px">Un foglio A4 orizzontale.${sh?' Nella finestra che si apre scegli «Stampa».':''}</p>`,
-  async()=>{if(!file)return 'Un attimo, sto preparando il foglio.';
-   if(sh){try{await navigator.share({files:[file]})}catch(x){if(x&&x.name==='AbortError')return '';scarica()}return}
-   if(tocco){scarica();return}
-   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.srcdoc=paginaStampa(url);
-   f.onload=()=>{const i=f.contentDocument.images[0],via=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),6e4)};i.complete?via():i.onload=via};document.body.appendChild(f)},
-  tocco?[]:[{l:'Scarica PDF',fn:scarica}],sh?'Stampa o condividi':tocco?'Scarica PDF':'Stampa');
- const d=document.getElementById('dlg'),im=d.querySelector('.prs-p img'),ck=d.querySelector('[name=x]'),er=d.querySelector('#sherr');
- const fai=async()=>{const g=++giro;file=null;try{const cv=await foglioProgramma(e,ck?ck.checked:true),b=await foglioPdf(cv);const j=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(g!==giro)return;
-   file=new File([b],nomeF,{type:'application/pdf'});url=URL.createObjectURL(j);im.src=url;im.hidden=false;d.querySelector('.prs-p').removeAttribute('aria-busy');er.textContent=''}catch(x){er.textContent='Non riesco a preparare il foglio. Riprova.'}};
- if(ck)ck.onchange=fai;fai()}
+/* Stampa del programma: il foglio lo disegna stampa.js (uguale in App Gian) */
+const progExtra=(e,m)=>[isSess(m)?m.speaker:coordTxt(e,m),m.place,String(m.details||'').split('\n').map(x=>x.trim()).filter(Boolean).join('\u00a0· ')].filter(Boolean);
+const progDati=e=>{const all=progOf(e);return {name:e.name,start:e.start,end:e.end||e.start,place:e.place,days:evDays(e).map((d,i)=>({d,rows:all.filter(p=>p.g===i).map(({m,a,b})=>({start:m.start?hh(a):'',end:m.end?hh(b):'',night:!!m.night,title:m.title,extra:progExtra(e,m)}))}))}};
+function stampaSheet(e){const K=window.StampaProg,d=progDati(e);let c;
+ sheet('Stampa il programma',K.corpo(d),()=>c.stampa(),K.conScarica()?[{l:'Scarica PDF',fn:()=>c.scarica()}]:[],K.tasto());
+ const g=document.getElementById('dlg');c=K.scheda(g,d,t=>{g.querySelector('#sherr').textContent=t})}
 
 function ruoliBlock(e,edit,only){const ps=pairs(e);
  return (only||e.roles).map(r=>{const ref=refOf(e,r),inf=infoOf(e,r);const l=ps.filter(x=>x[1].id===r.id).map(x=>x[0]);l.sort((a,b)=>(b===ref)-(a===ref));
@@ -1742,7 +1699,7 @@ function genRoleSheet(rid){const r=GR().find(x=>x.id===rid);
  r?[{l:'Elimina ruolo',danger:true,fn:()=>{S.genRoles=GR().filter(x=>x!==r);S.staff.forEach(p=>{p.services=(p.services||[]).filter(x=>x.roleId!==r.id)});genSave(['staffRoles','services'])}}]:[])}
 function todo(e){const l=e.todo,done=l.filter(x=>x.done).length,ed=e.edit,adm=ADM(),dm=ed&&sel.del===e.id,sc=sel.delSel||[];
  const row=x=>dm?`<div class="todo ${sc.includes(x.id)?'pick':''}"><label><input type="checkbox" class="selx" data-s="${esc(x.id)}" ${sc.includes(x.id)?'checked':''}><span class="tx">${esc(x.text)}${x.qty?` <span class="m">×${esc(x.qty)}</span>`:''}</span></label></div>`
-  :`<div class="todo ${x.done?'done':''}"><label><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} ${ed?'':'disabled'}><span class="tx">${esc(x.text)}${x.qty?` <span class="m">×${esc(x.qty)}</span>`:''}</span></label>${TODO_KINDS[x.kind]?`<span class="tag">${TODO_KINDS[x.kind]}</span>`:''}${adm?`<button class="del" data-act="edTodo" data-id="${esc(x.id)}" aria-label="Modifica ${esc(x.text)}">${ic('pen',16)}</button>`:''}</div>`;
+  :`<div class="todo ${x.done?'done':''}"><label><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} ${ed?'':'disabled'}><span class="tx">${esc(x.text)}${x.qty?` <span class="m">×${esc(x.qty)}</span>`:''}${(m=>m?`<small class="m td-m">${esc(momTxt(m))}</small>`:'')(x.momentId&&e.program.find(m=>m.id===x.momentId))}</span></label>${TODO_KINDS[x.kind]?`<span class="tag">${TODO_KINDS[x.kind]}</span>`:''}${adm?`<button class="del" data-act="edTodo" data-id="${esc(x.id)}" aria-label="Modifica ${esc(x.text)}">${ic('pen',16)}</button>`:''}</div>`;
  return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>To do</h1>${!ed?'<span class="ro">Sola lettura</span>':l.length?(dm?`<button class="btn2" data-act="delOff">Annulla</button>`:`<button class="btn2" data-act="delOn">${ic('trash',17,1.8)}Elimina</button>`):''}</div>
  ${dm?`<div class="card delbar"><span>${sc.length?`${sc.length} ${sc.length===1?'selezionata':'selezionate'}`:'Seleziona cosa eliminare'}</span><button class="btn2 r" data-act="delGo" ${sc.length?'':'disabled'}>${ic('trash',17,2)}Elimina</button></div>`
  :`<div class="card todo-c"><div class="big">${done}<small>di ${l.length} fatti</small></div><div class="bar"><span style="width:${l.length?done/l.length*100:0}%"></span></div></div>`}
@@ -2684,6 +2641,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='edEv'&&e)dettagliSheet(e);
  if(act==='addMom'&&e)momentoSheet(e);
  if(act==='progStampa'&&e)stampaSheet(e);
+ if(act==='momTodo'&&e)todoSheet(e,null,id);
  if(act==='mom'&&e){const m=e.program.find(x=>x.id===id);if(m)momentoSheet(e,m)}
  if(act==='roles'){const ev2=e||S.events.find(x=>x.id===id);if(ev2)ruoliSheet(ev2)}
  if(act==='per'){const ev2=e||S.events.find(x=>x.id===sel.ruoli);if(ev2)personaSheet(ev2,id)}
