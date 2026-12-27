@@ -701,6 +701,8 @@ html.night body[data-g] .res-sum{background:#F4F4F5!important;color:#0A0A0A!impo
 .g-tabs{display:flex;flex-wrap:wrap;gap:6px 20px;margin:2px 0 4px}
 .g-tabs button{padding:0 0 6px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-size:12px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:#8A8A90;cursor:pointer}
 .g-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.prs-b{display:flex;align-items:center;justify-content:space-between;gap:12px}.prs-b>:first-child{min-width:0}.prs-i.g-add{flex:none;height:44px;display:inline-flex;align-items:center;gap:8px}
+.prs-p{border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:297/210;box-shadow:0 0 0 1px var(--line)}html.night .prs-p{filter:none}.prs-p img{display:block;width:100%;height:100%}
 .g-add{height:36px;padding:0 16px;border:0;border-radius:12px;background:rgba(0,0,0,.06);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 html.night .g-add{background:rgba(255,255,255,.1)}
 .g-prog{display:flex;flex-direction:column;gap:12px}.g-dl{margin:0}
@@ -883,6 +885,7 @@ next:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 tbd:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
 chev2:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.4h4l.5-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',mega:'<path d="M4 10v4l11 5V5z"/><path d="M15 9a3 3 0 0 1 0 6M7 15.2 8.5 20h3l-1.3-4"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sup:'<circle cx="12" cy="6" r="3"/><path d="M12 9v4M6 17v-2h12v2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',check2:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',wand:'<path d="M4 20L15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2"/><path d="M13 7l4 4"/>',imp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'};
 const ic=(n,s=22,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+IC.stampa='<path d="M7 9V3h10v6"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>';
 IC.fissa='<path d="M9 3h6l-1 6 3.5 3.5v1.5h-11v-1.5L10 9z"/><path d="M12 14v7"/>';
 const arr=''; /* 2.13: niente più freccette in alto a destra nelle card */
 const TODO_KINDS={compra:'Da comprare',porta:'Da portare'};
@@ -1392,10 +1395,87 @@ function programma(e){const ds=evDays(e),n=ds.length,adm=ADM(),all=progOf(e);
  if(!n)body=`<div class="g-moms"><div class="g-empty">Date dell’evento da definire.</div></div>`;
  else if(tutti)body=ds.map((d,i)=>{const l=all.filter(p=>p.g===i);return `<div class="g-day"><button class="g-day-h" data-act="day" data-id="${i}"><b>${dn(d,{weekday:'long'})}</b><span class="g-k">${esc(pd(d).toLocaleDateString('it-IT',{day:'numeric',month:'long'}))} · ${l.length} ${l.length===1?'momento':'momenti'}</span></button>${lista(l,'Niente')}</div>`}).join('');
  else body=`<p class="g-k g-dl">${dn(ds[sd],{weekday:'long',day:'numeric',month:'long'})}</p>${lista(all.filter(p=>p.g===sd),'Nessun momento in questo giorno')}`;
- return `<div class="app">${back('evento-'+e.id,e.name)}<div class="top"><h1>Programma</h1>${adm?`<button class="g-add" data-act="addMom">Aggiungi</button>`:'<span class="ro">Sola lettura</span>'}</div>
+ return `<div class="app"><div class="prs-b">${back('evento-'+e.id,e.name)}${all.length?`<button class="g-add prs-i" data-act="progStampa">${ic('stampa',17,1.8)}Stampa</button>`:''}</div><div class="top"><h1>Programma</h1>${adm?`<button class="g-add" data-act="addMom">Aggiungi</button>`:'<span class="ro">Sola lettura</span>'}</div>
  ${n?`<div class="g-tabs" role="group" aria-label="Giorno del programma">${ds.map((d,i)=>{const on=!tutti&&i===sd;return `<button class="${on?'on':''}" aria-pressed="${on}" data-act="day" data-id="${i}">${dn(d,{weekday:'short',day:'numeric'})}</button>`}).join('')}${n>1?`<button class="${tutti?'on':''}" aria-pressed="${tutti}" data-act="day" data-id="all">Tutti</button>`:''}</div>`:''}
  <div class="g-prog">${body}</div>
  </div>${nav('e')}`}
+
+/* ===== Stampa del programma: tutto l'evento in un A4 orizzontale =====
+   Una colonna per giorno. Si sceglie il testo più grande che ci sta, poi le righe si allungano fino a riempire il foglio.
+   Il foglio è disegnato a 300 punti per pollice e messo in un PDF, così la stampa è uguale da telefono e computer. */
+const FG={W:3508,H:2480,M:112};
+let logoImg;
+const caricaLogo=()=>logoImg||(logoImg=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=LOGO}));
+const progExtra=m=>[/^sessione\b/i.test(m.title.trim())&&m.speaker?m.speaker:'',m.place,String(m.details||'').split('\n').map(x=>x.trim()).filter(Boolean).join('\u00a0· ')].filter(Boolean);
+async function foglioProgramma(e,extra){
+ const F="'Inter Tight','Inter','Helvetica Neue',Arial,sans-serif",{W,H,M}=FG;
+ try{await Promise.all([500,600,700,800].map(w=>document.fonts.load(`${w} 40px 'Inter Tight'`)))}catch(x){}
+ const logo=await caricaLogo(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='alphabetic';
+ const font=(w,px)=>{c.font=`${w} ${px}px ${F}`};
+ const spezza=(t,w)=>{const out=[];let r='';String(t).split(/[ \n\t]+/).filter(Boolean).forEach(p=>{
+   while(c.measureText(p).width>w){let k=p.length;while(k>1&&c.measureText(p.slice(0,k)).width>w)k--;if(r){out.push(r);r=''}out.push(p.slice(0,k));p=p.slice(k)}
+   const n=r?r+' '+p:p;if(p&&c.measureText(n).width>w){out.push(r);r=p}else if(p)r=n});if(r)out.push(r);return out};
+ /* intestazione */
+ const HD=190;let dx=W-M;if(logo){const lh=118,lw=lh*logo.naturalWidth/logo.naturalHeight;c.drawImage(logo,W-M-lw,M,lw,lh);dx=W-M-lw-60}
+ const anno=pd(e.end||e.start).getFullYear(),q=range(e)+' '+anno;c.fillStyle='#0A0A0A';c.textAlign='right';font(700,50);const mw=Math.max(c.measureText(q).width,0);c.fillText(q,dx,M+(e.place?50:76));
+ let lw2=mw;if(e.place){font(500,44);c.fillStyle='#55555A';c.fillText(e.place,dx,M+108);lw2=Math.max(mw,c.measureText(e.place).width)}
+ c.textAlign='left';c.fillStyle='#0A0A0A';let tp=150;const tit=e.name;do{font(800,tp);tp-=4}while(c.measureText(tit).width>dx-lw2-80-M&&tp>50);c.fillText(tit,M-6,M+112);
+ /* giorni con almeno un momento; se è uno solo lo divido in più colonne */
+ const all=progOf(e),gg=evDays(e).map((d,i)=>({d,l:all.filter(x=>x.g===i)})).filter(x=>x.l.length);
+ const dividi=(g,k)=>{const n=Math.ceil(g.l.length/k);return Array.from({length:k},(_,i)=>({d:g.d,l:g.l.slice(i*n,(i+1)*n),seg:i>0})).filter(x=>x.l.length)};
+ const casi=gg.length===1?[1,2,3].map(k=>[dividi(gg[0],k),1]):[1,2,3,4].filter(r=>r<=gg.length).map(r=>[gg,r]);
+ const Y0=M+HD,GX=64,GY=50;
+ const misura=(x,s,cw)=>{const pad=20*s,TT=47*s,ST=33*s,OR=43*s;font(700,OR);const tw=c.measureText('00:00').width+40*s,w=cw-tw-pad*1.6;
+  const r=x.l.map(p=>{const m=p.m,ses=/^sessione\b/i.test(m.title.trim());font(ses?800:700,TT);const t=spezza(m.title,w);font(500,ST);const u=extra?progExtra(m).flatMap(z=>spezza(z,w)):[];
+   const fine=m.night?'notte':m.end?hh(p.b):'';return {p,ses,t,u,fine,h:Math.max(t.length*TT*1.14+(u.length?6*s+u.length*ST*1.24:0),OR*1.1+(fine?ST*1.2:0))+pad}});
+  return {x,r,tw,pad,TT,ST,OR,hd:92*Math.min(s,1.25),h:r.reduce((a,b)=>a+b.h,0)}};
+ let best;casi.forEach(([l,righe])=>{const col=Math.ceil(l.length/righe),cw=(W-2*M-GX*(col-1))/col,bh=(H-M-Y0-GY*(righe-1))/righe;
+  for(let s=1.9;s>=.3;s-=.02){const ms=l.map(x=>misura(x,s,cw));if(ms.every(m=>m.h+m.hd<=bh)||s<.32){if(!best||s>best.s+.01)best={s,ms,col,cw,bh};break}}});
+ const {s,ms,col,cw,bh}=best;
+ ms.forEach((m,i)=>{const X=M+(i%col)*(cw+GX);let y=Y0+Math.floor(i/col)*(bh+GY);const D=pd(m.x.d);
+  c.fillStyle='#0A0A0A';if(!m.x.seg){const G=cap(GG[D.getDay()]),n=D.getDate(),Me=MESI[D.getMonth()],mm=gg.length===1||e.start.slice(0,7)!==(e.end||e.start).slice(0,7);let k=58*Math.min(s,1.25);font(800,k);
+   const f=mm?[`${G} ${n} ${Me}`,`${G} ${n} ${Me.slice(0,3)}`,`${G.slice(0,3)} ${n} ${Me.slice(0,3)}`]:[`${G} ${n}`,`${G.slice(0,3)} ${n}`],t=f.find(z=>c.measureText(z).width<=cw)||f[f.length-1];
+   while(c.measureText(t).width>cw&&k>20)font(800,--k);c.fillText(t,X,y+m.hd*.58)}
+  y+=m.hd;c.fillRect(X,y-7,cw,7);
+  const peso=r=>r.ses?1.35:1,tot=m.r.reduce((a,r)=>a+peso(r),0),av=Math.max(0,bh-m.hd-m.h);
+  m.r.forEach((r,j)=>{const h=r.h+av*peso(r)/tot;
+   if(r.ses){c.fillStyle='#EFEFF1';c.fillRect(X,y,cw,h)}
+   if(j){c.fillStyle='#C9C9CE';c.fillRect(X,y-1,cw,3)}
+   const tx=X+m.pad*.8,ty=X+m.pad*.8+m.tw,hT=r.t.length*m.TT*1.14+(r.u.length?6*s+r.u.length*m.ST*1.24:0),hO=m.OR*1.1+(r.fine?m.ST*1.2:0),bl=Math.max(hT,hO);
+   let a=y+(h-bl)/2+(bl-hO)/2*(r.t.length+r.u.length>2?0:1);c.fillStyle='#0A0A0A';font(700,m.OR);c.fillText(hh(r.p.a),tx,a+m.OR*.86);
+   if(r.fine){font(500,m.ST);c.fillStyle='#55555A';c.fillText(r.fine,tx,a+m.OR*1.1+m.ST*.9)}
+   let b=y+(h-bl)/2+(bl-hT)/2;c.fillStyle='#0A0A0A';font(r.ses?800:700,m.TT);r.t.forEach(t=>{c.fillText(t,ty,b+m.TT*.9);b+=m.TT*1.14});
+   if(r.u.length){b+=6*s;font(500,m.ST);c.fillStyle='#3A3A3F';r.u.forEach(t=>{c.fillText(t,ty,b+m.ST*.92);b+=m.ST*1.24})}
+   y+=h})});
+ cv._s=s;return cv}
+/* PDF di una pagina A4 orizzontale con il foglio dentro */
+async function foglioPdf(cv){const jpg=new Uint8Array(await (await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.93))).arrayBuffer());
+ const T=new TextEncoder(),parti=[],off=[];let n=0;const add=x=>{const b=typeof x==='string'?T.encode(x):x;parti.push(b);n+=b.length},obj=(i,x)=>{off[i]=n;add(`${i} 0 obj\n${x}\nendobj\n`)};
+ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</F 4 0 R>>>>/Contents 5 0 R>>');
+ off[4]=n;add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
+ const k='q 841.89 0 0 595.28 0 0 cm /F Do Q';obj(5,`<</Length ${k.length}>>\nstream\n${k}\nendstream`);
+ const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+ return new Blob(parti,{type:'application/pdf'})}
+const paginaStampa=u=>`<!doctype html><meta charset="utf-8"><title>Programma</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0}img{display:block;width:297mm;height:209.5mm}</style><img src="${u}" alt="">`;
+function stampaSheet(e){let file,url,giro=0;const tocco=matchMedia('(pointer:coarse)').matches,nomeF=`Programma ${e.name}`.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';
+ const cond=()=>{try{return tocco&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})}catch(x){return false}},sh=cond();
+ const scarica=()=>{if(!file)return;const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=nomeF;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+ const haX=progOf(e).some(p=>progExtra(p.m).length);
+ sheet('Stampa il programma',`<div class="prs-p" aria-busy="true"><img alt="Anteprima del foglio con il programma di ${esc(e.name)}" hidden></div>
+  ${haX?'<label class="chk"><input type="checkbox" name="x" checked> Oratori, luoghi e dettagli</label>':''}
+  <p class="m" style="margin:0;font-size:13px">Un foglio A4 orizzontale.${sh?' Nella finestra che si apre scegli «Stampa».':''}</p>`,
+  async()=>{if(!file)return 'Un attimo, sto preparando il foglio.';
+   if(sh){try{await navigator.share({files:[file]})}catch(x){if(x&&x.name==='AbortError')return '';scarica()}return}
+   if(tocco){scarica();return}
+   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.srcdoc=paginaStampa(url);
+   f.onload=()=>{const i=f.contentDocument.images[0],via=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),6e4)};i.complete?via():i.onload=via};document.body.appendChild(f)},
+  tocco?[]:[{l:'Scarica PDF',fn:scarica}],sh?'Stampa o condividi':tocco?'Scarica PDF':'Stampa');
+ const d=document.getElementById('dlg'),im=d.querySelector('.prs-p img'),ck=d.querySelector('[name=x]'),er=d.querySelector('#sherr');
+ const fai=async()=>{const g=++giro;file=null;try{const cv=await foglioProgramma(e,ck?ck.checked:true),b=await foglioPdf(cv);const j=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(g!==giro)return;
+   file=new File([b],nomeF,{type:'application/pdf'});url=URL.createObjectURL(j);im.src=url;im.hidden=false;d.querySelector('.prs-p').removeAttribute('aria-busy');er.textContent=''}catch(x){er.textContent='Non riesco a preparare il foglio. Riprova.'}};
+ if(ck)ck.onchange=fai;fai()}
 
 function ruoliBlock(e,edit,only){const ps=pairs(e);
  return (only||e.roles).map(r=>{const ref=refOf(e,r),inf=infoOf(e,r);const l=ps.filter(x=>x[1].id===r.id).map(x=>x[0]);l.sort((a,b)=>(b===ref)-(a===ref));
@@ -2603,6 +2683,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='rnew'){const ev2=S.events.find(x=>x.id===sel.ruoli);if(ev2)roleSheet(ev2)}
  if(act==='edEv'&&e)dettagliSheet(e);
  if(act==='addMom'&&e)momentoSheet(e);
+ if(act==='progStampa'&&e)stampaSheet(e);
  if(act==='mom'&&e){const m=e.program.find(x=>x.id===id);if(m)momentoSheet(e,m)}
  if(act==='roles'){const ev2=e||S.events.find(x=>x.id===id);if(ev2)ruoliSheet(ev2)}
  if(act==='per'){const ev2=e||S.events.find(x=>x.id===sel.ruoli);if(ev2)personaSheet(ev2,id)}
