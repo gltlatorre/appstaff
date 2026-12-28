@@ -1532,7 +1532,8 @@ function aspetto(){const t=tema();
 const NOTIF_ALL=[['avviso','Avvisi di Gian','Quando Gian pubblica un avviso per lo staff'],['ruolo','Ruoli e compiti','Quando ti assegnano un ruolo o un compito in un evento'],['evento','Evento in arrivo','Tre giorni prima di un evento a cui partecipi'],['programma','Programma cambiato','Quando cambia il programma di un tuo evento'],['resoconto_mese','Resoconto del mese','Promemoria se non hai ancora fatto il resoconto'],['perte','Per te','Novità nelle tue sezioni: comunicazioni, grafiche, inserimenti']];
 const NOTIF_ADM=[['resoconto','Nuovi resoconti','Quando qualcuno dello staff invia un resoconto'],['segnalazione','Nuove segnalazioni','Quando arriva una segnalazione su un ragazzo'],['richiesta','Richieste di accesso','Quando qualcuno chiede di entrare nell’app']];
 let NOTIF=null;
-function notifCarica(){if(!window.PUSH||!API_URL)return;Promise.all([PUSH.state(),PUSH.prefs().catch(()=>({prefs:{}}))]).then(([st,p])=>{NOTIF={state:st,prefs:(p&&p.prefs)||{}};if(location.hash==='#impostazioni')render()}).catch(()=>{NOTIF={state:'unsupported',prefs:{}};if(location.hash==='#impostazioni')render()})}
+const NT_H=['#impostazioni','#impostazioni-notifiche'];
+function notifCarica(){if(!window.PUSH||!API_URL)return;Promise.all([PUSH.state(),PUSH.prefs().catch(()=>({prefs:{}}))]).then(([st,p])=>{NOTIF={state:st,prefs:(p&&p.prefs)||{}};if(NT_H.includes(location.hash))render()}).catch(()=>{NOTIF={state:'unsupported',prefs:{}};if(NT_H.includes(location.hash))render()})}
 function notifiche(){
  if(!NOTIF){notifCarica();return `<h2 class="sec">Notifiche</h2><div class="card set-c"><div class="set-r"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><small>Controllo le notifiche di questo telefono…</small></span></div></div>`}
  const n=NOTIF,msg={install:'Per ricevere le notifiche apri Staff PDG Young dall’icona nella schermata Home (Condividi → Aggiungi alla schermata Home), poi torna qui.',unsupported:'Questo browser non riceve notifiche. Usa Staff PDG Young installata sulla schermata Home.',denied:'Le notifiche sono bloccate. Riattivale da Impostazioni del telefono → Notifiche → Staff PDG Young, poi torna qui.'}[n.state];
@@ -1542,10 +1543,35 @@ function notifiche(){
  return `<h2 class="sec">Notifiche</h2><div class="card set-c">${l.map(([k,t,d])=>`<div class="set-r"><span class="set-x"><b>${esc(t)}</b><small>${esc(d)}</small></span>${tgl('nt-k',n.prefs[k]!==false,t).replace('data-act="nt-k"',`data-act="nt-k" data-id="${k}"`)}</div>`).join('')}
  <button type="button" class="set-r set-b" data-act="nt-test"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><b>Manda una notifica di prova</b></span></button>
  <button type="button" class="set-r set-b" data-act="nt-off"><span class="set-i">${ic('x',18,2)}</span><span class="set-x"><b>Disattiva su questo telefono</b></span></button></div>`}
+/* Gian e i responsabili: notifiche per ruolo e per strumento (docs/staff_37_notifiche_ruoli.sql).
+   Si salva solo quello che cambia rispetto alla regola di sempre: r:<ruolo>=false, t:<strumento>=true|false, turni=false, programma_tutti=true */
+const NT_GEN=[['avviso','Avvisi','Quando viene pubblicato un avviso per lo staff'],['resoconto','Nuovi resoconti','Quando qualcuno dello staff invia un resoconto'],['segnalazione','Nuove segnalazioni','Quando arriva una segnalazione su un ragazzo'],['richiesta','Richieste di accesso','Quando qualcuno chiede di entrare nell’app'],['ruolo','I miei ruoli negli eventi','Quando ti assegnano un ruolo in un evento'],['programma','Programma dei miei eventi','Quando cambia il programma di un evento in cui hai un ruolo'],['programma_tutti','Programma di tutti gli eventi','Anche degli eventi in cui non hai un ruolo'],['turni','Turni','Promemoria della settimana e cambi che ti riguardano']];
+const NT_T={comunicazioni:'Nuove comunicazioni',grafiche:'Nuove grafiche',calendario:'Nuovi contenuti in calendario',inserimenti:'Nuove persone da approvare',richieste:'Nuove richieste, stato, commenti e scadenze',task:'Nuove cose da fare',lista:'Nuove voci',elenco:'Nuove voci',contatti:'Nuovi contatti',idee:'Nuove idee',agenda:'Nuove scadenze',materiali:'Quando qualcosa è da comprare'};
+const ntBase=k=>{if(k==='programma_tutti')return false;if(!k.startsWith('t:'))return true;const c=ptCard(k.slice(2));return !!c&&(['comunicazioni','grafiche','calendario','inserimenti'].includes(c.kind)||(c.kind==='richieste'&&inRole(c.url)))};
+const ntOn=k=>{const v=NOTIF.prefs[k];return v===undefined||v===null?ntBase(k):v!==false};
+const ntT=(k,lab,dis)=>tgl('nt-p',ntOn(k)&&!dis,lab,dis).replace('data-act="nt-p"',`data-act="nt-p" data-id="${esc(k)}"`);
+let ntCoda=Promise.resolve();
+function ntSalva(k){const p={...NOTIF.prefs},v=!ntOn(k);if(v===ntBase(k))delete p[k];else p[k]=v;NOTIF.prefs=p;render();
+ ntCoda=ntCoda.then(()=>PUSH.setPrefs(p)).catch(x=>{avviso('Non salvato: '+(x.message||'riprova'));NOTIF=null;notifCarica()})}
+const notifLink=()=>`<h2 class="sec">Notifiche</h2><div class="card set-c"><a class="set-r set-b" href="#impostazioni-notifiche" style="text-decoration:none;color:inherit"><span class="set-i">${ic('bell',20,1.8)}</span><span class="set-x"><b>Notifiche</b><small>Scegli cosa ricevere, per ruolo e per strumento</small></span>${ic('chev2',18,2)}</a></div>`;
+function notifImp(){const n=NOTIF,top=`<div class="app">${back('impostazioni','Impostazioni')}<h1>Notifiche</h1>`,fine=`${note}</div>${nav('i')}`;
+ if(!n){notifCarica();return `${top}<div class="card"><p class="m" style="margin:0">Carico…</p></div>${fine}`}
+ const msg={install:'Per ricevere le notifiche apri Staff PDG Young dall’icona nella schermata Home, poi torna qui.',unsupported:'Questo browser non riceve notifiche. Usa Staff PDG Young installata sulla schermata Home.',denied:'Le notifiche sono bloccate. Riattivale da Impostazioni del telefono → Notifiche → Staff PDG Young, poi torna qui.'}[n.state];
+ const bt=(act,i,t)=>`<button type="button" class="set-r set-b" data-act="${act}"><span class="set-i">${ic(i,20,1.8)}</span><span class="set-x"><b>${t}</b></span></button>`;
+ const riga=(t,d,k,dis)=>`<div class="set-r"><span class="set-x"><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span>${k?ntT(k,t,dis):''}</div>`;
+ const di=r=>PT().tools.filter(t=>t.roleId===r.id&&!['collegamento','cartella'].includes(t.kind));
+ const ruoli=GR().map(r=>[r,di(r)]),con=ruoli.filter(x=>x[1].some(t=>NT_T[t.kind])),senza=ruoli.filter(x=>!x[1].some(t=>NT_T[t.kind]));
+ return `${top}
+ <h2 class="sec">Questo telefono</h2><div class="card set-c">${msg?`<div class="set-r"><span class="set-x"><small style="font-size:14px">${msg}</small></span></div>`:n.state==='on'?bt('nt-test','bell','Manda una notifica di prova')+bt('nt-off','x','Disattiva su questo telefono'):bt('nt-on','bell','Attiva notifiche')}</div>
+ <h2 class="sec">Generali</h2><div class="card set-c">${NT_GEN.map(([k,t,d])=>riga(t,d,k,k==='programma_tutti'&&!ntOn('programma'))).join('')}</div>
+ <h2 class="sec">Ruoli e strumenti</h2><p class="m" style="margin:-6px 0 0">L’interruttore del ruolo spegne tutti i suoi strumenti. Quello che spegni non arriva sul telefono; gli avvisi che ti spettano restano nella campanella.</p>
+ ${con.map(([r,l])=>{const off=!ntOn('r:'+r.id);return `<div class="card set-c nt-r"><div class="set-r"><span class="set-x"><b style="font-size:18px">${esc(r.name)}</b></span>${ntT('r:'+r.id,'Tutte le notifiche di '+r.name)}</div>${l.map(t=>NT_T[t.kind]?riga(t.title,NT_T[t.kind],'t:'+t.id,off):riga(t.title,'Non manda notifiche')).join('')}</div>`}).join('')}
+ ${senza.length?`<p class="m" style="margin:0">Senza strumenti che mandano notifiche: ${esc(senza.map(x=>x[0].name).join(', '))}.</p>`:''}
+ ${fine}`}
 function impostazioni(){
  if(OWN())return impOwner();
  return `<div class="app">${back('profilo','Home')}<h1>Impostazioni</h1>
- ${notifiche()}
+ ${ADM()?notifLink():notifiche()}
  ${aspetto()}
  <h2 class="sec">Il mio account</h2><div class="card set-c">
  <div class="set-r"><span class="set-i">${ic('user',20,1.8)}</span><span class="set-x"><b>${esc(S.me.n+' '+S.me.c)}</b><small>${esc(S.me.id||'')}</small></span></div>
@@ -1568,7 +1594,7 @@ function impOwner(){
  <div class="nf-b">${S.notice?'<button type="button" class="btn2" data-act="o-notice-off">Togli avviso</button>':''}<button class="btn2 r" type="submit">${ic('mega',18,1.9)}${S.notice?'Aggiorna':'Pubblica'}</button></div></form></div>
  <h2 class="sec">Dati</h2>
  <div class="card set-c"><button type="button" class="set-r set-b" data-act="o-backup"><span class="set-i">${ic('dl',20,1.9)}</span><span class="set-x"><b>Copia di sicurezza</b><small>Scarica un file con tutti i dati di Staff PDG Young</small></span></button></div>
- ${notifiche()}
+ ${notifLink()}
  ${aspetto()}
  <h2 class="sec">App</h2>${versione()}
  <div class="card set-c"><button type="button" class="set-r set-b" data-act="pw"><span class="set-i">${ic('lock',20,1.8)}</span><span class="set-x"><b>Cambia la tua password</b></span>${ic('chev2',18,2)}</button>
@@ -2570,7 +2596,7 @@ function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
  if(e){app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);if(s==='staff')evApplica(e)}
- else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni-prossimi'?turniProssimi(false):s==='turni-prossimi-squadre'?turniProssimi(true):s==='turni-prossimi-studi'?turniProssimi('studi'):s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='turni-studi'&&ADM()?turni('studi'):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
+ else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni-prossimi'?turniProssimi(false):s==='turni-prossimi-squadre'?turniProssimi(true):s==='turni-prossimi-studi'?turniProssimi('studi'):s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='turni-studi'&&ADM()?turni('studi'):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='impostazioni-notifiche'?(ADM()?notifImp():impostazioni()):s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();requestAnimationFrame(adattaTitoli);if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},ext:e.ext||[],xroles:e.xroles||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));extPm();if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}
@@ -2620,6 +2646,7 @@ app.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-
  if(act==='nt-on'){try{await PUSH.enable();avviso('Notifiche attivate');NOTIF=null;notifCarica()}catch(x){avviso(x.message)}return}
  if(act==='nt-off'){try{await PUSH.disable();avviso('Notifiche disattivate su questo telefono');NOTIF=null;notifCarica()}catch(x){avviso(x.message)}return}
  if(act==='nt-test'){try{await PUSH.test();avviso('Inviata: arriva tra pochi secondi')}catch(x){avviso(x.message)}return}
+ if(act==='nt-p'){if(NOTIF)ntSalva(id);return}
  if(act==='nt-k'){if(!NOTIF)return;const p={...NOTIF.prefs};p[id]=p[id]===false;NOTIF.prefs=p;render();try{await PUSH.setPrefs(p)}catch(x){avviso(x.message)}return}
  if(act==='th-dark'||act==='th-auto'){const t=tema();let n;if(act==='th-auto')n=t==='auto'?(document.documentElement.classList.contains('night')?'dark':'light'):'auto';else n=t==='dark'?'light':'dark';
   try{localStorage.setItem('staff-theme',n)}catch(x){}applicaTema();render();return}
