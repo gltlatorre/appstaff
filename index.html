@@ -857,6 +857,7 @@ html.night .tu-m{border-top-color:rgba(255,255,255,.08);background:#1B1B1F}
 <script src="/push.js"></script>
 <script src="/stanze.js?v=27204060"></script>
 <script src="/inserimenti.js"></script>
+<script src="/gruppi.js?v=99ea91d6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <main id="app"></main>
 <script>
@@ -1906,6 +1907,7 @@ function memberSheet(key,mid){const t=targetOf(key),m=t&&t.lab&&t.lab.members.fi
 const KINDS={pagina:{t:'Pagina esterna',d:'Un sito aperto dentro l’app: incolli il link (es. stanze del camp)',ic:'ne'},
  lista:{t:'Elenco',d:'Voci da spuntare: cose da fare, da portare, da raggiungere',ic:'check2'},
  stanze:{t:'Stanze del camp',d:'Iscritti, preferenze e stanze del Winter Camp, sul foglio Google',ic:'bed'},
+ gruppi:{t:'Gruppi del camp',d:'Responsabili e gruppi, dagli iscritti delle stanze',ic:'team'},
  agenda:{t:'Calendario',d:'Scadenze e cose da fare, giorno per giorno',ic:'cal'},
  contatti:{t:'Elenco di persone',d:'Persone con telefono e per cosa contattarle',ic:'phone'},
  cartella:{t:'Cartella',d:'Raccoglie altri strumenti',ic:'folder'},
@@ -2068,7 +2070,7 @@ function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S
 function perteCard(id0){const [id,v0]=String(id0).split('~'),daPin=v0==='pin',via=daPin?undefined:v0,c0=ptCard(id);if(!c0)return perte();
  if(c0.kind==='collegamento'){const t=ptCard(c0.url),pf=c0.parent&&ptCard(c0.parent);
   if(t){PTT=t.id;ptVisto(t.id)}
-  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[t&&t.kind];
+  const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq,stanze:ptStanze,gruppi:ptGruppi}[t&&t.kind];
   return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c0.roleId,roleName(c0.roleId)||'Per te')}
   <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(roleName(c0.roleId))}</div><h1>${esc(c0.title)}</h1></div>${MANAGE()?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica il collegamento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:''}</div>
   ${t?`<p class="m lk-n">${ic('arrow',15,2)}Da ${esc(roleName(t.roleId))} · ${esc(t.title)} · sola lettura</p>${tb?tb(t,false):''}`:'<div class="card"><p class="m" style="margin:0">Lo strumento collegato non esiste più.</p></div>'}
@@ -2076,7 +2078,7 @@ function perteCard(id0){const [id,v0]=String(id0).split('~'),daPin=v0==='pin',vi
  const c=c0;PTT=id;
  const man=MANAGE(),ed=c.access==='modifica',rq=c.kind==='richieste'&&(via===c.url||(!via&&inRole(c.url)&&!inRole(c.roleId))),rr=rq?c.url:c.roleId,rn=rq?roleName(c.url):roleName(c.roleId);sel.reqV=rq;
  ptVisto(id);
- const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq,stanze:ptStanze}[c.kind];
+ const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq,stanze:ptStanze,gruppi:ptGruppi}[c.kind];
  const pf=c.parent&&ptCard(c.parent);
  return `<div class="app pt-page">${daPin?back('perte','Per te'):pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
  <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b">${pinBtn(id)}<button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
@@ -2089,6 +2091,12 @@ function ptStanze(c,ed){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[
  if(!k)return '<div class="card"><p class="m" style="margin:0">Manca il collegamento al foglio delle stanze: aggiungi il link del pannello con la matita in alto.</p></div>';
  setTimeout(()=>{if(window.StanzeMount)StanzeMount({key:decodeURIComponent(k),edit:ed})},0);
  return '<div id="stz-wrap"><div id="stz-main"></div></div>'}
+
+/* Gruppi del camp (gruppi.js): gli iscritti arrivano dal foglio dello strumento Stanze, con la sua chiave */
+function ptGruppi(c,ed){const z=PT().tools.find(t=>/stanze-gestione/.test(t.url||'')),k=((z&&z.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+ if(!k)return '<div class="card"><p class="m" style="margin:0">Per vedere i gruppi serve anche l’accesso allo strumento con gli iscritti e le stanze: chiedilo a Gian.</p></div>';
+ setTimeout(()=>{if(window.GruppiMount)GruppiMount({key:decodeURIComponent(k),card:c.id,edit:ed,rpc,avviso,conferma,sheet})},0);
+ return '<div id="grp"><p class="m" style="margin:0">Carico gli iscritti…</p></div>'}
 
 /* HR: pannello stanze dentro l'app */
 function ptHR(c,ed){if(/stanze-gestione/.test(c.url||''))return ptStanze(c,ed); /* il vecchio link del pannello stanze diventa la sezione dell'app */
