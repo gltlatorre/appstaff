@@ -67,11 +67,13 @@ const $=s=>document.querySelector('#grp '+s);
 const full=p=>tc(p.nome+' '+p.cognome),nk=k=>by[k]?full(by[k]):tc(k.replace('|',' '));
 const chiaro=p=>!!p&&(p.sesso==='M'||p.sesso==='F');
 /* Il gruppo è di maschi o di femmine come il suo responsabile; se per lui non è indicato, vale la scelta fatta alla nomina (s) */
+/* uno o due responsabili per gruppo (cap, cap2) */
+const caps=g=>[g.cap,g.cap2].filter(Boolean),ng=g=>caps(g).map(nk).join(' e ');
 const sg=g=>chiaro(by[g.cap])?by[g.cap].sesso:g.s||'';
-const gruppi=()=>Object.entries(G).map(([id,g])=>({id,...g,sx:sg(g)})).sort((a,b)=>(a.sx==='F')-(b.sx==='F')||nk(a.cap).localeCompare(nk(b.cap),'it'));
+const gruppi=()=>Object.entries(G).map(([id,g])=>({id,...g,sx:sg(g)})).sort((a,b)=>(a.sx==='F')-(b.sx==='F')||ng(a).localeCompare(ng(b),'it'));
 /* maschi solo con maschi, femmine solo con femmine; chi è «Famiglia» o senza sesso si può mettere solo a mano */
 const adatto=(p,g)=>!chiaro(p)||sg(g)===p.sesso;
-const capDi=k=>{const e=Object.entries(G).find(([,g])=>g.cap===k);return e?e[0]:''};
+const capDi=k=>{const e=Object.entries(G).find(([,g])=>caps(g).includes(k));return e?e[0]:''};
 const membri=id=>P.filter(p=>A[p.key]===id&&!capDi(p.key));
 const senza=()=>P.filter(p=>!capDi(p.key)&&!G[A[p.key]]);
 const eta=p=>{const n=parseFloat(String(p.eta).replace(',','.'));return n>0&&n<120?n:null};
@@ -98,16 +100,28 @@ const foto=()=>{const g={...G},a={...A};return ()=>{const dg={},da={};new Set([.
 
 /* ---------- azioni ---------- */
 const nuovoId=()=>'g'+Date.now().toString(36)+caso(46656).toString(36);
+/* k entra come secondo responsabile del gruppo id; se guidava da solo un altro gruppo, i suoi ragazzi passano qui */
+function affianca(id,k){const u=foto(),h=capDi(k),g={[id]:{...G[id],cap2:k,s:sg(G[id])}},a={[k]:null};
+ if(h&&h!==id){const x=caps(G[h]).filter(c=>c!==k);if(x.length)g[h]={cap:x[0],s:sg(G[h])};else{g[h]=null;membri(h).forEach(p=>a[p.key]=id)}}
+ sel.clear();salva(g,a,`${ng(G[id])} e ${nk(k)} guidano insieme`,u)}
+function insieme([a,b]){const x=capDi(a),y=capDi(b),lib=g=>g&&!G[g].cap2;if(lib(x))return affianca(x,b);if(lib(y))return affianca(y,a);
+ const id=nuovoId(),u=foto();sel.clear();salva({[id]:{cap:a,cap2:b}},{[a]:null,[b]:null},`${nk(a)} e ${nk(b)} guidano insieme`,u)}
+const puoInsieme=([a,b])=>{const x=capDi(a),y=capDi(b);return chiaro(by[a])&&chiaro(by[b])&&by[a].sesso===by[b].sesso&&(!x||x!==y)&&!(x&&G[x].cap2)&&!(y&&G[y].cap2)};
+function scegliNomina(ks){if(ks.length!==2||!puoInsieme(ks))return nomina(ks);const nuovi=ks.filter(k=>!capDi(k)).length;
+ O.sheet('Rendi responsabili',`<div class="g-pk"><button type="button" data-n="1"><span>Un gruppo insieme</span><small>Due responsabili</small></button>${nuovi?`<button type="button" data-n="2"><span>${nuovi===2?'Due gruppi separati':'Gruppi separati'}</span><small>Uno a testa</small></button>`:''}</div>`,null,[]);
+ const d=document.getElementById('dlg');d.querySelector('.g-pk').onclick=e=>{const b=e.target.closest('[data-n]');if(b){d.close();b.dataset.n==='1'?insieme(ks):nomina(ks)}}}
+/* Tolgo la nomina: se nel gruppo c'è un altro responsabile, il gruppo resta a lui */
+function togliCapo(k){const id=capDi(k),x=caps(G[id]).filter(c=>c!==k);if(!x.length)return togliGruppo(id);const u=foto();salva({[id]:{cap:x[0],s:sg(G[id])}},{},`${nk(k)} non è più responsabile`,u)}
 function nomina(ks){ks=ks.filter(k=>!capDi(k));if(!ks.length){sel.clear();disegna();return O.avviso('Sono già responsabili')}
  const fai=s=>{const g={},a={};ks.forEach(k=>{g[nuovoId()]=s[k]?{cap:k,s:s[k]}:{cap:k};if(A[k])a[k]=null});sel.clear();salva(g,a,ks.length===1?`${nk(ks[0])} è responsabile`:`${ks.length} nuovi responsabili`)};
  const dub=ks.filter(k=>!chiaro(by[k]));if(!dub.length)return fai({});
  setTimeout(()=>O.sheet('Gruppo di maschi o femmine?',`<p style="margin:0;color:var(--mute)">Nella lista ${dub.length===1?'questa persona non è segnata':'queste persone non sono segnate'} come maschio o femmina.</p>${dub.map((k,i)=>`<label class="f"><span>Gruppo di ${esc(nk(k))}</span><select name="s${i}"><option value="">Scegli</option><option value="M">Maschi</option><option value="F">Femmine</option></select></label>`).join('')}`,
  d=>{const s={};dub.forEach((k,i)=>s[k]=String(d.get('s'+i)||''));if(dub.some(k=>!s[k]))return 'Scegli maschi o femmine.';fai(s)}),0)}
-function togliGruppo(id){const l=membri(id),fai=()=>{const u=foto(),a={};Object.keys(A).forEach(k=>{if(A[k]===id)a[k]=null});salva({[id]:null},a,`${nk(G[id].cap)} non è più responsabile`,u)};
- if(!l.length)return fai();setTimeout(()=>O.conferma('Togliere il responsabile?',`Il gruppo di ${nk(G[id].cap)} si scioglie e ${l.length===1?'una persona resta':l.length+' persone restano'} senza gruppo.`,fai,'Sciogli il gruppo'),0)}
+function togliGruppo(id){const l=membri(id),fai=()=>{const u=foto(),a={};Object.keys(A).forEach(k=>{if(A[k]===id)a[k]=null});salva({[id]:null},a,`Gruppo di ${ng(G[id])} sciolto`,u)};
+ if(!l.length)return fai();setTimeout(()=>O.conferma('Sciogliere il gruppo?',`Il gruppo di ${ng(G[id])} si scioglie e ${l.length===1?'una persona resta':l.length+' persone restano'} senza gruppo.`,fai,'Sciogli il gruppo'),0)}
 function sposta(ks,id){const u=foto(),a={};let no=0;ks=ks.filter(k=>!capDi(k)&&(A[k]||'')!==id).filter(k=>{const ok=!id||adatto(by[k],G[id]);if(!ok)no++;return ok});
- if(!ks.length){disegna();if(no)O.avviso(`Il gruppo di ${nk(G[id].cap)} è di ${sg(G[id])==='F'?'femmine':'maschi'}`);return}
- ks.forEach(k=>{a[k]=id||null;sel.delete(k)});const chi=ks.length===1?nk(ks[0]):ks.length+' persone';salva({},a,id?`${chi} → gruppo di ${nk(G[id].cap)}`:`${chi} senza gruppo`,u)}
+ if(!ks.length){disegna();if(no)O.avviso(`Il gruppo di ${ng(G[id])} è di ${sg(G[id])==='F'?'femmine':'maschi'}`);return}
+ ks.forEach(k=>{a[k]=id||null;sel.delete(k)});const chi=ks.length===1?nk(ks[0]):ks.length+' persone';salva({},a,id?`${chi} → gruppo di ${ng(G[id])}`:`${chi} senza gruppo`,u)}
 /* Sorteggio: maschi nei gruppi dei maschi, femmine in quelli delle femmine. Si mescola tutto, poi ognuno va nel gruppo più piccolo;
    a parità conta chi ha meno persone della stessa chiesa, poi la sorte. Chi è già in un gruppo viene risorteggiato. */
 function dividi(chi){const via=new Set(chi.map(p=>p.key)),a={},dentro={};Object.keys(G).forEach(g=>dentro[g]=membri(g).filter(p=>!via.has(p.key)));
@@ -130,15 +144,20 @@ function apriDividi(){if(!Object.keys(G).length)return O.avviso('Scegli prima i 
 function apriAssegna(){const l=[...sel].map(k=>by[k]).filter(p=>p&&!capDi(p.key));if(!l.length)return O.avviso('Hai selezionato solo responsabili.');
  const gs=gruppi().map(g=>({...g,n:l.filter(p=>adatto(p,g)).length})).filter(g=>g.n);
  O.sheet(`Assegna ${l.length===1?full(l[0]):l.length+' persone'}`,`${gs.some(g=>g.n<l.length)?'<p style="margin:0;color:var(--mute)">Hai selezionato maschi e femmine: ogni gruppo prende solo i suoi, gli altri restano selezionati.</p>':''}${gs.length?'':'<p style="margin:0;color:var(--mute)">Non c’è ancora un gruppo adatto: scegli prima un responsabile dello stesso sesso.</p>'}
- <div class="g-pk">${gs.map(g=>`<button type="button" data-g="${g.id}"><span>${esc(nk(g.cap))}</span><small>${g.sx==='F'?'Femmine':'Maschi'} · ${membri(g.id).length}${g.n<l.length?` (+${g.n})`:''}</small></button>`).join('')}${l.some(p=>G[A[p.key]])?'<button type="button" data-g=""><span>Togli dal gruppo</span></button>':''}</div>`,null,[]);
+ <div class="g-pk">${gs.map(g=>`<button type="button" data-g="${g.id}"><span>${esc(ng(g))}</span><small>${g.sx==='F'?'Femmine':'Maschi'} · ${membri(g.id).length}${g.n<l.length?` (+${g.n})`:''}</small></button>`).join('')}${l.some(p=>G[A[p.key]])?'<button type="button" data-g=""><span>Togli dal gruppo</span></button>':''}</div>`,null,[]);
  const d=document.getElementById('dlg');d.querySelector('.g-pk').onclick=e=>{const b=e.target.closest('[data-g]');if(b){d.close();sposta(l.map(p=>p.key),b.dataset.g)}}}
 function apriPersona(k){const p=by[k];if(!p)return;const cur=A[k]||'';
  O.sheet(full(p),`<p style="margin:0;color:var(--mute)">${esc([CAT[p.sesso]?p.sesso==='M'?'Maschio':p.sesso==='F'?'Femmina':'Famiglia':'',p.eta!==''&&p.eta!=null?p.eta+' anni':'',luogo(p.chiesa),tc(p.citta)].filter(Boolean).join(' · '))}</p>
- <div class="g-pk">${gruppi().filter(g=>adatto(p,g)||g.id===cur).map(g=>`<button type="button" data-g="${g.id}" aria-pressed="${g.id===cur}"><span>${esc(nk(g.cap))}</span><small>${membri(g.id).length}</small></button>`).join('')}<button type="button" data-g="" aria-pressed="${!cur}"><span>Senza gruppo</span></button></div>`,null,[]);
+ <div class="g-pk">${gruppi().filter(g=>adatto(p,g)||g.id===cur).map(g=>`<button type="button" data-g="${g.id}" aria-pressed="${g.id===cur}"><span>${esc(ng(g))}</span><small>${membri(g.id).length}</small></button>`).join('')}<button type="button" data-g="" aria-pressed="${!cur}"><span>Senza gruppo</span></button></div>`,null,[]);
  const d=document.getElementById('dlg');d.querySelector('.g-pk').onclick=e=>{const b=e.target.closest('[data-g]');if(b){d.close();sposta([k],b.dataset.g)}}}
-function apriGruppo(id){const g=G[id];if(!g)return;const l=P.filter(p=>!capDi(p.key)&&adatto(p,g)).sort((a,b)=>full(a).localeCompare(full(b),'it'));
- O.sheet('Gruppo di '+nk(g.cap),`<label class="f"><span>Responsabile</span><select name="cap"><option value="${esc(g.cap)}">${esc(nk(g.cap))}</option>${l.map(p=>`<option value="${esc(p.key)}">${esc(full(p))}</option>`).join('')}</select></label><p style="margin:0;color:var(--mute);font-size:13px">Se cambi responsabile, i ragazzi restano nel gruppo e chi c’era prima torna senza gruppo.</p>`,
- d=>{const c=String(d.get('cap')||'');if(c&&c!==g.cap){const u=foto();salva({[id]:{...g,cap:c,s:sg(g)}},{},`Ora il responsabile è ${nk(c)}`,u)}},[{l:'Sciogli il gruppo',danger:true,fn:()=>togliGruppo(id)}])}
+function apriGruppo(id){const g=G[id];if(!g)return;const ord=(a,b)=>full(a).localeCompare(full(b),'it'),l=P.filter(p=>!capDi(p.key)&&adatto(p,g)).sort(ord),altri=P.filter(p=>{const h=capDi(p.key);return h&&h!==id&&!G[h].cap2&&adatto(p,g)}).sort(ord);
+ const o=(p,x='')=>`<option value="${esc(p.key)}">${esc(full(p))}${x}</option>`,io=k=>k?`<option value="${esc(k)}" selected>${esc(nk(k))}</option>`:'';
+ O.sheet('Gruppo di '+ng(g),`<label class="f"><span>Responsabile</span><select name="cap">${io(g.cap)}${l.map(p=>o(p)).join('')}</select></label>
+ <label class="f"><span>Secondo responsabile (facoltativo)</span><select name="cap2">${io(g.cap2)}<option value="">Nessuno</option>${l.map(p=>o(p)).join('')}${altri.map(p=>o(p,' (guida già un gruppo)')).join('')}</select></label>
+ <p style="margin:0;color:var(--mute);font-size:13px">I ragazzi restano nel gruppo e chi non è più responsabile torna senza gruppo. Se scegli chi guida già un gruppo, i due gruppi si uniscono.</p>`,
+ d=>{const c=String(d.get('cap')||''),c2=String(d.get('cap2')||'');if(c===c2)return 'Scegli due persone diverse.';if(c===g.cap&&c2===(g.cap2||''))return;
+  const u=foto(),h=c2&&capDi(c2),a={[c]:null},n={cap:c,s:sg(g)},dg={[id]:n};if(c2){n.cap2=c2;a[c2]=null}if(h&&h!==id){dg[h]=null;membri(h).forEach(p=>a[p.key]=id)}
+  salva(dg,a,c2?`${nk(c)} e ${nk(c2)} guidano insieme`:`Ora il responsabile è ${nk(c)}`,u)},[{l:'Sciogli il gruppo',danger:true,fn:()=>togliGruppo(id)}])}
 function apriNuovo(){const dl=(k,i)=>`<datalist id="${i}">${[...new Set(P.map(p=>luogo(p[k])).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`,c=(l,n,x='')=>`<label class="f"><span>${l}</span><input name="${n}" autocomplete="off" maxlength="80" ${x}></label>`;
  O.sheet('Nuova persona',`${c('Nome','nome')}${c('Cognome','cognome')}<label class="f"><span>Sesso</span><select name="sesso"><option value="">Scegli</option><option value="M">Maschio</option><option value="F">Femmina</option><option value="Famiglia">Famiglia</option></select></label>${c('Età','eta','type="number" min="0" max="120" inputmode="numeric"')}${c('Chiesa','chiesa','list="g-dc"')}${c('Città','citta','list="g-dt"')}${dl('chiesa','g-dc')}${dl('citta','g-dt')}
  <label class="g-ck"><input type="checkbox" name="cap"><span>È un responsabile</span></label><p style="margin:0;color:var(--mute);font-size:13px">Entra nella lista degli iscritti, quindi compare anche nello strumento Stanze.</p>`,
@@ -150,15 +169,15 @@ function apriNuovo(){const dl=(k,i)=>`<datalist id="${i}">${[...new Set(P.map(p=
 /* ---------- copia e stampa ---------- */
 const riga=p=>full(p)+(eta(p)!==null?` (${Math.round(eta(p))})`:'');
 const perNome=(a,b)=>full(a).localeCompare(full(b),'it');
-async function copia(){const t=gruppi().map(g=>`*Gruppo di ${nk(g.cap)}*\n`+membri(g.id).sort(perNome).map(p=>'- '+riga(p)).join('\n')).join('\n\n');
+async function copia(){const t=gruppi().map(g=>`*Gruppo di ${ng(g)}*\n`+membri(g.id).sort(perNome).map(p=>'- '+riga(p)).join('\n')).join('\n\n');
  try{await navigator.clipboard.writeText(t);O.avviso('Elenco copiato: puoi incollarlo su WhatsApp')}catch(e){O.avviso('Non riesco a copiare da qui.')}}
 function foglioGruppi(){const W=3508,H=2480,M=110,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),F="'Inter Tight','Helvetica Neue',Arial,sans-serif",font=(w,s)=>c.font=`${w} ${s}px ${F}`;
  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#0A0A0A';font(800,100);c.fillText('Gruppi Winter Camp 2026',M,M+80);
- const gs=gruppi().map(g=>({t:nk(g.cap),l:membri(g.id).sort(perNome).map(riga)})),n=gs.length,Y=M+170,gx=56,gy=60;let best=null;
+ const gs=gruppi().map(g=>({t:caps(g).map(nk),l:membri(g.id).sort(perNome).map(riga)})),n=gs.length,Y=M+170,gx=56,gy=60,due=gs.some(g=>g.t.length>1)?1.4:0,tst=2.3+due;let best=null;
  for(let col=1;col<=Math.min(n,8);col++){const rg=Math.ceil(n/col),cw=(W-2*M-gx*(col-1))/col,alt=[];for(let r=0;r<rg;r++)alt.push(Math.max(...gs.slice(r*col,r*col+col).map(g=>g.l.length)));
-  let s=Math.min(60,(H-Y-M-gy*(rg-1))/alt.reduce((a,x)=>a+x*1.34+2.3,0));font(600,100);const w=Math.max(...gs.flatMap(g=>g.l.map(x=>c.measureText(x).width)),1);s=Math.min(s,cw/w*100);if(!best||s>best.s)best={s,col,cw,alt}}
+  let s=Math.min(60,(H-Y-M-gy*(rg-1))/alt.reduce((a,x)=>a+x*1.34+tst,0));font(600,100);const w=Math.max(...gs.flatMap(g=>g.l.map(x=>c.measureText(x).width)),1);s=Math.min(s,cw/w*100);if(!best||s>best.s)best={s,col,cw,alt}}
  const {s,col,cw,alt}=best;const taglia=(t,w)=>{if(c.measureText(t).width<=w)return t;while(t.length>1&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
- let y=Y;alt.forEach((h,r)=>{gs.slice(r*col,r*col+col).forEach((g,i)=>{const x=M+i*(cw+gx);c.fillStyle='#0A0A0A';let k=s*1.25;font(800,k);while(c.measureText(g.t).width>cw&&k>s*.7)font(800,--k);c.fillText(taglia(g.t,cw),x,y+s*1.2);c.fillRect(x,y+s*1.65,cw,6);font(500,s);g.l.forEach((t,j)=>c.fillText(taglia(t,cw),x,y+s*(3.0+j*1.34)))});y+=s*(h*1.34+2.3)+gy});
+ let y=Y;alt.forEach((h,r)=>{gs.slice(r*col,r*col+col).forEach((g,i)=>{const x=M+i*(cw+gx);c.fillStyle='#0A0A0A';let k=s*1.25;font(800,k);while(Math.max(...g.t.map(z=>c.measureText(z).width))>cw&&k>s*.7)font(800,--k);g.t.forEach((z,i)=>c.fillText(taglia(z,cw),x,y+s*(1.2+i*1.4)));c.fillRect(x,y+s*(1.65+due),cw,6);font(500,s);g.l.forEach((t,j)=>c.fillText(taglia(t,cw),x,y+s*(3.0+due+j*1.34)))});y+=s*(h*1.34+tst)+gy});
  return cv}
 async function stampa(){const SP=window.StampaProg;if(!SP)return;try{await Promise.all([500,600,800].map(w=>document.fonts.load(`${w} 40px 'Inter Tight'`)))}catch(e){}
  const cv=foglioGruppi(),file=new File([await SP.pdf(cv)],'Gruppi Winter Camp 2026.pdf',{type:'application/pdf'}),url=cv.toDataURL('image/png'),tocco=matchMedia('(pointer:coarse)').matches;
@@ -173,25 +192,25 @@ const FASCE={'0-13':'Fino a 13 anni','14-15':'14-15 anni','16-17':'16-17 anni','
 function filtrati(){const n=norm(q),r=f.et&&f.et!=='no'?f.et.split('-').map(Number):null;
  const l=P.filter(p=>(!n||norm(full(p)).includes(n))&&(!f.sx||(f.sx==='no'?!p.sesso:p.sesso===f.sx))&&(!f.et||(f.et==='no'?eta(p)===null:eta(p)>=r[0]&&eta(p)<r[1]+1&&eta(p)!==null))&&(!f.ch||norm(p.chiesa)===f.ch)&&(!f.ci||norm(p.citta)===f.ci)
   &&(!f.gr||(f.gr==='cap'?capDi(p.key):f.gr==='no'?!capDi(p.key)&&!G[A[p.key]]:A[p.key]===f.gr||capDi(p.key)===f.gr)));
- const v={nome:full,eta:p=>eta(p)===null?999:eta(p),sesso:p=>p.sesso||'~',chiesa:p=>norm(p.chiesa)||'~',citta:p=>norm(p.citta)||'~',gruppo:p=>{const g=capDi(p.key)||A[p.key];return G[g]?norm(nk(G[g].cap)):'~'}}[ord];
+ const v={nome:full,eta:p=>eta(p)===null?999:eta(p),sesso:p=>p.sesso||'~',chiesa:p=>norm(p.chiesa)||'~',citta:p=>norm(p.citta)||'~',gruppo:p=>{const g=capDi(p.key)||A[p.key];return G[g]?norm(ng(G[g])):'~'}}[ord];
  return l.sort((a,b)=>{const x=v(a),y=v(b);return (typeof x==='number'?x-y:x.localeCompare(y,'it'))*dir||perNome(a,b)})}
 const op=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
 const valori=k=>{const m={};P.forEach(p=>{const n=norm(p[k]);if(n)m[n]=luogo(p[k])});return Object.entries(m).sort((a,b)=>a[1].localeCompare(b[1],'it'))};
 function lista(gs){const L=filtrati(),ed=O.edit,th=(k,t,c='')=>`<th class="${c}" ${ord===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button type="button" data-ord="${k}" class="${ord===k?'on':''}">${t}${ord===k?(dir>0?' ↑':' ↓'):''}</button></th>`;
  return `<div class="g-fl"><input class="q kit-skip" id="g-q" type="search" placeholder="Cerca per nome" aria-label="Cerca per nome" value="${esc(q)}" autocomplete="off">
- ${[['sx','Sesso',[['','Tutti i sessi'],...Object.entries(CAT),['no','Senza sesso']]],['et','Età',[['','Tutte le età'],...Object.entries(FASCE),['no','Senza età']]],['ch','Chiesa',[['','Tutte le chiese'],...valori('chiesa')]],['ci','Città',[['','Tutte le città'],...valori('citta')]],['gr','Gruppo',[['','Tutti i gruppi'],['no','Senza gruppo'],['cap','Responsabili'],...gs.map(g=>[g.id,nk(g.cap)])]]].map(([k,l,o])=>`<select class="kit-skip" data-f="${k}" aria-label="${l}">${op(o,f[k])}</select>`).join('')}</div>
+ ${[['sx','Sesso',[['','Tutti i sessi'],...Object.entries(CAT),['no','Senza sesso']]],['et','Età',[['','Tutte le età'],...Object.entries(FASCE),['no','Senza età']]],['ch','Chiesa',[['','Tutte le chiese'],...valori('chiesa')]],['ci','Città',[['','Tutte le città'],...valori('citta')]],['gr','Gruppo',[['','Tutti i gruppi'],['no','Senza gruppo'],['cap','Responsabili'],...gs.map(g=>[g.id,ng(g)])]]].map(([k,l,o])=>`<select class="kit-skip" data-f="${k}" aria-label="${l}">${op(o,f[k])}</select>`).join('')}</div>
  <p class="mt">${L.length===P.length?`${P.length} persone`:`${L.length} di ${P.length}`}${ed&&L.length?` · <button type="button" data-a="tutti" style="border:0;background:none;padding:10px 0;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--ink)">${L.every(p=>sel.has(p.key))?'Deseleziona':'Seleziona'} questi</button>`:''}${rip?` · ${rip===1?'un nome è ripetuto e compare':rip+' nomi sono ripetuti e compaiono'} una volta sola`:''}</p>
  ${L.length?`<div class="g-bx"><table class="g-t"><thead><tr>${ed?'<th class="gk"></th>':''}${th('nome','Nome')}${th('sesso','Sesso')}${th('eta','Età')}${th('chiesa','Chiesa')}${th('citta','Città')}<th>Ruolo</th>${th('gruppo','Gruppo')}</tr></thead><tbody>${L.map(p=>{const k=esc(p.key),cg=capDi(p.key),g=G[A[p.key]]?A[p.key]:'';
   return `<tr class="${sel.has(p.key)?'on':''}">${ed?`<td class="gk"><label><input type="checkbox" class="kit-skip" data-ck="${k}" aria-label="Seleziona ${esc(full(p))}" ${sel.has(p.key)?'checked':''}></label></td>`:''}<td class="nm ${ed?'tk':''}" data-tk="${k}"><span class="dt ${esc(p.sesso)}"></span>${esc(full(p))}<small>${esc([p.eta!==''&&p.eta!=null?p.eta+' anni':'',luogo(p.chiesa),tc(p.citta)].filter(Boolean).join(' · '))}</small></td><td class="hs">${p.sesso==='Famiglia'?'Fam.':esc(p.sesso)}</td><td class="hs">${esc(p.eta)}</td><td class="hs">${esc(luogo(p.chiesa))}</td><td class="hs">${esc(tc(p.citta))}</td>
-  <td>${ed?`<button type="button" class="cp" data-cp="${k}" aria-pressed="${!!cg}">Responsabile</button>`:cg?'Responsabile':''}</td><td class="gs">${cg?'<span class="mt">Guida il suo gruppo</span>':ed?gs.length?`<select class="kit-skip ${g?'':'vuoto'}" data-mv="${k}" aria-label="Gruppo di ${esc(full(p))}">${op([['','Senza gruppo'],...gs.filter(x=>adatto(p,x)||x.id===g).map(x=>[x.id,nk(x.cap)])],g)}</select>`:'':g?esc(nk(G[g].cap)):'<span class="mt">Senza gruppo</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mt">Nessuno con questi filtri.</p>'}`}
+  <td>${ed?`<button type="button" class="cp" data-cp="${k}" aria-pressed="${!!cg}">Responsabile</button>`:cg?'Responsabile':''}</td><td class="gs">${cg?`<span class="mt">${G[cg].cap2?'Guida con '+esc(nk(caps(G[cg]).find(x=>x!==p.key))):'Guida il suo gruppo'}</span>`:ed?gs.length?`<select class="kit-skip ${g?'':'vuoto'}" data-mv="${k}" aria-label="Gruppo di ${esc(full(p))}">${op([['','Senza gruppo'],...gs.filter(x=>adatto(p,x)||x.id===g).map(x=>[x.id,ng(x)])],g)}</select>`:'':g?esc(ng(G[g])):'<span class="mt">Senza gruppo</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mt">Nessuno con questi filtri.</p>'}`}
 function schede(gs){const s=senza().sort(perNome),ed=O.edit,m=l=>l.map(p=>`<div class="g-m" data-p="${esc(p.key)}" ${ed?'role="button" tabindex="0" draggable="true"':''}><span class="dt ${esc(p.sesso)}"></span><span>${esc(full(p))}</span><small>${esc([p.eta,luogo(p.chiesa)].filter(x=>x!==''&&x!=null).join(' · '))}</small></div>`).join('');
  if(!gs.length)return '<p class="mt">Non ci sono ancora gruppi. Nella scheda Iscritti segna chi è responsabile: ognuno apre il suo gruppo.</p>';
- const sch=l=>`<div class="g-gr">${l.map(g=>{const l=membri(g.id).sort(perNome);return `<section class="g-c" data-d="${g.id}"><div class="g-h"><div><h3>${esc(nk(g.cap))}</h3><p>${by[g.cap]?'':'Non è più tra gli iscritti · '}${conta(l)}</p></div>${ed?`<button type="button" data-gr="${g.id}">Modifica</button>`:''}</div>${m(l)||'<p class="mt pd">Gruppo vuoto</p>'}</section>`}).join('')}</div>`;
+ const sch=l=>`<div class="g-gr">${l.map(g=>{const l=membri(g.id).sort(perNome);return `<section class="g-c" data-d="${g.id}"><div class="g-h"><div><h3>${caps(g).map(k=>esc(nk(k))).join(' e<br>')}</h3><p>${caps(g).filter(k=>!by[k]).map(k=>esc(nk(k))+' non è più tra gli iscritti · ').join('')}${conta(l)}</p></div>${ed?`<button type="button" data-gr="${g.id}">Modifica</button>`:''}</div>${m(l)||'<p class="mt pd">Gruppo vuoto</p>'}</section>`}).join('')}</div>`;
  return [['M','Maschi'],['F','Femmine'],['','Da definire']].map(([k,h])=>[h,gs.filter(g=>g.sx===k)]).filter(x=>x[1].length).map(([h,l])=>`<h2>${h}</h2>${sch(l)}`).join('')+(s.length?`<h2>Senza gruppo</h2><section class="g-c" data-d=""><div class="g-h"><div><h3>Da assegnare</h3><p>${conta(s)}</p></div></div>${m(s)}</section>`:'')}
 function disegna(){const r=document.getElementById('grp');if(!r)return;
  if(!okP||!okG){r.innerHTML=errore?`<p class="mt">${esc(errore)}</p><div class="g-ac"><button type="button" class="g-b" data-a="riprova">Riprova</button></div>`:'<p class="mt">Carico gli iscritti…</p>';return}
  const at=document.activeElement,fq=at&&at.id==='g-q'?[at.selectionStart,at.selectionEnd]:null,y=window.scrollY,gs=gruppi(),s=senza().length,barra=!!(sel.size&&O.edit&&vista==='lista');
- r.innerHTML=`<div class="g-st"><span><b>${P.length}</b> iscritti</span><span><b>${gs.length}</b> responsabili</span><span><b>${s}</b> senza gruppo</span></div>
+ r.innerHTML=`<div class="g-st"><span><b>${P.length}</b> iscritti</span><span><b>${gs.reduce((n,g)=>n+caps(g).length,0)}</b> responsabili</span><span><b>${gs.length}</b> gruppi</span><span><b>${s}</b> senza gruppo</span></div>
  <div class="g-ac">${O.edit?'<button type="button" class="g-b k" data-a="dividi">Dividi a caso</button><button type="button" class="g-b" data-a="nuovo">Aggiungi persona</button>':''}${gs.length?'<button type="button" class="g-b" data-a="copia">Copia elenco</button><button type="button" class="g-b" data-a="stampa">Stampa</button>':''}</div>
  <div class="g-tb" role="tablist"><button type="button" role="tab" aria-selected="${vista==='lista'}" data-v="lista">Iscritti</button><button type="button" role="tab" aria-selected="${vista==='gruppi'}" data-v="gruppi">Gruppi</button></div>
  ${vista==='lista'?lista(gs):schede(gs)}
@@ -205,10 +224,10 @@ document.addEventListener('click',e=>{if(!qui(e))return;const tk=O.edit&&e.targe
  if(d.ord){if(ord===d.ord)dir=-dir;else{ord=d.ord;dir=1}return disegna()}
  if(d.a==='riprova'){errore='';disegna();return carica()}if(d.a==='copia')return copia();if(d.a==='stampa')return stampa();
  if(!O.edit)return;
- if(d.a==='dividi')return apriDividi();if(d.a==='nuovo')return apriNuovo();if(d.a==='desel'){sel.clear();return disegna()}if(d.a==='nomina')return nomina([...sel]);if(d.a==='assegna')return apriAssegna();
+ if(d.a==='dividi')return apriDividi();if(d.a==='nuovo')return apriNuovo();if(d.a==='desel'){sel.clear();return disegna()}if(d.a==='nomina')return scegliNomina([...sel].filter(k=>by[k]));if(d.a==='assegna')return apriAssegna();
  if(d.a==='caso'){const l=[...sel].map(k=>by[k]).filter(p=>p&&!capDi(p.key));return l.length?sorteggia(l):O.avviso('Hai selezionato solo responsabili.')}
  if(d.a==='tutti'){const l=filtrati(),t=l.every(p=>sel.has(p.key));l.forEach(p=>t?sel.delete(p.key):sel.add(p.key));return disegna()}
- if(d.cp){const g=capDi(d.cp);return g?togliGruppo(g):nomina([d.cp])}
+ if(d.cp){const g=capDi(d.cp);return g?togliCapo(d.cp):nomina([d.cp])}
  if(d.p)return apriPersona(d.p);if(d.gr)return apriGruppo(d.gr)});
 document.addEventListener('change',e=>{if(!qui(e))return;const t=e.target,d=t.dataset;
  if(d.f){f[d.f]=t.value;return disegna()}if(!O.edit)return;
