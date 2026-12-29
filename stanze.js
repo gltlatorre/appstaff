@@ -136,7 +136,7 @@ function ammesse(p){
 }
 const padOf=s=>padiglioni.find(x=>x.id===s.pad);
 function opt(s,inc,sel){const n=occ(s.id).length,d=n+inc;if(s.stato&&!sel)return '';if(!s.posti)return `<option value="${s.id}"${sel?' selected':''}>Stanza ${s.id}${sel?'':` · ${n}/?`}</option>`;
-  if(sel)return `<option value="${s.id}" selected>Stanza ${s.id}</option>`; // da chiuso mostra solo il numero
+  if(sel)return `<option value="${s.id}" data-posti="${n}/${s.posti}" selected>Stanza ${s.id}</option>`; // da chiuso mostra solo il numero
   return `<option value="${s.id}">Stanza ${s.id} · ${n}/${s.posti}${d>s.posti?` · over +${d-s.posti}`:d===s.posti&&inc?' · si riempie':''}</option>`;}
 function roomOpts(list,inc,selId){ // raggruppate per padiglione
   return padiglioni.map(p=>{const rs=list.filter(s=>s.pad===p.id);if(!rs.length)return '';

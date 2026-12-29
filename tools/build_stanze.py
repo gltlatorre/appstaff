@@ -116,6 +116,8 @@ for a_, b_ in [('class="chip', 'class="zchip'), ("'bed x'", "'bed zx'"), ('<span
                ('class="edit"', 'class="zedit"'), ('class="head"', 'class="zhead"'), ('class="sum tab"', 'class="sum ztab"'), ('c-info tab ', 'c-info ztab ')]:
     js = js.replace(a_, b_)
 js = js.replace('var(--', 'var(--z-')
+# la stanza già scelta mostra solo il numero nella tendina: i posti passano al pannello dell'app con data-posti
+js = rep(js, "if(sel)return `<option value=\"${s.id}\" selected>", "if(sel)return `<option value=\"${s.id}\" data-posti=\"${n}/${s.posti}\" selected>")
 # l'eliminazione di un iscritto chiede conferma con la scheda rossa dell'app
 js = rep(js, "function eliminaIscritto(p){", "async function eliminaIscritto(p){")
 js = rep(js, "if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;",

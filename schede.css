@@ -127,3 +127,11 @@ html:root #stz-mbox .sx-acts { margin-top:14px; justify-content:flex-end; } html
 html { --dt-spunta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E"); }
 #stz-mbox .acts .btn[type=submit]::after { content:''; width:26px; height:26px; margin-left:4px; background:currentColor; -webkit-mask:var(--dt-spunta) center/contain no-repeat; mask:var(--dt-spunta) center/contain no-repeat; }
 html:root #stz-mbox .sx-pl > svg, html:root #stz-mbox .sx-hd svg { color:var(--h); }
+
+/* posti di una stanza */
+.dt-ed .dt-op.dt-fitto .dt-vp { min-height:68px; font-size:24px; gap:10px; } .dt-vp > span:first-child { flex:1; min-width:0; } .dt-vp em { font-style:italic; font-size:17px; font-weight:600; letter-spacing:-.01em; opacity:.85; white-space:nowrap; margin-left:4px; } .dt-op .dt-vp > svg { display:none; } .dt-op .dt-vp[aria-pressed=true] > svg { display:block; }
+.dt-po { flex:none; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:68px; min-height:50px; padding:6px 10px; border-radius:15px; background:var(--f); color:var(--t); letter-spacing:-.02em; }
+.dt-po b { display:block; flex:none; font-size:20px; line-height:1; font-weight:900; font-variant-numeric:tabular-nums; } .dt-po small { font-size:15px; font-weight:700; color:inherit!important; opacity:.7; }
+.dt-po i { display:flex; gap:3px; } .dt-po u { width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; text-decoration:none; } .dt-po u.si { background:currentColor; }
+.dt-po.piena { background:var(--b); color:var(--bt); } .dt-po.over { background:#E0001B; color:#fff; }
+.dt-ro b.dt-conposti { display:flex; align-items:center; justify-content:flex-end; gap:12px; overflow:visible; } .dt-ro .dt-po b { flex:none; font-size:18px; text-align:center; overflow:visible; } .dt-ro .dt-po { min-height:44px; }

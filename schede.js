@@ -82,6 +82,16 @@
     } else if (!su && e) e.remove();
   }
 
+  /* Voci con i posti («Stanza 46 · 2/3 · si riempie»): nome, nota in corsivo e riquadro con un segno per ogni posto.
+     Riquadro grigio = c'è posto, pieno = completa, rosso = over. */
+  const POSTI = /^(.*?) · (\d+)\/(\d+|\?)(?: · (.+))?$/;
+  function posti(t) {
+    const m = POSTI.exec(t); if (!m) return null;
+    const n = +m[2], p = +m[3] || 0, st = p && n > p ? 'over' : p && n === p ? 'piena' : 'libera';
+    const segni = p && p <= 12 ? `<i>${Array.from({ length: p }, (_, i) => `<u${i < n ? ' class="si"' : ''}></u>`).join('')}</i>` : '';
+    return { nome: m[1], nota: m[4] || (st === 'piena' ? 'completa' : ''), box: `<span class="dt-po ${st}" aria-label="${n} persone su ${m[3]} posti"><b>${n}<small>/${m[3]}</small></b>${segni}</span>` };
+  }
+
   /* ---------- Righe ---------- */
   const TESTI = ['text', 'tel', 'email', 'url']; /* le ricerche restano aperte: filtrano mentre si scrive */
   function tipo(el) {
@@ -108,7 +118,7 @@
     root.querySelectorAll('.dt-ro').forEach((b) => {
       const c = b._dt; if (!c) return;
       const v = leggi(c), o = b.querySelector('b'), t = v || (c.t === 'data' || c.t === 'lista' ? 'Scegli' : c.t === 'ora' || c.t === 'coppia' ? 'Nessuno' : 'Aggiungi');
-      if (o.textContent !== t) o.textContent = t;
+      if (o.dataset.t !== t) { o.dataset.t = t; const q = posti(t); if (q) o.innerHTML = `${h(q.nome)}${q.box}`; else o.textContent = t; o.classList.toggle('dt-conposti', !!q); }
       const box = b.parentNode, nome = box.classList.contains('f') ? etichetta(box) : c.n; if (nome !== c.n) { c.n = nome; b.querySelector('span').textContent = nome; }
       b.classList.toggle('dt-vuoto', !v);
       b.disabled = c.els.every((e) => e.disabled);
@@ -252,7 +262,8 @@
     ora() { return `<div class="dt-gr">${b.v[0] || 'Nessuna'}</div>${rulli()}<div class="dt-pi">${b.v[0] ? '<button type="button" data-e="senzaora">Nessun orario</button>' : ''}</div>`; },
     lista() {
       const el = b.c.els[0]; let r = '';
-      const voce = (o) => `<button type="button" data-o="${o.index}" aria-pressed="${o.selected}" ${o.disabled ? 'disabled' : ''}><span>${h(o.textContent.trim())}</span>${V}</button>`;
+      const voce = (o) => { const q = posti(o.textContent.trim() + (o.dataset.posti ? ` · ${o.dataset.posti}` : '')); return q ? `<button type="button" class="dt-vp" data-o="${o.index}" aria-pressed="${o.selected}" ${o.disabled ? 'disabled' : ''}><span>${h(q.nome)}${q.nota ? ` <em>${h(q.nota)}</em>` : ''}</span>${V}${q.box}</button>` : semplice(o); };
+      const semplice = (o) => `<button type="button" data-o="${o.index}" aria-pressed="${o.selected}" ${o.disabled ? 'disabled' : ''}><span>${h(o.textContent.trim())}</span>${V}</button>`;
       [...el.children].forEach((c) => { if (c.tagName === 'OPTGROUP') { r += `<p class="dt-gp">${h(c.label)}</p>`; [...c.children].forEach((o) => { r += voce(o); }); } else r += voce(c); });
       const n = el.options.length, lungo = [...el.options].some((o) => o.textContent.trim().length > 22);
       return `${n > 14 ? '<input class="dt-cerca" type="search" placeholder="Cerca" aria-label="Cerca nell’elenco" autocomplete="off">' : ''}<div class="dt-op${n > 7 || lungo ? ' dt-fitto' : ''}">${r}</div>`;
