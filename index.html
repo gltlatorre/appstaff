@@ -80,7 +80,7 @@ a.card:active{transform:scale(.98)}
 .as-r .ck{flex:1;min-height:0}.as-r small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .as-ref{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);cursor:pointer;white-space:nowrap}
 .as-ref input{width:18px;height:18px;margin:0;accent-color:var(--red)}
-.as-ref:has(input:checked){color:var(--red)}
+.as-ref{flex:none;width:76px;min-height:44px;justify-content:center}.ref-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;margin-top:14px;padding:8px 0;background:var(--card,#fff);font-size:13px;font-weight:800;color:var(--mute)}.ref-h span:last-child{width:76px;text-align:center}
 .as-f{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font-size:16px;outline:0;margin-bottom:4px}
 .st{display:inline-flex;width:20px;height:20px;flex:none;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;line-height:1}
 .st.ok{background:#1E9E52}.st.due{background:var(--red)}.st.na{background:#D4D4D8}
@@ -852,7 +852,7 @@ html.night .tu-m{border-top-color:rgba(255,255,255,.08);background:#1B1B1F}
 <body data-g="b">
 <script>(function(){try{var t=localStorage.getItem('staff-theme')||'light';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('night')}catch(e){}})()</script>
 <div id="splash" role="status" aria-label="Caricamento di Staff PDG Young"><img class="sp-logo" src="/icon-192.png" alt=""><span class="sp-name">Staff PDG Young</span><span class="sp-bar"></span></div>
-<link rel="stylesheet" href="/schede.css?v=81e954f8">
+<link rel="stylesheet" href="/schede.css?v=80ba1c79">
 <script src="/kit.js?v=f855f7b6"></script>
 <script src="/schede.js?v=d1f33c33"></script>
 <script src="/stampa.js?v=88515397"></script>
@@ -1502,10 +1502,10 @@ function staffTab(){const l=S.staff.slice().sort((a,b)=>(a.n+' '+a.c).localeComp
  ${note}</div>${nav('r')}`}
 function staffSheet(id){const p=P(id);if(!p)return;const adm=ADM(),r=GR().filter(x=>svc(id).some(y=>y.roleId===x.id));
  const ev=sorted().filter(e=>e.start&&days(endOf(e))>=0).map(e=>[e,pairs(e).filter(x=>x[0]===id).map(x=>x[1])]).filter(x=>x[1].length);
- const ruoli=adm?`<div class="sch-ed">${GR().map(g=>{const m=svc(id).find(y=>y.roleId===g.id);return `<div class="sch-er"><label class="ck"><input type="checkbox" name="w_${esc(g.id)}" ${m?'checked':''}><span>${esc(g.name)}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(g.id)}" ${m&&m.lead?'checked':''}>Referente</label></div>`}).join('')}</div>`
+ const ruoli=adm?`<div class="sch-ed">${GR().map(g=>{const m=svc(id).find(y=>y.roleId===g.id);return `<div class="sch-er"><label class="ck"><input type="checkbox" name="w_${esc(g.id)}" ${m?'checked':''}><span>${esc(g.name)}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(g.id)}" aria-label="Referente ${esc(g.name)}" ${m&&m.lead?'checked':''}></label></div>`}).join('')}</div>`
   :r.length?`<ul class="sch-l">${r.map(x=>`<li><span>${esc(x.name)}</span>${isLead(id,x.id)?'<span class="ref">Referente</span>':''}</li>`).join('')}</ul>`:'<p class="m" style="margin:0">Nessun ruolo.</p>';
  sheet('Scheda',`<div class="sch">${av(id,76,'st-av')}<div class="sch-n">${esc(nome(id))}</div>${r.length?`<div class="sch-s">${esc(r.map(x=>x.name).join(' · '))}</div>`:''}</div>
- <div class="sch-h">Ruoli</div>${ruoli}
+ ${adm?refH('Ruoli'):'<div class="sch-h">Ruoli</div>'}${ruoli}
  ${ev.length?`<div class="sch-h">Nei prossimi eventi</div>${ev.map(([e,l])=>`<div class="sch-ev"><div class="sch-et">${esc(e.name)}<small>${esc(range(e))}</small></div><ul class="sch-l">${l.map(x=>`<li><span>${esc(x.name)}</span>${refOf(e,x)===id?'<span class="ref">Referente</span>':''}</li>`).join('')}</ul></div>`).join('')}`:''}`,
  adm?f=>{const keep=(p.services||[]).filter(x=>!GR().some(g=>g.id===x.roleId));p.services=keep.concat(GR().filter(g=>f.get('w_'+g.id)==='on'||f.get('l_'+g.id)==='on').map(g=>({roleId:g.id,lead:f.get('l_'+g.id)==='on'})));genSave(['services']);avviso('Ruoli salvati')}:null);
  const d=document.getElementById('dlg');d.querySelectorAll('.sch-er .as-ref input').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}})}
@@ -1699,9 +1699,9 @@ function importSheet(e){const g=GR();if(!g.length){avviso('Non ci sono ruoli gen
 function assignSheet(e,r){const inf=infoOf(e,r),refN=norm(inf.ref||'');
  const altri=p=>(e.sroles[p]||[]).filter(x=>x!==r.id).map(x=>(e.roles.find(y=>y.id===x)||{}).name).filter(Boolean).join(', ');
  const righe=S.staff.map(p=>{const on=(e.sroles[p.id]||[]).includes(r.id),isRef=norm(nome(p.id))===refN,o=altri(p.id);
-  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${on?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${e.excluded[p.id]?'<small>non presente all’evento</small>':o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="radio" name="ref" value="${esc(nome(p.id))}" ${isRef?'checked':''}>Referente</label></div>`}).join('')
+  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${on?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${e.excluded[p.id]?'<small>non presente all’evento</small>':o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="radio" name="ref" value="${esc(nome(p.id))}" aria-label="Referente: ${esc(nome(p.id))}" ${isRef?'checked':''}></label></div>`}).join('')
   +(e.ext||[]).map(x=>{const on=((e.xroles||{})[x.id]||[]).includes(r.id);return `<div class="as-r" data-n="${esc(norm(x.name))}"><label class="ck"><input type="checkbox" name="wx_${esc(x.id)}" ${on?'checked':''}>${av('x:'+x.id,32)}<span>${esc(x.name)}<small>esterno</small></span></label></div>`}).join('');
- sheet(r.name+' · '+e.name,`<input class="as-f" type="search" placeholder="Cerca una persona" aria-label="Cerca una persona" data-cerca>${righe}<label class="ck" style="font-size:14px;color:var(--mute)"><input type="radio" name="ref" value="" ${refN?'':'checked'}>Nessun referente</label>`,
+ sheet(r.name+' · '+e.name,`<input class="as-f" type="search" placeholder="Cerca una persona" aria-label="Cerca una persona" data-cerca>${refH('Persone')}${righe}<label class="ck" style="font-size:14px;color:var(--mute)"><input type="radio" name="ref" value="" ${refN?'':'checked'}>Nessun referente</label>`,
  f=>{S.staff.forEach(p=>{const l=(e.sroles[p.id]||[]).filter(x=>x!==r.id);if(f.get('w_'+p.id)==='on')l.push(r.id);if(l.length)e.sroles[p.id]=l;else delete e.sroles[p.id]});
   e.xroles=e.xroles||{};(e.ext||[]).forEach(x=>{const l=(e.xroles[x.id]||[]).filter(y=>y!==r.id);if(f.get('wx_'+x.id)==='on')l.push(r.id);if(l.length)e.xroles[x.id]=l;else delete e.xroles[x.id]});
   const ref=f.get('ref')||'';const pr=S.staff.find(p=>nome(p.id)===ref);if(pr&&!(e.sroles[pr.id]||[]).includes(r.id))(e.sroles[pr.id]=e.sroles[pr.id]||[]).push(r.id);
@@ -1711,18 +1711,21 @@ function assignSheet(e,r){const inf=infoOf(e,r),refN=norm(inf.ref||'');
 function genAssignSheet(r){
  const altri=p=>svc(p).filter(x=>x.roleId!==r.id).map(x=>(GR().find(g=>g.id===x.roleId)||{}).name).filter(Boolean).join(', ');
  const righe=S.staff.map(p=>{const m=svc(p.id).find(x=>x.roleId===r.id),o=altri(p.id);
-  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${m?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(p.id)}" ${m&&m.lead?'checked':''}>Referente</label></div>`}).join('');
- sheet(r.name,`<input class="as-f" type="search" placeholder="Cerca una persona" aria-label="Cerca una persona" data-cerca>${righe}`,
+  return `<div class="as-r" data-n="${esc(norm(nome(p.id)))}"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${m?'checked':''}>${av(p.id,32)}<span>${esc(nome(p.id))}${o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(p.id)}" aria-label="Referente: ${esc(nome(p.id))}" ${m&&m.lead?'checked':''}></label></div>`}).join('');
+ sheet(r.name,`<input class="as-f" type="search" placeholder="Cerca una persona" aria-label="Cerca una persona" data-cerca>${refH('Persone')}${righe}`,
  f=>{S.staff.forEach(p=>{const w=f.get('w_'+p.id)==='on',l=f.get('l_'+p.id)==='on';const rest=(p.services||[]).filter(x=>x.roleId!==r.id);p.services=w||l?rest.concat([{roleId:r.id,lead:l}]):rest});genSave(['services'])});
  cercaInScheda()}
 function cercaInScheda(){const d=document.getElementById('dlg'),q=d.querySelector('[data-cerca]');if(!q)return;
- q.oninput=()=>{const t=norm(q.value);d.querySelectorAll('.as-r').forEach(r=>{r.style.display=!t||r.dataset.n.includes(t)?'':'none'})};
- d.querySelectorAll('.as-ref input[type=checkbox]').forEach(c=>c.onchange=()=>{if(c.checked){const w=d.querySelector(`[name="w_${c.name.slice(2)}"]`);if(w)w.checked=true}});
- d.querySelectorAll('.as-ref input[type=radio]').forEach(c=>c.onchange=()=>{const w=c.closest('.as-r')?.querySelector('input[type=checkbox]');if(w)w.checked=true})}
+ q.oninput=()=>{const t=norm(q.value);d.querySelectorAll('.as-r').forEach(r=>{r.style.display=!t||r.dataset.n.includes(t)?'':'none'})};}
+/* Colonna «Referente»: il titolo sta una volta sola in alto. Chi è referente ha per forza il ruolo; tolto il ruolo, non è più referente. */
+const refH=t=>`<div class="ref-h"><span>${t}</span><span aria-hidden="true">Referente</span></div>`;
+document.addEventListener('change',e=>{const c=e.target,g=c.closest&&c.closest('#dlg .as-r,#dlg .sch-er');if(!g)return;const l=g.querySelector('.as-ref input'),w=g.querySelector('.ck input');if(!l||!w)return;
+ if(c===l&&l.checked)w.checked=true;
+ else if(c===w&&!w.checked&&l.checked){l.checked=false;if(l.type==='radio'){const n=document.querySelector('#dlg input[type=radio][name=ref][value=""]');if(n)n.checked=true}}});
 function genRoleSheet(rid){const r=GR().find(x=>x.id===rid);
  const others=p=>svc(p.id).filter(x=>x.roleId!==rid).map(x=>(GR().find(g=>g.id===x.roleId)||{}).name).join(', ');
  sheet(r?r.name:'Nuovo ruolo',inp('Nome del ruolo','name',r?r.name:'')+fld('Descrizione',`<textarea name="d" rows="3">${esc(r?r.desc:'')}</textarea>`)
-  +`<div class="rb"><b style="font-size:14px">Chi se ne occupa</b>${S.staff.map(p=>{const mine=r&&svc(p.id).find(x=>x.roleId===rid),o=others(p);return `<div style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px"><label class="ck" style="flex:1"><input type="checkbox" name="w_${esc(p.id)}" ${mine?'checked':''}><span>${esc(nome(p.id))}${o?`<br><small class="m" style="font-weight:500">Ha già: ${esc(o)}</small>`:''}</span></label><label class="ck" style="font-size:13px;color:var(--mute)"><input type="checkbox" name="l_${esc(p.id)}" ${mine&&mine.lead?'checked':''}>Referente</label></div>`}).join('')}</div>`,
+  +`<div class="rb">${refH('Chi se ne occupa')}${S.staff.map(p=>{const mine=r&&svc(p.id).find(x=>x.roleId===rid),o=others(p);return `<div class="as-r"><label class="ck"><input type="checkbox" name="w_${esc(p.id)}" ${mine?'checked':''}><span>${esc(nome(p.id))}${o?`<small>ha già: ${esc(o)}</small>`:''}</span></label><label class="as-ref"><input type="checkbox" name="l_${esc(p.id)}" aria-label="Referente: ${esc(nome(p.id))}" ${mine&&mine.lead?'checked':''}></label></div>`}).join('')}</div>`,
  f=>{const name=f.get('name').trim();if(!name)return 'Scrivi il nome del ruolo.';let ro=r;
   if(!ro){ro={id:uid(),name,desc:''};S.genRoles.push(ro)}ro.name=name;ro.desc=f.get('d').trim();
   S.staff.forEach(p=>{const w=f.get('w_'+p.id)==='on',l=f.get('l_'+p.id)==='on';const rest=(p.services||[]).filter(x=>x.roleId!==ro.id);p.services=w||l?rest.concat([{roleId:ro.id,lead:l}]):rest});

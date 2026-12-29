@@ -135,3 +135,5 @@ html:root #stz-mbox .sx-pl > svg, html:root #stz-mbox .sx-hd svg { color:var(--h
 .dt-po i { display:flex; gap:3px; } .dt-po u { width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; text-decoration:none; } .dt-po u.si { background:currentColor; }
 .dt-po.piena { background:var(--b); color:var(--bt); } .dt-po.over { background:#E0001B; color:#fff; }
 .dt-ro b.dt-conposti { display:flex; align-items:center; justify-content:flex-end; gap:12px; overflow:visible; } .dt-ro .dt-po b { flex:none; font-size:18px; text-align:center; overflow:visible; } .dt-ro .dt-po { min-height:44px; }
+/* titolo unico della colonna «Referente» */
+#dlg.dt .ref-h { background:var(--s); color:var(--h); font-size:15px; border-bottom:1.5px solid var(--l); } #dlg.dt .as-ref input { width:30px; height:30px; border-radius:10px; } #dlg.dt .as-ref input[type=radio] { border-radius:50%; }
