@@ -116,6 +116,10 @@ for a_, b_ in [('class="chip', 'class="zchip'), ("'bed x'", "'bed zx'"), ('<span
                ('class="edit"', 'class="zedit"'), ('class="head"', 'class="zhead"'), ('class="sum tab"', 'class="sum ztab"'), ('c-info tab ', 'c-info ztab ')]:
     js = js.replace(a_, b_)
 js = js.replace('var(--', 'var(--z-')
+# l'eliminazione di un iscritto chiede conferma con la scheda rossa dell'app
+js = rep(js, "function eliminaIscritto(p){", "async function eliminaIscritto(p){")
+js = rep(js, "if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;",
+         "if(!(await KIT.ask(`Eliminare ${full(p)}?\n\n${p.stanza?`Perderà la stanza ${p.stanza}. `:''}Nel foglio la riga resta, segnata come «Eliminato».`,{ok:'Elimina'})))return;")
 # i tasti di modifica hanno già la classe w-only nel pannello
 out = ("/* Gestione stanze Winter Camp dentro Staff PDG Young. FILE GENERATO da tools/build_stanze.py\n"
        "   a partire da Stanze-Camp/pagine/gestione/index.html: non modificarlo a mano. */\n"

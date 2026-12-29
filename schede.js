@@ -38,8 +38,10 @@
     return [c, (Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) * 2.04) / LATO];
   }
   const CURVA = 'cubic-bezier(.32,.06,.14,1)';
+  let altra = null; /* finestra aperta che non è un <dialog> */
   function entra(d, el) {
     punto(d, el);
+    if (d.tagName !== 'DIALOG') { altra = d; d._r = d.getBoundingClientRect(); d._s = colore(d); }
     if (RM() || !d.animate) { barra(); return; }
     if (d._fine) d._fine();
     const [c, s] = cerchio(d, d.getBoundingClientRect());
@@ -53,14 +55,16 @@
   /* In uscita si chiude subito la scheda vera e resta solo il cerchio di colore che torna al punto di partenza. */
   function esce(d) {
     setTimeout(barra, 360);
-    if (RM() || !d.open || !d.animate) return;
+    if (altra === d) altra = null;
+    if (RM() || (d.tagName === 'DIALOG' && !d.open) || !d.animate) return;
     if (d._fine) d._fine();
-    const r = d.getBoundingClientRect(), g = document.createElement('div'), [c, s] = cerchio(d, r);
+    const r = d._r || d.getBoundingClientRect(), g = document.createElement('div'), [c, s] = cerchio(d, r);
+    if (d._s) c.style.background = d._s;
     g.className = 'dt-via'; g.setAttribute('aria-hidden', 'true');
     g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(d).borderRadius}`;
     g.appendChild(c);
     /* Il pannello nero si chiude sopra la scheda arancio, che sta nello strato più alto: il cerchio va messo lì dentro */
-    const sotto = d.classList.contains('dt') ? null : [...document.querySelectorAll('dialog.dt[open]')].pop();
+    const sotto = d.classList.contains('dt') || d.tagName !== 'DIALOG' ? null : [...document.querySelectorAll('dialog.dt[open]')].pop();
     if (sotto) { const q = sotto.getBoundingClientRect(); g.style.left = `${r.left - q.left}px`; g.style.top = `${r.top - q.top}px`; }
     (sotto || document.body).appendChild(g);
     c.animate([{ transform: `scale(${s})` }, { transform: 'scale(0)' }], { duration: 320, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }).onfinish = () => g.remove();
@@ -69,7 +73,7 @@
   /* La scheda si ferma sotto l'orologio, con gli angoli tondi: quella zona resta del colore della pagina.
      iOS 26 la tinge copiando ciò che trova sul bordo alto, e lo fa in ritardo: la fascia tiene fermo il colore giusto. */
   function barra() {
-    const su = innerWidth < 700 && document.querySelector('dialog.dt[open],dialog.dt-ed[open],dialog.kit-ask[open]');
+    const su = innerWidth < 700 && (document.querySelector('dialog.dt[open],dialog.dt-ed[open],dialog.kit-ask[open]') || (altra && altra.isConnected && altra.getClientRects().length ? altra : null));
     let e = document.querySelector('.dt-fascia');
     if (su && !e) {
       e = document.createElement('div'); e.className = 'dt-fascia'; e.setAttribute('aria-hidden', 'true');
@@ -225,7 +229,7 @@
   const visibile = (r) => r && !r.closest('[hidden]');
   function prossimo(c) {
     if (!c.riga || !c.riga.isConnected) return null;
-    const s = document.getElementById('dlg');
+    const s = c.riga.closest('#dlg,#stz-mbox') || document.getElementById('dlg');
     const tutte = [...s.querySelectorAll('.dt-ro')].filter((r) => (visibile(r) || r._dt === c) && !r.disabled);
     const e = tutte.findIndex((r) => r._dt.eroe);
     if (e > 0) tutte.unshift(tutte.splice(e, 1)[0]);
@@ -359,7 +363,7 @@
         if (el.value !== v) { el.value = v; fire(el); }
       }
     }
-    const s = document.getElementById('dlg'); if (s && s.open) sincro(s);
+    const s = b.c.riga ? b.c.riga.closest('#dlg,#stz-mbox') : document.getElementById('dlg'); if (s) sincro(s);
     if (window.KIT) KIT.syncAll();
   }
   function avanti() {
@@ -401,7 +405,7 @@
     }
   }
   /* Tendine, date e orari fuori dalle schede: stesso pannello nero */
-  function modifica(el, n) { const t = tipo(el); if (!t) return false; apriPannello({ t, n: n || 'Scegli', els: [el] }, el.nextElementSibling && el.nextElementSibling.classList.contains('kit-field') ? el.nextElementSibling : null, false); return true; }
+  function modifica(el, n, da) { const t = tipo(el); if (!t) return false; apriPannello({ t, n: n || 'Scegli', els: [el] }, da || (el.nextElementSibling && el.nextElementSibling.classList.contains('kit-field') ? el.nextElementSibling : null), false); return true; }
   /* Con la tastiera aperta la scheda si accorcia: «Avanti», la spunta e «Salva» restano visibili */
   const vv = window.visualViewport;
   function misura() {
@@ -409,5 +413,39 @@
     [ed, document.getElementById('dlg')].forEach((d) => { if (!d) return; d.style.height = tasti ? `${Math.round(vv.height) - 10}px` : ''; d.style.top = tasti ? `${Math.round(vv.offsetTop) + 10}px` : ''; d.style.bottom = tasti ? 'auto' : ''; d.classList.toggle('dt-tasti', !!tasti); });
   }
   if (vv) { vv.addEventListener('resize', misura); vv.addEventListener('scroll', misura); }
+  /* ---------- Finestre dello strumento Stanze (stanze.js le disegna in #stz-mbox) ---------- */
+  function vesti(m) {
+    m.querySelectorAll('.fld').forEach((f) => {
+      if (f.dataset.dt) return; f.dataset.dt = '1';
+      const els = [...f.querySelectorAll('input,select')], l = f.querySelector('label'); if (els.length !== 1 || !l) return;
+      const t = tipo(els[0]); if (!t) return;
+      const c = { t, n: l.textContent.trim(), els };
+      nascondi(els[0]); f.classList.add('dt-campo'); f.appendChild(riga(c));
+      const w = f.closest('.two'); if (w) w.classList.add('dt-largo');
+    });
+    const t = m.querySelector('h2'); if (t && !t.dataset.l) { const n = (t.firstChild && t.firstChild.textContent || '').length; t.dataset.l = n > 34 ? 2 : n > 18 ? 1 : 0; }
+    if (!m.querySelector('[data-mclose].sx-ib,.dt-xz')) m.insertAdjacentHTML('afterbegin', `<button type="button" class="dt-xz" data-mclose aria-label="Chiudi">${X}</button>`);
+    sincro(m);
+  }
+  function seguiStanze(m) {
+    const w = m.parentNode; let su = false;
+    const vedi = () => {
+      const ora = w.classList.contains('show') && m.childNodes.length > 0;
+      if (ora) vesti(m);
+      if (ora && !su) { su = true; entra(m); } else if (!ora && su) { su = false; esce(m); }
+    };
+    m.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.dt-ro'); if (b && b._dt) { ev.preventDefault(); apriPannello(b._dt, b, false); return; }
+      const s = ev.target.closest('.sx-rs'), sel = s && s.querySelector('select'); if (sel && !sel.disabled) { ev.preventDefault(); apriPannello({ t: 'lista', n: 'Stanza', els: [sel] }, s, false); }
+    });
+    ['input', 'change'].forEach((t) => m.addEventListener(t, () => setTimeout(() => sincro(m), 0)));
+    new MutationObserver(vedi).observe(w, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver((l) => { if (l.some((x) => [...x.addedNodes, ...x.removedNodes].some((n) => !(n.nodeType === 1 && /dt-(cerchio|fascia|xz)/.test(n.className || ''))))) vedi(); }).observe(m, { childList: true });
+    vedi();
+  }
+  new MutationObserver((l) => l.forEach((x) => x.addedNodes.forEach((n) => { if (n.id === 'stz-modal') seguiStanze(n.querySelector('#stz-mbox')); }))).observe(document.body || document.documentElement, { childList: true });
+  /* Il tasto indietro/Esc: prima il pannello, poi la finestra */
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && b) { ev.stopImmediatePropagation(); ev.preventDefault(); chiudi(false); } }, true);
+
   window.SCHEDE = { pronta, esce, entra, modifica };
 })();

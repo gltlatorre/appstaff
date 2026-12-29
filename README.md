@@ -57,3 +57,4 @@ In `index.html`, `APP_V` e `APP_D` sono il numero e la data mostrati in Impostaz
 
 ## Schede «Dal tasto»
 `schede.js` + `schede.css` (nate in App Gian): ogni `sheet()` diventa una scheda bianca, nera con il tema scuro (`html.night`), rossa per `conferma()`. Ogni `.f` con un solo campo semplice diventa una riga che si modifica in un pannello del colore opposto; il campo vero resta nel modulo, quindi i salvataggi non cambiano. Se modifichi `schede.js`, `schede.css` o `kit.js`, aggiorna il `?v=` in `index.html`. `body` ha `data-g`: dentro il pannello cercare sempre con `ed.contains`.
+Anche le finestre di Stanze (`#stz-mbox`, vestite da `seguiStanze` in `schede.js`) e i filtri dei Grace Labs (stile dentro `inserimenti.js`) usano questo aspetto. ATTENZIONE: `inserimenti.js` è stato modificato a mano dopo la generazione (ordinamento, filtri): non rigenerarlo con `tools/build_ins.py` senza prima riportare le modifiche.

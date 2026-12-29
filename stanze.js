@@ -408,9 +408,11 @@ function schedaModal(p){
   box.querySelector('.rsel').onchange=e=>{assegna(p,e.target.value);schedaModal(p);};
   if(!roOnly()){$('#sc-ed').onclick=()=>iscrittoModal(p);$('#sc-del').onclick=()=>eliminaIscritto(p);}
 }
-function eliminaIscritto(p){
+async function eliminaIscritto(p){
   if(inAttesa(p))return;
-  if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;
+  if(!(await KIT.ask(`Eliminare ${full(p)}?
+
+${p.stanza?`Perderà la stanza ${p.stanza}. `:''}Nel foglio la riga resta, segnata come «Eliminato».`,{ok:'Elimina'})))return;
   salvaPassi([{action:'deleteIscritto',orig:{row:p.row,key:p.key}}],`${full(p)} eliminato`,()=>{iscritti=iscritti.filter(x=>x!==p);});
 }
 
