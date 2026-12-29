@@ -54,3 +54,6 @@ In `index.html`, `APP_V` e `APP_D` sono il numero e la data mostrati in Impostaz
 
 ## Controlli e animazioni
 `kit.js` è lo stesso file di `appgian/src/kit.js`: tendine, date, orari, tastierino numerico e conferme in stile app, più le animazioni (pressione, passaggio tra sezioni, schede che si espandono, comparsa in cascata). Se lo cambi in un'app, copialo anche nell'altra.
+
+## Schede «Dal tasto»
+`schede.js` + `schede.css` (nate in App Gian): ogni `sheet()` diventa una scheda bianca, nera con il tema scuro (`html.night`), rossa per `conferma()`. Ogni `.f` con un solo campo semplice diventa una riga che si modifica in un pannello del colore opposto; il campo vero resta nel modulo, quindi i salvataggi non cambiano. Se modifichi `schede.js`, `schede.css` o `kit.js`, aggiorna il `?v=` in `index.html`. `body` ha `data-g`: dentro il pannello cercare sempre con `ed.contains`.

@@ -115,6 +115,7 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     document.body.appendChild(d);
     const close = (val) => new Promise((res) => {
       if (!d.open) { d.remove(); res(); return; }
+      if (window.SCHEDE && d.classList.contains('kit-ask')) { SCHEDE.esce(d); d.close(); d.remove(); res(); return; }
       if (RM()) { d.close(); d.remove(); res(); return; }
       d.classList.add('closing');
       setTimeout(() => { d.close(); d.remove(); res(); }, 230);
@@ -138,6 +139,8 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
       const title = o.title || (parts.length > 1 ? parts.shift() : (o.danger === false ? 'Confermi?' : parts.length && parts[0].length < 70 ? parts.shift() : 'Confermi?'));
       const msg = parts.join('\n\n');
       openSheet(`${head(title)}${msg ? `<p class="kit-msg">${esc(msg)}</p>` : ''}<div class="kit-foot"><button type="button" class="kit-btn" data-v="0">${esc(o.no || 'Annulla')}</button><button type="button" class="kit-btn ${o.danger === false ? 'pri' : 'danger'}" data-v="1">${esc(o.ok || 'Conferma')}</button></div>`, (d, close) => {
+        d.classList.add('kit-ask'); if (o.danger !== false) d.classList.add('kit-ne');
+        if (window.SCHEDE) SCHEDE.entra(d);
         d._cancel = () => { if (!done) { done = true; close().then(() => resolve(false)); } };
         d.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { if (done) return; done = true; close().then(() => resolve(b.dataset.v === '1')); });
       });
@@ -184,6 +187,7 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
   }
   function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   function pickSelect(s) {
+    if (window.SCHEDE && SCHEDE.modifica(s, labelOf(s, 'Scegli'))) return;
     const title = labelOf(s, 'Scegli');
     let rows = '';
     [...s.children].forEach((c) => {
@@ -215,6 +219,7 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     return `${d.getDate()} ${MES3[d.getMonth()]} ${d.getFullYear()}`;
   }
   function pickDate(inp) {
+    if (window.SCHEDE && inp.type === 'date' && SCHEDE.modifica(inp, labelOf(inp, 'Data'))) return;
     const lab = labelOf(inp, '');
     const monthMode = inp.type === 'month';
     const min = parseD(inp.min), max = parseD(inp.max);
@@ -253,6 +258,7 @@ input.kit-padded.kit-on{box-shadow:0 0 0 2px var(--kit-acc)!important}
     });
   }
   function pickTime(inp) {
+    if (window.SCHEDE && SCHEDE.modifica(inp, labelOf(inp, 'Orario'))) return;
     const lab = labelOf(inp, 'Scegli l\u2019orario');
     const [h0, m0] = (inp.value || '').split(':').map(Number);
     let h = Number.isFinite(h0) ? h0 : null, m = Number.isFinite(m0) ? m0 : null;

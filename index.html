@@ -852,7 +852,9 @@ html.night .tu-m{border-top-color:rgba(255,255,255,.08);background:#1B1B1F}
 <body data-g="b">
 <script>(function(){try{var t=localStorage.getItem('staff-theme')||'light';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('night')}catch(e){}})()</script>
 <div id="splash" role="status" aria-label="Caricamento di Staff PDG Young"><img class="sp-logo" src="/icon-192.png" alt=""><span class="sp-name">Staff PDG Young</span><span class="sp-bar"></span></div>
-<script src="/kit.js"></script>
+<link rel="stylesheet" href="/schede.css?v=fc5fc884">
+<script src="/kit.js?v=f855f7b6"></script>
+<script src="/schede.js?v=574f3311"></script>
 <script src="/stampa.js?v=88515397"></script>
 <script src="/push.js"></script>
 <script src="/stanze.js?v=e41ce815"></script>
@@ -1165,8 +1167,9 @@ async function ricarica(){try{entra(await api('data'),true)}catch(x){errore(x)}}
 async function patch(e,keys){render();const p={};keys.forEach(k=>p[k]=e[k]);try{await api('evPatch',{evento:e.id,patch:p})}catch(x){errore(x);ricarica()}}
 
 /* ===== Scheda dal basso per modificare ===== */
-function sheet(title,body,onSave,extra=[],saveL){const noSave=!onSave;
+function sheet(title,body,onSave,extra=[],saveL,rossa){const noSave=!onSave;
  let d=document.getElementById('dlg');if(!d){d=document.createElement('dialog');d.id='dlg';document.body.appendChild(d)}
+ const aperta=d.open;d.className=rossa?'rossa':'';
  d.innerHTML=`<form class="sh" novalidate><div class="sh-h"><span>${esc(title)}</span><button type="button" class="icon-btn" data-close aria-label="Chiudi">${ic('x',18,2)}</button></div>
  <div class="sh-b">${body}</div><p class="err" id="sherr" role="alert"></p>
  <div class="sh-f">${extra.map((x,i)=>`<button type="button" class="ghost ${x.danger?'danger':''}" data-i="${i}">${esc(x.l)}</button>`).join('')}${noSave?'':`<button class="cta" type="submit">${esc(saveL||'Salva')}</button>`}</div></form>`;
@@ -1175,8 +1178,8 @@ function sheet(title,body,onSave,extra=[],saveL){const noSave=!onSave;
  d.querySelector('[data-close]').onclick=()=>d.close();
  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{extra[+b.dataset.i].fn();d.close()});
  d.addEventListener('click',ev=>{if(ev.target===d)d.close()},{once:true});
- d.showModal()}
-function conferma(titolo,testo,ok,label='Elimina'){sheet(titolo,`<p style="margin:0;color:var(--mute)">${esc(testo)}</p>`,null,[{l:'Annulla',fn:()=>{}},{l:label,danger:true,fn:ok}])}
+ if(!d.open)d.showModal();SCHEDE.pronta(d,aperta)}
+function conferma(titolo,testo,ok,label='Elimina'){sheet(titolo,`<p style="margin:0;color:var(--mute)">${esc(testo)}</p>`,null,[{l:'Annulla',fn:()=>{}},{l:label,danger:true,fn:ok}],null,true)}
 const fld=(l,inner)=>`<label class="f"><span>${esc(l)}</span>${inner}</label>`;
 const inp=(l,n,v='',t='text',x='')=>fld(l,`<input name="${n}" type="${t}" value="${esc(v)}" ${x}>`);
 const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('');
