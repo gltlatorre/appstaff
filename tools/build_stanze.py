@@ -122,6 +122,36 @@ js = rep(js, "if(sel)return `<option value=\"${s.id}\" selected>", "if(sel)retur
 js = rep(js, "function eliminaIscritto(p){", "async function eliminaIscritto(p){")
 js = rep(js, "if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;",
          "if(!(await KIT.ask(`Eliminare ${full(p)}?\n\n${p.stanza?`Perderà la stanza ${p.stanza}. `:''}Nel foglio la riga resta, segnata come «Eliminato».`,{ok:'Elimina'})))return;")
+# elenco delle stanze: riquadro dei posti come nella scelta della stanza, nota in corsivo, tasti in fondo
+a = js.index('return `<div class="room${st==='); b = js.index("</div>`;}).join('')||'<p class=\"muted\">Nessuna stanza.", a)
+js = js[:a] + r"""const n=p.length,po=s.posti||0,cl=st==='over'?'over':po&&n===po?'piena':'libera';
+        const nota=st==='over'?`over +${n-po}`:s.stato==='Non agibile'?'non agibile':po&&n===po?'completa':s.stato?'chiusa':po-n===1&&n?'un posto':'';
+        const segni=po&&po<=12?`<i>${Array.from({length:po},(_,i)=>`<u class="${i<n?`si d-${p[i].sesso}`:''}"></u>`).join('')}</i>`:'';
+        return `<div class="room${st==='over'?' over':''}${s.stato?' shut':''}${!n&&!nota&&String(s.id).length<3?' vuota':''}">
+          <div class="rt"><span class="rn">${esc(s.id)}${nota?`<em>${nota}</em>`:''}</span><span class="rpo ${cl}" aria-label="${n} persone su ${po||'?'} posti"><b>${n}<small>/${po||'?'}</small></b>${segni}</span></div>
+          ${n?`<ul>${p.map(x=>`<li>${esc(full(x))}</li>`).join('')}</ul>`:''}
+          <div class="ra w-only">${n?`<button type="button" class="lockb" data-swap="${esc(s.id)}" title="Scambia con un’altra stanza" aria-label="Scambia la stanza ${esc(s.id)} con un’altra">${ic('swap')}</button>`:''}<button type="button" class="lockb" data-lock="${esc(s.id)}" title="${s.stato?esc(s.stato)+': tocca per riaprire':'Aperta: tocca per segnarla completa'}" aria-label="${s.stato?'Riapri la stanza '+esc(s.id):'Chiudi la stanza '+esc(s.id)}">${ic(lk)}</button></div>
+        """ + js[b:]
+CSS += """
+#stz-main .room{display:flex;flex-direction:column;gap:10px;border-radius:20px;padding:12px}
+#stz-main .room .rt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0}
+#stz-main .room .rn{font-size:26px;line-height:1;font-weight:900;letter-spacing:-.04em;padding-top:4px;min-width:0}
+#stz-main .room .rn em{display:block;margin-top:6px;font-size:12.5px;line-height:1.15;font-weight:500;letter-spacing:0;color:var(--z-muted)}
+#stz-main .room.over .rn em{color:#C40018}
+#stz-main .rpo{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:64px;min-height:48px;padding:6px 9px;border-radius:14px;background:#E6E8EC;color:#0B0B0D}
+#stz-main .rpo b{font-size:19px;line-height:1;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#stz-main .rpo small{font-size:14px;font-weight:700;color:inherit!important;opacity:.7}
+#stz-main .rpo i{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:57px}
+#stz-main .rpo u{width:7px;height:7px;border-radius:50%;border:1.5px solid #7C818A;box-sizing:border-box;text-decoration:none}
+#stz-main .rpo u.si{border-color:currentColor;background:currentColor}
+#stz-main .rpo.libera u.d-M{border-color:#3B82F6;background:#3B82F6}#stz-main .rpo.libera u.d-F{border-color:#EC4899;background:#EC4899}
+#stz-main .rpo.piena{background:#0B0B0D;color:#fff}#stz-main .rpo.over{background:#E0001B;color:#fff}
+#stz-main .room.shut:not(.over) .rpo{opacity:.55}
+#stz-main .room ul{margin:0}
+#stz-main .room .ra{display:flex;justify-content:flex-end;gap:4px;margin-top:auto}
+#stz-main .room.vuota{position:relative}#stz-main .room.vuota .ra{position:absolute;right:80px;top:20px;margin:0}
+#stz-main .room .ra .lockb{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;margin:0}
+"""
 # i tasti di modifica hanno già la classe w-only nel pannello
 out = ("/* Gestione stanze Winter Camp dentro Staff PDG Young. FILE GENERATO da tools/build_stanze.py\n"
        "   a partire da Stanze-Camp/pagine/gestione/index.html: non modificarlo a mano. */\n"
