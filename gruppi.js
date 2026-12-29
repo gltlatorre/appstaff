@@ -81,7 +81,8 @@ const conta=l=>{const m=l.filter(p=>p.sesso==='M').length,w=l.filter(p=>p.sesso=
  return `${l.length} ${l.length===1?'persona':'persone'}${m&&w?` · ${m} M, ${w} F`:''}${e.length?` · età media ${Math.round(e.reduce((a,b)=>a+b,0)/e.length)}`:''}`};
 
 /* ---------- dati ---------- */
-async function foglio(body){const r=await fetch(body?API:API+'?api=data&k='+encodeURIComponent(KEY),body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,k:KEY}),redirect:'follow'}:{redirect:'follow'});
+async function foglio(body){if(!KEY){if(body||!O.load)throw new Error('Sola visualizzazione');return O.load()}
+ const r=await fetch(body?API:API+'?api=data&k='+encodeURIComponent(KEY),body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,k:KEY}),redirect:'follow'}:{redirect:'follow'});
  const j=await r.json();if(!j.ok)throw new Error(/CHIAVE_NON_VALIDA/.test(j.error||'')?'Il collegamento allo strumento Stanze non è più valido.':j.error||'Foglio non raggiungibile.');return j.data}
 function persone(d){by={};rip=0;P=[];d.iscritti.forEach(p=>{const k=p.key||pkey(p.nome,p.cognome);if(by[k]){rip++;return}by[k]={...p,key:k};P.push(by[k])});okP=true;[...sel].forEach(k=>by[k]||sel.delete(k))}
 const prendi=d=>{G=d.groups||{};A=d.ass||{};okG=true};
@@ -211,7 +212,7 @@ function disegna(){const r=document.getElementById('grp');if(!r)return;
  if(!okP||!okG){r.innerHTML=errore?`<p class="mt">${esc(errore)}</p><div class="g-ac"><button type="button" class="g-b" data-a="riprova">Riprova</button></div>`:'<p class="mt">Carico gli iscritti…</p>';return}
  const at=document.activeElement,fq=at&&at.id==='g-q'?[at.selectionStart,at.selectionEnd]:null,y=window.scrollY,gs=gruppi(),s=senza().length,barra=!!(sel.size&&O.edit&&vista==='lista');
  r.innerHTML=`<div class="g-st"><span><b>${P.length}</b> iscritti</span><span><b>${gs.reduce((n,g)=>n+caps(g).length,0)}</b> responsabili</span><span><b>${gs.length}</b> gruppi</span><span><b>${s}</b> senza gruppo</span></div>
- <div class="g-ac">${O.edit?'<button type="button" class="g-b k" data-a="dividi">Dividi a caso</button><button type="button" class="g-b" data-a="nuovo">Aggiungi persona</button>':''}${gs.length?'<button type="button" class="g-b" data-a="copia">Copia elenco</button><button type="button" class="g-b" data-a="stampa">Stampa</button>':''}</div>
+ <div class="g-ac">${O.edit?'<button type="button" class="g-b k" data-a="dividi">Dividi a caso</button>'+(KEY?'<button type="button" class="g-b" data-a="nuovo">Aggiungi persona</button>':''):''}${gs.length?'<button type="button" class="g-b" data-a="copia">Copia elenco</button><button type="button" class="g-b" data-a="stampa">Stampa</button>':''}</div>
  <div class="g-tb" role="tablist"><button type="button" role="tab" aria-selected="${vista==='lista'}" data-v="lista">Iscritti</button><button type="button" role="tab" aria-selected="${vista==='gruppi'}" data-v="gruppi">Gruppi</button></div>
  ${vista==='lista'?lista(gs):schede(gs)}
  ${barra?`<div class="g-bar" role="toolbar" aria-label="Persone selezionate"><p><span aria-live="polite">${sel.size} ${sel.size===1?'selezionato':'selezionati'}</span><button type="button" data-a="desel">Deseleziona</button></p><button type="button" data-a="nomina">Rendi responsabile</button><button type="button" data-a="assegna">Assegna a…</button><button type="button" data-a="caso">Assegna a caso</button></div>`:''}`;r.classList.toggle('sl',barra);
@@ -243,7 +244,7 @@ document.addEventListener('drop',e=>{const z=tr&&zona(e);if(z){e.preventDefault(
 document.addEventListener('dragend',()=>{tr='';luce()});
 const occupato=()=>{const a=document.activeElement,d=document.getElementById('dlg');return attese||tr||(d&&d.open)||(a&&a.closest&&a.closest('#grp')&&/SELECT|INPUT/.test(a.tagName))};
 
-/* o = { key: chiave del foglio, card: id dello strumento, edit, rpc, avviso, conferma, sheet } */
+/* o = { key: chiave del foglio (vuota = sola lettura del foglio con load), card: id dello strumento, edit, rpc, avviso, conferma, sheet } */
 window.GruppiMount=o=>{O=o;if(o.card!==CARD||o.key!==KEY){CARD=o.card;KEY=o.key;okP=okG=false;errore='';sel.clear()}disegna();if(!attese)carica()};
 window.GruppiTest={dividi,stato:()=>({P,G,A}),foglio:foglioGruppi};
 setInterval(()=>{if(document.getElementById('grp')&&okP&&!document.hidden&&!occupato())carica()},45000);

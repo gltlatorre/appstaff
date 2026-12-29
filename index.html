@@ -855,9 +855,9 @@ html.night .tu-m{border-top-color:rgba(255,255,255,.08);background:#1B1B1F}
 <script src="/kit.js"></script>
 <script src="/stampa.js?v=88515397"></script>
 <script src="/push.js"></script>
-<script src="/stanze.js?v=cd8dd93d"></script>
+<script src="/stanze.js?v=e41ce815"></script>
 <script src="/inserimenti.js"></script>
-<script src="/gruppi.js?v=e2aaf147"></script>
+<script src="/gruppi.js?v=1311d1a5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <main id="app"></main>
 <script>
@@ -1406,6 +1406,7 @@ function evento(e){const _b=isSum(e)&&sorted().filter(isSum).length>1;const ds=e
   <a class="card todo-c" href="#evento-${esc(e.id)}-todo"><div class="lab">To do${arr}</div>
    <div class="big">${done}<small>di ${l.length}</small></div>
    <div class="bar" style="margin-top:8px"><span style="width:${l.length?done/l.length*100:0}%"></span></div><span class="m">${e.edit?(l.length-done)+' da fare':'Sola lettura'}</span></a>
+  ${campCards(e)}
  </div>${note}</div>${nav('e')}`}
 
 /* Programma nello stile B: giorni come tessere, ogni momento è una card alta con orario piccolo e titolo grande; quello in corso (o il prossimo, oggi) è nero */
@@ -1948,7 +1949,16 @@ const KIND=()=>(ptCard(PTT)||{}).kind;
 const ACC_L={nessuno:'Non vede',vedi:'Vede',modifica:'Vede e modifica'};
 let PTT='';
 const PT=()=>S.pt||{tools:[],cards:{},alerts:[],manage:false};
-const ptCard=id=>PT().cards[id];
+const ptCard=id=>PT().cards[id]||VI().cards[id];
+/* Vista: gli strumenti degli altri ruoli, in sola visualizzazione (staff_vista). Non entrano in «Per te», nelle novità e nelle notifiche */
+const VI=()=>(S&&S.vista)||{tools:[],cards:{}};
+let viT=0,viBusy=false;
+async function viCarica(force){if(viBusy||!sb||!S||MANAGE()||(!force&&S.vista&&Date.now()-viT<30000))return;viBusy=true;
+ try{const j=await rpc('staff_vista'),t=j.tools||[];tcBy(t,0);const n=JSON.stringify(t);viT=Date.now();if(!S.vista||n!==S.vista.n){S.vista={tools:t,cards:Object.fromEntries(t.map(c=>[c.id,c])),n};if(!document.querySelector('dialog[open]')&&!document.getElementById('stz-main')&&!document.getElementById('grp'))render()}}
+ catch(e){viT=Date.now();if(!S.vista)S.vista={tools:[],cards:{},n:'',err:true}}viBusy=false}
+/* Iscritti e stanze del camp senza chiave: li legge il server (funzione camp-dati) */
+let campP=null,campT=0;
+const campLoad=()=>{if(campP&&Date.now()-campT<20000)return campP;campT=Date.now();campP=(async()=>{const {data,error}=await sb.functions.invoke('camp-dati');if(error||!data||!data.ok){let m='';try{m=(await error.context.json()).error}catch(e){}throw new Error(m||'Il foglio del camp non risponde. Riprova tra poco.')}return data.data})();campP.catch(()=>{campP=null});return campP};
 const roleName=rid=>(GR().find(r=>r.id===rid)||{}).name||'';
 const MANAGE=()=>!!PT().manage;
 const viaLink=t=>!MANAGE()&&t.access==='vedi'&&PT().tools.some(l=>l.kind==='collegamento'&&l.url===t.id)&&!svc(S.me.staffId).some(x=>x.roleId===t.roleId);
@@ -1963,7 +1973,7 @@ const matNeed=d=>+d.need>0?+d.need:isStar(d)?Math.max(1,+d.min+1-(+d.q||0)):1;
 /* Mai avuto: sta solo in «Da comprare» e passa nei materiali quando si compra */
 const matSolo=x=>!(+x.data.q)&&!isStar(x.data)&&matBuy(x);
 const isStar=d=>d.min!==''&&d.min!=null;
-const childrenOf=fid=>PT().tools.filter(t=>t.parent===fid);
+const childrenOf=fid=>PT().tools.concat(VI().tools).filter(t=>t.parent===fid);
 const ptN=id=>{const c=ptCard(id);if(!c)return 0;if(c.kind==='cartella')return childrenOf(id).reduce((n,t)=>n+ptN(t.id),0);if(c.kind==='richieste'&&inRole(c.url))return reqOpen(id).length;if(c.kind==='materiali')return ptItems(id,'mat').filter(matBuy).length;return c.kind==='inserimenti'&&APPR()?ptItems(id,'ins').filter(x=>(x.data.stato||'attesa')==='attesa').length:(+c.nuovi||0)};
 const roleN=rid=>toolsOf(rid).reduce((n,t)=>n+ptN(t.id),0);
 const ptRoles=()=>{const me=S.me.staffId,mine=GR().filter(r=>svc(me).some(x=>x.roleId===r.id)).map(r=>r.id);
@@ -2048,6 +2058,29 @@ function perte(){const l=ptRoles(),me=S.me.staffId;tuCarica();const tm=TU&&TU.mi
  ${ptAltri().length?`<h2 class="sec">Altri strumenti</h2>${toolGrid(ptAltri(),'',null)}`:''}
  ${note}</div>${nav('t')}`}
 
+/* Ruoli per tutto lo staff: si guarda, non si modifica (quello che è assegnato a te resta modificabile) */
+const vTools=rid=>{const mie=toolsOf(rid),ids=new Set(mie.map(t=>t.id));return mie.concat(PT().tools.concat(VI().tools).filter(t=>t.roleId===rid&&!t.parent&&!ids.has(t.id)))};
+function ruoliVista(){viCarica();const me=S.me.staffId,l=GR();
+ return `<div class="app">${duo('ruoli')}<div class="pt-list">${l.map(r=>{const t=vTools(r.id),n=genTeam(r.id).length;
+  return `<a class="card pt-c" href="#ruolo-${esc(r.id)}"><div class="lab"><span class="pt-s">${star(20,2)}</span>${svc(me).some(x=>x.roleId===r.id)?'Il tuo ruolo':'Ruolo'}${arr}</div><div class="pt-t">${esc(r.name)}</div><p class="m">${n} ${n===1?'persona':'persone'}${t.length?' · '+esc(t.map(x=>x.title).join(', ')):''}</p></a>`}).join('')||'<div class="card"><p class="m" style="margin:0">Nessun ruolo.</p></div>'}</div>
+ ${note}</div>${nav('r')}`}
+function ruoloVista(rid){viCarica();const r=GR().find(x=>x.id===rid);if(!r)return ruoliVista();const team=genTeam(rid),t=vTools(rid);
+ return `<div class="app pt-page">${back('ruoli','Ruoli')}
+ <div class="top" style="align-items:flex-end"><div><div class="m pt-rl">${star(15,2)}Ruolo</div><h1>${esc(r.name)}</h1></div></div>
+ <h2 class="sec">${ic('info',22,1.6)}Panoramica</h2>
+ <div class="card rp-c">${r.desc?`<p style="margin:0;white-space:pre-line">${esc(r.desc)}</p>`:'<p class="m" style="margin:0">Nessuna descrizione del ruolo.</p>'}
+  <div class="rp-team">${team.length?team.map(p=>`<button type="button" class="rp-p" data-act="staffp" data-id="${esc(p)}">${av(p,40,isLead(p,rid)?'b':'')}<span class="x"><b>${esc(nome(p))}</b>${isLead(p,rid)?'<span class="ref">Referente</span>':''}</span></button>`).join(''):'<p class="m" style="margin:0">Nessuno nel team.</p>'}</div></div>
+ <h2 class="sec">${star(20,1.8)}Strumenti</h2>
+ ${!S.vista&&!t.length?'<div class="card"><p class="m" style="margin:0">Carico…</p></div>':toolGrid(t,'Nessuno strumento per questo ruolo.',rid)}
+ ${note}</div>${nav('r')}`}
+/* Stanze e Gruppi dentro l'evento Winter Camp: sempre in sola visualizzazione */
+const CAMP={stanze:'Stanze',gruppi:'Gruppi'};
+let campN=null,campNT=0;
+function campConta(){if(!sb||Date.now()-campNT<45000)return;campNT=Date.now();Promise.all([campLoad(),rpc('staff_gruppi',{card:'gruppi'})]).then(([d,g])=>{const n={con:d.iscritti.filter(p=>p.stanza).length,tot:d.iscritti.length,gr:Object.keys(g.groups||{}).length};const prima=JSON.stringify(campN);campN=n;if(prima!==JSON.stringify(n)&&location.hash==='#evento-wintercamp'&&!document.querySelector('dialog[open]'))render()}).catch(()=>{})}
+const campCards=e=>{if(e.id!=='wintercamp')return '';campConta();const c=(k,big,s,m)=>`<a class="card" href="#evento-wintercamp-${k}"><div class="lab">${CAMP[k]}${arr}</div><div class="big">${big}<small>${s}</small></div><span class="m">${m}</span></a>`;
+ return c('stanze',campN?campN.con:'–',campN?'di '+campN.tot:'','Chi è in quale stanza')+c('gruppi',campN?campN.gr:'–',campN&&campN.gr===1?'gruppo':'gruppi','Responsabili e ragazzi')};
+const campVista=(e,t)=>`<div class="app pt-page">${back('evento-'+e.id,e.name)}<div class="top" style="align-items:flex-start"><h1>${CAMP[t]}</h1><span class="ro">Sola lettura</span></div>${campMonta(t)}${note}</div>${nav('e')}`;
+
 /* Pagina del ruolo: panoramica, avvisi del team, strumenti */
 function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();const t=toolsOf(rid),team=genTeam(rid),man=MANAGE();
  return `<div class="app pt-page">${back('perte','Per te')}
@@ -2061,7 +2094,7 @@ function perteRuolo(rid){const r=GR().find(x=>x.id===rid);if(!r)return perte();c
  ${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(rid)}">${ic('plus',20,2)}<span>Aggiungi uno strumento</span></button>`:''}
  ${note}</div>${nav('t')}`}
 
-const toolGrid=(t,vuoto,rid,pin)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='richieste'?(x.url===rid?'Richieste da '+roleName(x.roleId):'Richieste a '+roleName(x.url)):x.kind==='materiali'?(n?n+' da comprare':ptItems(x.id,'mat').length+' materiali'):x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):x.kind==='inserimenti'||(x.kind==='pagina'&&/stanze-gestione/.test(x.url||''))?'':[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}${pin?'~pin':x.kind==='richieste'&&x.url===rid?'~'+esc(rid):''}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(pin?roleName(x.roleId):sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
+const toolGrid=(t,vuoto,rid,pin)=>t.length?`<div class="tl-g">${t.map(x=>{const k=KINDS[x.kind]||{},n=ptN(x.id),lt=x.kind==='collegamento'&&ptCard(x.url),sub=x.kind==='cartella'?childrenOf(x.id).length+' strumenti':x.kind==='richieste'?(x.url===rid?'Richieste da '+roleName(x.roleId):'Richieste a '+roleName(x.url)):x.kind==='materiali'?(n?n+' da comprare':ptItems(x.id,'mat').length+' materiali'):x.kind==='collegamento'?(lt?'Da '+roleName(lt.roleId)+' · sola lettura':'Collegamento'):x.kind==='inserimenti'||(x.kind==='pagina'&&(x.camp||/stanze-gestione/.test(x.url||'')))?'':[norm(k.t||'')===norm(x.title)?'':k.t,x.ev?evName(x.ev):''].filter(Boolean).join(' · ');if(x.access==='riservato')return `<div class="card tl-c" style="opacity:.6"><span class="tl-i">${ic('lock',20,1.8)}</span><b>${esc(x.title)}</b><small>Riservato</small></div>`;return `<a class="card tl-c ${x.kind==='cartella'?'tl-f':''}" href="#perte-${esc(x.id)}${pin?'~pin':x.kind==='richieste'&&x.url===rid?'~'+esc(rid):''}"><span class="tl-i">${ic(k.ic||'ne',20,1.8)}</span>${n?`<span class="tl-n">${nb(n)}</span>`:''}<b>${esc(x.title)}</b><small>${esc(pin?roleName(x.roleId):sub)}</small></a>`}).join('')}</div>`:`<div class="card"><p class="m" style="margin:0">${vuoto}</p></div>`;
 /* Cartella: altri strumenti dentro */
 function ptCartella(c){const man=MANAGE();return `${toolGrid(childrenOf(c.id),'Cartella vuota.',c.roleId)}${man?`<button class="card add-c" data-act="tool-new" data-id="${esc(c.roleId)}" data-day="${esc(c.id)}">${ic('plus',20,2)}<span>Aggiungi uno strumento qui</span></button>`:''}`}
 /* Gestione strumenti (Gian e responsabili) */
@@ -2085,47 +2118,50 @@ function accDefault(card,sid){const c=ptCard(card)||{};const inR=rid=>!!rid&&svc
 function cfgSheet(card){const c=ptCard(card),p={...((c.cfg||{}).people||{})},l=S.staff.slice().sort((a,b)=>(accDefault(card,b.id)!=='nessuno')-(accDefault(card,a.id)!=='nessuno')||nome(a.id).localeCompare(nome(b.id),'it'));
  const L3={vedi:'Visualizza',modifica:'Modifica',nessuno:'No'};
  const row=x=>{const d=accDefault(card,x.id),cur=p[x.id]||'',auto=!cur;return `<div class="cfg-r"><span class="x">${esc(nome(x.id))}${d!=='nessuno'?`<small>${esc(roleName(c.roleId)||'Ruolo')}</small>`:''}</span>
-  <div class="cfg-c"><label class="chk cfg-a"><input type="checkbox" data-auto="${esc(x.id)}" ${auto?'checked':''}> Automatico</label><div class="cfg-s ${auto?'off':''}"><select name="p:${esc(x.id)}" data-def="${d}" aria-label="${esc(nome(x.id))}">${opts(L3,cur||d)}</select></div></div></div>`};
- sheet('Chi vede · '+c.title,`<p class="m" style="margin:0 0 4px;font-size:13px">Con «Automatico» decide il ruolo: chi è nel team ${esc(roleName(c.roleId)||'')} può modificare, gli altri no. Togli la spunta per scegliere tu. Tu e Alessandra vedete sempre tutto.</p><label class="f"><span>Cerca</span><input class="cfg-q" placeholder="Nome o cognome" autocomplete="off"></label><div class="cfg-l">${l.map(row).join('')}</div>`,
+  <div class="cfg-c"><label class="chk cfg-a"><input type="checkbox" data-auto="${esc(x.id)}" ${auto?'checked':''}> Automatico</label><div class="cfg-s ${auto?'off':''}"><select name="p:${esc(x.id)}" data-def="${d==='nessuno'&&c.kind!=='inserimenti'?'vedi':d}" aria-label="${esc(nome(x.id))}">${opts(L3,cur||(d==='nessuno'&&c.kind!=='inserimenti'?'vedi':d))}</select></div></div></div>`};
+ sheet('Chi vede · '+c.title,`<p class="m" style="margin:0 0 4px;font-size:13px">Con «Automatico» decide il ruolo: chi è nel team ${esc(roleName(c.roleId)||'')} può modificare, ${c.kind==='inserimenti'?'gli altri no':'gli altri lo trovano solo nella card Ruoli, in sola visualizzazione; «No» lo nasconde del tutto'}. Togli la spunta per scegliere tu. Tu e Alessandra vedete sempre tutto.</p><label class="f"><span>Cerca</span><input class="cfg-q" placeholder="Nome o cognome" autocomplete="off"></label><div class="cfg-l">${l.map(row).join('')}</div>`,
   async f=>{const people={};document.querySelectorAll('#dlg [data-auto]').forEach(k=>{if(!k.checked){const v=String(f.get('p:'+k.dataset.auto)||'');if(v)people[k.dataset.auto]=v}});
    await rpc('staff_owner_card_cfg',{card,people,url:null});await ptCarica(true);render();avviso('Salvato')});
  const d=document.getElementById('dlg'),q=d.querySelector('.cfg-q');q.oninput=()=>{const t=norm(q.value);d.querySelectorAll('.cfg-r').forEach(r=>r.hidden=!!t&&!norm(r.querySelector('.x').textContent).includes(t))};
  d.querySelectorAll('[data-auto]').forEach(k=>k.onchange=()=>{const w=k.closest('.cfg-c').querySelector('.cfg-s'),sl=w.querySelector('select');w.classList.toggle('off',k.checked);if(k.checked){sl.value=sl.dataset.def;sl.dispatchEvent(new Event('change',{bubbles:true}))}})}
 
 /* Pagina di uno strumento */
-function perteCard(id0){const [id,v0]=String(id0).split('~'),daPin=v0==='pin',via=daPin?undefined:v0,c0=ptCard(id);if(!c0)return perte();
+function perteCard(id0){const [id,v0]=String(id0).split('~'),daPin=v0==='pin',via=daPin?undefined:v0,c0=ptCard(id);if(!c0||c0.vista)setTimeout(viCarica,0);
+ if(!c0)return S.vista||MANAGE()?perte():`<div class="app">${back('ruoli','Ruoli')}<div class="card"><p class="m" style="margin:0">Carico…</p></div>${nav('p')}</div>`;
+ const vis=!!c0.vista,rPag=(r,n)=>back(vis?'ruolo-'+r:'perte-r-'+r,n),nv=nav(vis?'p':'t');
  if(c0.kind==='collegamento'){const t=ptCard(c0.url),pf=c0.parent&&ptCard(c0.parent);
   if(t){PTT=t.id;ptVisto(t.id)}
   const tb={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,materiali:ptMat,richieste:ptReq,stanze:ptStanze,gruppi:ptGruppi}[t&&t.kind];
-  return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):back('perte-r-'+c0.roleId,roleName(c0.roleId)||'Per te')}
+  return `<div class="app pt-page">${pf?back('perte-'+pf.id,pf.title):rPag(c0.roleId,roleName(c0.roleId)||'Per te')}
   <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(roleName(c0.roleId))}</div><h1>${esc(c0.title)}</h1></div>${MANAGE()?`<div class="tl-b"><button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica il collegamento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:''}</div>
   ${t?`<p class="m lk-n">${ic('arrow',15,2)}Da ${esc(roleName(t.roleId))} · ${esc(t.title)} · sola lettura</p>${tb?tb(t,false):''}`:'<div class="card"><p class="m" style="margin:0">Lo strumento collegato non esiste più.</p></div>'}
-  ${note}</div>${nav('t')}`}
+  ${note}</div>${nv}`}
  const c=c0;PTT=id;
  const man=MANAGE(),ed=c.access==='modifica',rq=c.kind==='richieste'&&(via===c.url||(!via&&inRole(c.url)&&!inRole(c.roleId))),rr=rq?c.url:c.roleId,rn=rq?roleName(c.url):roleName(c.roleId);sel.reqV=rq;
  ptVisto(id);
  const body={pagina:ptHR,inserimenti:ptAcc,task:ptOp,lista:ptOp,elenco:ptSvc,contatti:ptSvc,idee:ptCuore,calendario:ptSocial,agenda:ptSocial,comunicazioni:ptRed,grafiche:ptGfx,cartella:ptCartella,materiali:ptMat,richieste:ptReq,stanze:ptStanze,gruppi:ptGruppi}[c.kind];
  const pf=c.parent&&ptCard(c.parent);
- return `<div class="app pt-page">${daPin?back('perte','Per te'):pf&&!rq?back('perte-'+pf.id,pf.title):back('perte-r-'+rr,rn||'Per te')}
+ return `<div class="app pt-page">${daPin?back('perte','Per te'):pf&&!rq?back('perte-'+pf.id,pf.title):rPag(rr,rn||'Per te')}
  <div class="top" style="align-items:flex-start"><div><div class="m pt-rl">${star(15,2)}${esc(rn)}</div><h1>${esc(c.title)}</h1>${c.kind==='richieste'?`<p class="m lk-n" style="margin:6px 0 0">${ic('send',15,2)}${esc(roleName(c.roleId))} → ${esc(roleName(c.url))}</p>`:''}</div>${man?`<div class="tl-b">${pinBtn(id)}<button class="icon-btn" data-act="tool-ed" data-id="${esc(id)}" aria-label="Modifica lo strumento">${ic('pen',18,1.8)}</button><button class="btn2" data-act="pt-cfg" data-id="${esc(id)}">${ic('team',17,1.8)}Chi vede</button></div>`:ed?'':'<span class="ro">Sola lettura</span>'}</div>
  ${body?body(c,ed):''}
- ${note}</div>${nav('t')}`}
+ ${note}</div>${nv}`}
 
 /* Stanze Winter Camp: la gestione è una sezione dell'app (stanze.js, generato dal pannello di Stanze-Camp) e lavora sullo stesso foglio Google.
    La chiave del foglio sta nel link dello strumento (#k=…), che vede solo chi ha accesso allo strumento. */
-function ptStanze(c,ed){const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+function ptStanze(c,ed){if(!ed)return campMonta('stanze');const k=(String(c.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
  if(!k)return '<div class="card"><p class="m" style="margin:0">Manca il collegamento al foglio delle stanze: aggiungi il link del pannello con la matita in alto.</p></div>';
  setTimeout(()=>{if(window.StanzeMount)StanzeMount({key:decodeURIComponent(k),edit:ed})},0);
  return '<div id="stz-wrap"><div id="stz-main"></div></div>'}
 
 /* Gruppi del camp (gruppi.js): gli iscritti arrivano dal foglio dello strumento Stanze, con la sua chiave */
-function ptGruppi(c,ed){const z=PT().tools.find(t=>/stanze-gestione/.test(t.url||'')),k=((z&&z.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
- if(!k)return '<div class="card"><p class="m" style="margin:0">Per vedere i gruppi serve anche l’accesso allo strumento con gli iscritti e le stanze: chiedilo a Gian.</p></div>';
- setTimeout(()=>{if(window.GruppiMount)GruppiMount({key:decodeURIComponent(k),card:c.id,edit:ed,rpc,avviso,conferma,sheet})},0);
+const campMonta=t=>{setTimeout(()=>{if(t==='stanze'&&window.StanzeMount)StanzeMount({load:campLoad,edit:false});if(t==='gruppi'&&window.GruppiMount)GruppiMount({load:campLoad,card:'gruppi',edit:false,rpc,avviso,conferma,sheet})},0);
+ return t==='stanze'?'<div id="stz-wrap"><div id="stz-main"></div></div>':'<div id="grp"><p class="m" style="margin:0">Carico gli iscritti…</p></div>'};
+function ptGruppi(c,ed){if(!ed)return campMonta('gruppi');const z=PT().tools.find(t=>t.access==='modifica'&&/stanze-gestione/.test(t.url||'')),k=((z&&z.url||'').match(/[#&?]k=([^&]+)/)||[])[1];
+ setTimeout(()=>{if(window.GruppiMount)GruppiMount({key:k?decodeURIComponent(k):'',load:campLoad,card:c.id,edit:ed,rpc,avviso,conferma,sheet})},0);
  return '<div id="grp"><p class="m" style="margin:0">Carico gli iscritti…</p></div>'}
 
 /* HR: pannello stanze dentro l'app */
-function ptHR(c,ed){if(/stanze-gestione/.test(c.url||''))return ptStanze(c,ed); /* il vecchio link del pannello stanze diventa la sezione dell'app */
+function ptHR(c,ed){if(c.camp||/stanze-gestione/.test(c.url||''))return ptStanze(c,ed); /* il vecchio link del pannello stanze diventa la sezione dell'app */
  if(!c.url)return '<div class="card"><p class="m" style="margin:0">La pagina non è ancora collegata: aggiungi il link con la matita in alto.</p></div>';
  return `<div class="pt-frame-w"><iframe class="pt-frame" src="${esc(c.url)}" title="${esc(c.title)}" loading="eager"></iframe></div>`}
 
@@ -2570,6 +2606,7 @@ function home(){const me=S.me.staffId,mieiG=GR().filter(r=>svc(me).some(x=>x.rol
  <button class="card me-c me-btn" data-act="scheda" aria-label="Apri la tua scheda personale">${me?av(me,60,'b'):`<span class="av b" style="width:60px;height:60px;font-size:20px">${esc(iniOf(S.me.n,S.me.c).toUpperCase())}</span>`}<span class="t" style="font-size:22px;flex:1">${esc(S.me.n+' '+S.me.c)}</span>${arr}</button>
  ${avvisiHome()}
  ${adm?`<div class="grid" style="margin-top:12px"><a class="card" href="#staff"><div class="lab">Staff${arr}</div><div class="big">${S.staff.length}<small>persone</small></div></a><a class="card" href="#ruoli"><div class="lab">Ruoli${arr}</div><div class="big">${GR().length}<small>ruoli</small></div></a></div>${homeTurni()}`:''}
+ ${adm?'':`<div class="grid" style="margin-top:12px"><a class="card" href="#staff"><div class="lab">Staff${arr}</div><div class="big">${S.staff.length}<small>persone</small></div></a>${rolesOff()?'':`<a class="card" href="#ruoli"><div class="lab">Ruoli${arr}</div><div class="big">${GR().length}<small>ruoli</small></div></a>`}</div>`}
  ${mieiG.length?`<h2 class="sec">${ic('badge',22,1.6)}${mieiG.length>1?'I tuoi ruoli':'Il tuo ruolo'}</h2>${mieiG.map(r=>tcard('#perte-r-'+esc(r.id),isLead(me,r.id)?'Referente':'Ruolo','',esc(r.name),'',false)).join('')}`:''}
  <h2 class="sec">${ic('cal',22,1.6)}Eventi in arrivo</h2>
  ${up.length?up.map((e,i)=>evRow(e,i)).join(''):'<div class="card"><p class="m" style="margin:0">Nessun evento in programma.</p></div>'}
@@ -2595,8 +2632,8 @@ addEventListener('resize',()=>requestAnimationFrame(adattaTitoli));
 function render(){
  if(!S){navPrev=null;lastPage='';if(!pend&&token&&document.getElementById('splash')){app.innerHTML='';return}app.innerHTML=pend?pendingView():token?'<div class="login"></div>':login();nascondiSplash();return}
  const [e,s]=route();
- if(e){app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):evento(e);if(s==='staff')evApplica(e)}
- else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni-prossimi'?turniProssimi(false):s==='turni-prossimi-squadre'?turniProssimi(true):s==='turni-prossimi-studi'?turniProssimi('studi'):s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='turni-studi'&&ADM()?turni('studi'):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'&&ADM()?staffTab():s==='impostazioni'?impostazioni():s==='impostazioni-notifiche'?(ADM()?notifImp():impostazioni()):s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
+ if(e){app.innerHTML=s==='programma'?programma(e):s==='staff'?staff(e):s==='todo'?todo(e):e.id==='wintercamp'&&CAMP[s]?campVista(e,s):evento(e);if(s==='staff')evApplica(e)}
+ else app.innerHTML=s==='accessi'&&ADM()?accessi():s==='turni-prossimi'?turniProssimi(false):s==='turni-prossimi-squadre'?turniProssimi(true):s==='turni-prossimi-studi'?turniProssimi('studi'):s==='turni'&&ADM()?turni(false):s==='turni-squadre'&&ADM()?turni(true):s==='turni-studi'&&ADM()?turni('studi'):s==='eventi'?eventi():s==='summer'?summerHub():s==='ruoli'&&ADM()?ruoliTab():s==='staff'?staffTab():s==='ruoli'&&!rolesOff()?ruoliVista():s.startsWith('ruolo-')&&!rolesOff()?ruoloVista(s.slice(6)):s==='impostazioni'?impostazioni():s==='impostazioni-notifiche'?(ADM()?notifImp():impostazioni()):s==='notifiche'?notifPagina():s==='resoconti'?(ADM()?resAdmin():resHome()):!ADM()&&s==='res-io'?resIo():!ADM()&&s==='res-assegnati'?resAssegnati():ADM()&&s.startsWith('res-p-')?resPerson(s.slice(6)):s.startsWith('res-lab-')?resLeader(s.slice(8)):s==='perte'?perte():s.startsWith('perte-r-')?perteRuolo(s.slice(8)):s.startsWith('perte-')?perteCard(s.slice(6)):home();
  animaNav();requestAnimationFrame(adattaTitoli);if(!window.KIT)animaPagina();nascondiSplash();if(location.hash.startsWith('#perte'))setTimeout(()=>ptAggiorna(),0)}
 function entra(j,quiet){salva(j.token||token);S={me:j.me,staff:j.staff||[],events:(j.events||[]).filter(e=>e.id!=='summercamp').map(e=>({...e,program:e.program||[],roles:e.roles||[],sroles:e.sroles||{},excluded:e.excluded||{},ext:e.ext||[],xroles:e.xroles||{},todo:e.todo||[]})),info:j.info||[],genRoles:j.staffRoles||[],res:j.res||{mine:{lab:null,reports:[]},assigned:[],signals:[]}};tcNomi(S.me,0);tcNomi(S.staff,0);tcNomi(S.res,0);if(S.res.admin)S.res.read=new Set(S.res.read||[]);
  S.notice=(S.notice)||'';S.pm=Object.fromEntries(S.staff.map(p=>[p.id,p]));extPm();if(j.pt)ptApplica(j.pt);render();dopoIngresso();if(!quiet)scrollTo(0,0)}

@@ -58,7 +58,7 @@ VARS = ('#stz-wrap,#stz-modal{--z-ink:#16181D;--z-muted:#8A8F98;--z-faint:#C4C8C
         '#stz-wrap .zhead h1{display:none}\n#stz-wrap .zhead .stats{margin-top:0}\n'
         '#stz-wrap .pavh h2{text-transform:none;color:var(--z-ink);letter-spacing:-.01em;font-size:19px;font-weight:800;margin:0}\n#stz-wrap .pavh h2::after,#stz-wrap .zhead h1::after{display:none}\n'
         '#stz-wrap .stz-top{display:flex;align-items:center;gap:10px}\n'
-        '#stz-wrap .stz-tabs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--z-soft);border-radius:16px;padding:5px}\n'
+        '#stz-wrap .stz-tabs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--z-soft);border-radius:16px;padding:5px}\n'
         '#stz-wrap .stz-tabs button{border:0;border-radius:12px;padding:12px 0;background:none;font-size:16px;font-weight:600;cursor:pointer;color:var(--z-muted);display:flex;align-items:center;justify-content:center;gap:7px}\n'
         '#stz-wrap .stz-tabs button svg{width:21px;height:21px;vertical-align:0}\n'
         '#stz-wrap .stz-tabs button.on{background:#fff;color:var(--z-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}\n'
@@ -72,7 +72,8 @@ CSS = VARS + css
 # ---------- JS ----------
 js = g[g.rindex('<script>') + 8:g.rindex('</script>')]
 a = js.index("const KEY_STORE="); b = js.index("function api(payload)")
-js = js[:a] + "let KEY='',keyError='',RO=false;\n" + js[b:]
+js = js[:a] + "let KEY='',keyError='',RO=false,LOAD=null; /* LOAD: sola visualizzazione, i dati arrivano dall'app senza la chiave del foglio */\n" + js[b:]
+js = rep(js, 'function api(payload){', "function api(payload){\n  if(LOAD)return payload?Promise.reject(new Error('Sola visualizzazione')):LOAD();")
 js = re.sub(r"function badKey\(err\)\{.*?return true;\}", "function badKey(err){if(String((err&&err.message)||err).indexOf('CHIAVE_NON_VALIDA')<0)return false;\n  loaded=false;loadError='La chiave del pannello non è più valida: chiedi a Gian di aggiornare lo strumento.';render();return true;}", js, flags=re.S)
 js = rep(js, "function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}",
          "function toast(t){if(typeof window.avviso==='function')window.avviso(t);}")
@@ -88,7 +89,7 @@ js = js.replace("$('#stz-modal').classList.contains('show')", "($('#stz-modal')&
 a = js.index("function render(){"); b = js.index("$('#main').addEventListener('click',e=>{")
 js = js[:a] + r"""function render(){
   const r=document.getElementById('stz-main');if(!r)return;
-  const tabs=`<div class="stz-top"><div class="stz-tabs" role="tablist">${[['iscritti','Iscritti','users',iscritti.length],['pref','Preferenze','heart',prefs.length],['stanze','Stanze','bed',stanze.length]].map(([k,l,i,n])=>`<button type="button" role="tab" aria-selected="${view===k}" data-v="${k}" class="${view===k?'on':''}" title="${l}" aria-label="${l}">${ic(i)}${loaded?`<span>${n}</span>`:''}</button>`).join('')}</div><span class="stz-sync" id="stz-sync"></span></div>`;
+  const tabs=`<div class="stz-top"><div class="stz-tabs" role="tablist">${[['iscritti','Iscritti','users',iscritti.length],['pref','Preferenze','heart',prefs.length],['stanze','Stanze','bed',stanze.length]].filter(x=>!LOAD||x[0]!=='pref').map(([k,l,i,n])=>`<button type="button" role="tab" aria-selected="${view===k}" data-v="${k}" class="${view===k?'on':''}" title="${l}" aria-label="${l}">${ic(i)}${loaded?`<span>${n}</span>`:''}</button>`).join('')}</div><span class="stz-sync" id="stz-sync"></span></div>`;
   if(!loaded){lastHTML='';r.innerHTML=tabs+(loadError?`<p style="margin:0;color:var(--z-red)">Dati non raggiungibili: ${esc(loadError)}</p>`:'<p class="muted" style="margin:0">Carico i dati dal foglio…</p>');status();return;}
   paint(r,tabs+'<div class="stz-v">'+(view==='pref'?vPref():view==='stanze'?vStanze():vIscritti())+'</div>');
   r.querySelectorAll('select').forEach(s=>{s.classList.add('kit-skip');if(RO&&(s.matches('.rsel,.selroom')))s.disabled=true;});
@@ -104,7 +105,7 @@ js = rep(js, "a.closest('#main')", "a.closest('#stz-main')")
 js = rep(js, "$('#main').addEventListener('input',e=>{", "document.addEventListener('input',e=>{if(!e.target.closest('#stz-main'))return;")
 a = js.index("render();refresh(true);")
 js = js[:a] + """/* lo strumento dell'app monta il pannello in #stz-main; i dati restano in memoria tra un'apertura e l'altra */
-window.StanzeMount=function(o){const k=String(o.key||'');if(k!==KEY){KEY=k;loaded=false;loadError='';}RO=!o.edit;
+window.StanzeMount=function(o){LOAD=o.load||null;const k=LOAD?'vista':String(o.key||'');if(LOAD&&view==='pref')view='iscritti';if(k!==KEY){KEY=k;loaded=false;loadError='';}RO=!o.edit;
   const w=document.getElementById('stz-wrap');if(w)w.classList.toggle('ro',RO);render();refresh(true);};
 setInterval(()=>{if(document.getElementById('stz-main'))refresh();},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('stz-main'))refresh();});
