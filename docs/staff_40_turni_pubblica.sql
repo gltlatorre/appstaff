@@ -1,4 +1,5 @@
--- staff_40_turni_pubblica: «Fai vedere», «Li ho visti», «Pubblica i turni». Da applicare insieme alla pubblicazione dell'app.
+-- staff_40_turni_pubblica: «Fai vedere», parere di Alessandra («Vanno bene» o «C'è qualcosa da cambiare» con una nota), «Pubblica i turni».
+-- Il parere è solo un'indicazione: Gian può pubblicare sempre. Da applicare insieme alla pubblicazione dell'app.
 -- «Per te» → Turni mostra a tutti, responsabili compresi, solo i turni pubblicati; la bozza sta nella pagina Turni dei responsabili.
 create function private.turni_cambi() returns setof date
 language sql stable security definer set search_path to '' as $$
@@ -19,10 +20,10 @@ language sql stable security definer set search_path to '' as $$
     || coalesce((select val from public.st_flags where key = 'turni'), '{}')) $$;
 revoke all on function private.turni_stato(uuid) from public, anon, authenticated;
 
-create function public.staff_turni_bozza(azione text, avvisa boolean default true) returns jsonb
+create function public.staff_turni_bozza(azione text, avvisa boolean default true, testo text default '') returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare p public.profiles := private.active(); own uuid := private.owner(); oggi date := (now() at time zone 'Europe/Rome')::date;
-  nuovo jsonb; uids uuid[]; giorni date[]; io text;
+  nuovo jsonb; uids uuid[]; giorni date[]; io text; nota text := left(btrim(coalesce(testo,'')), 500);
 begin
   if p.level <> 'responsabile' then raise exception 'Solo i responsabili possono gestire i turni.'; end if;
   if azione in ('mostra','pubblica') and p.user_id is distinct from own then raise exception 'Può farlo solo Gianluca.'; end if;
@@ -30,19 +31,22 @@ begin
   if giorni is null then raise exception 'Non c''è niente da pubblicare: lo staff vede già questi turni.'; end if;
   select coalesce(data->>'firstName','') into io from public.st_members where id = p.staff_id;
   if azione = 'mostra' then
-    nuovo := jsonb_build_object('mostrati', now(), 'visti', null, 'vistiDa', null);
+    nuovo := jsonb_build_object('mostrati', now(), 'visti', null, 'vistiDa', null, 'parere', null, 'nota', null);
     select array_agg(user_id) into uids from public.profiles where level = 'responsabile' and status = 'active' and user_id <> own;
     perform private.push_notify(uids, 'perte', coalesce(io,'Gianluca')||' ti fa vedere i turni', 'Grace Party 11+ · guardali prima che li veda lo staff', '/#turni', 'turni-bozza');
-  elsif azione = 'visto' then
-    nuovo := jsonb_build_object('visti', now(), 'vistiDa', io);
-    perform private.push_notify(array[own], 'perte', coalesce(io,'')||' ha visto i turni', 'Quando vuoi puoi pubblicarli per tutto lo staff', '/#turni', 'turni-bozza');
+  elsif azione in ('ok','cambia') then
+    if p.user_id = own then raise exception 'Il parere lo danno gli altri responsabili.'; end if;
+    if azione = 'cambia' and nota = '' then raise exception 'Scrivi cosa cambieresti.'; end if;
+    nuovo := jsonb_build_object('visti', now(), 'vistiDa', io, 'parere', azione, 'nota', case when azione = 'cambia' then nota end);
+    perform private.push_notify(array[own], 'perte', coalesce(io,'')||case when azione = 'ok' then ': i turni vanno bene' else ': c''è qualcosa da cambiare nei turni' end,
+      case when azione = 'ok' then 'Quando vuoi puoi pubblicarli per tutto lo staff' else nota end, '/#turni', 'turni-bozza');
   elsif azione = 'pubblica' then
     -- le sostituzioni restano, tranne dove è cambiata la squadra o il tipo di domenica
     delete from public.st_subs b using public.st_shifts_pub q left join public.st_shifts d on d.day = q.day
       where (b.day = q.day or b.swap_day = q.day) and q.day = any(giorni) and (d.kind, d.team_id) is distinct from (q.kind, q.team_id);
     delete from public.st_shifts_pub where day = any(giorni);
     insert into public.st_shifts_pub select * from public.st_shifts where day = any(giorni);
-    nuovo := jsonb_build_object('pubblicati', now(), 'mostrati', null, 'visti', null, 'vistiDa', null);
+    nuovo := jsonb_build_object('pubblicati', now(), 'mostrati', null, 'visti', null, 'vistiDa', null, 'parere', null, 'nota', null);
     if avvisa then
       select array_agg(user_id) into uids from public.profiles where status = 'active' and coalesce(staff_id,'') <> '';
       perform private.push_notify(uids, 'perte', 'Sono usciti i nuovi turni', 'Grace Party 11+ · guarda quando sei di turno', '/#turni-prossimi', 'turni-nuovi');
@@ -52,8 +56,8 @@ begin
     on conflict (key) do update set val = public.st_flags.val || excluded.val, updated_at = now();
   return jsonb_build_object('ok', true, 'n', cardinality(giorni));
 end $$;
-revoke all on function public.staff_turni_bozza(text, boolean) from public, anon;
-grant execute on function public.staff_turni_bozza(text, boolean) to authenticated;
+revoke all on function public.staff_turni_bozza(text, boolean, text) from public, anon;
+grant execute on function public.staff_turni_bozza(text, boolean, text) to authenticated;
 
 do $mig$
 declare d text;
